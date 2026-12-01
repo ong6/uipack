@@ -18,7 +18,7 @@ SVG export with `uipack/static`. Read the [diagram rules](system/style.md) and t
 
 ## Parts
 
-- `Figure`: the frame. Eyebrow, title (`headingLevel` picks the element), caption, legend, Pause and Replay, a canvas with a `background` of `dots`, `plain` or `ruled`, and a `narrow` drawing swapped in below 720px. Owns the SVG timeline, hover and selection state, and optional expanded canvas.
+- `Figure`: the frame. Eyebrow, title (`headingLevel` picks the element), caption, legend, Pause and Replay, a canvas with a `background` of `dots`, `plain` or `ruled`, a `narrow` drawing that replaces the wide one whenever the figure is narrower than the wide drawing's own width (`narrowBelow`, default the `viewBox` width capped at 1120; measured on the figure, so it switches beside a sidebar as it does on a phone; a 720px window before it is measured), and a `footer` for HTML under the canvas. Owns the SVG timeline, hover and selection state, and optional expanded canvas.
 - `Lane`: mono uppercase column header, centred over `x..x+w`.
 - `Group`: a boxed service (solid, centred title) or a dashed boundary (mono title).
 - `Node`: a box with a label, a mono `sub`, an `icon`, an optional `strip` (`window`, `terminal`, `file`, `store`: a 16-unit header strip naming what kind of box it is; [rules](components/diagrams.md#node-header-strip)), an optional `hint` (one short sentence shown in a note beside the box when it is selected inside a Figure; a native tooltip elsewhere) and `href` (renders as a link with a focus ring). `Chip` and `Group` take the same `hint`.
@@ -37,6 +37,13 @@ SVG export with `uipack/static`. Read the [diagram rules](system/style.md) and t
 - `Cross`: a ✕ where something stops, such as a lost message at the end of a dashed `Connector` with `arrow={false}`.
 - `icons`: line glyphs in a 16px box (db, cache, queue, service, client, blob, agent, doc, model, tool, gateway, lock, key, clock, cron, browser, terminal, git, cloud, region, user, check, robot, chart, warning, more…). `marks`: my own marks for the tool family, plus `Wordmark` (`size?`, `live?`, `liveColor?`): the UiPack mark and the name. `live` (a `MarkCell`, 0 to 3 in reading order) moves the mark's dot to that cell and `liveColor` colours it (default the ink); every cell then carries `data-cell` and the dot `data-live`, so a host's CSS can move the dot. Without `live` it draws the one mark, the dot bottom right. The docs site's header uses it to show the page's section ([docs-site spec](specs/docs-site.md#navigation)).
 - Geometry: `anchor`, `route`, `pathFromPoints`, `pointAlong`, `trim`, `polylineLength`, `grid`.
+
+### Parts for abstract subjects
+
+A skill or a rule has no case to take off, so these give it a body ([abstract subjects](diagrams.md#abstract-subjects)).
+
+- `Exploded`: the layers of one thing pulled apart (`x`, `y`, `w`, `d`, `gap`, `thickness?`, `layers`, `labelSide?`, `leader?`, `size?`). Isometric plates on dashed guides, each named on a mono leader with a muted `sub`; each layer takes a `tone` (`plain`, a flow hue, or the one `accent`) and a `texture` (`dots`, `hatch`, `grid`) so plain layers stay apart without another colour. It opens from a closed stack as it scrolls in, and hovering a layer lifts it. `explodedGeometry` returns each plate's corners and leader points. For an abstract subject drawn as an object: the parts of a skill, a request, a context window.
+- `Explorable`: a `Figure` with one parameter the reader drags. `param` (`label`, `min`, `max`, `step?`, `initial`, `format?`), `render(value)` and `renderNarrow?(value)` (pure drawings), `readout?(value)` (the result beside the slider, the only live text). The native range input gives keyboard and touch; the footer stacks under 640px of frame.
 
 ## The connector rule
 

@@ -139,8 +139,9 @@ export function trim(points: Point[], start = 0, end = 0): Point[] {
 
 /**
  * The figure grid, in viewBox units: the spacing every hand-drawn figure and preset sits on, and
- * the width below which a figure shows its authored narrow drawing (theme.css). The layout docs
- * state these through `npm run docs:sync`.
+ * the switch to its authored narrow drawing: below the wide drawing's own width, at most
+ * `narrowSwitchMax`, measured on the figure (Figure's narrowBelow), and below a `narrowBelow` window
+ * before it is measured (theme.css). The layout docs state these through `npm run docs:sync`.
  */
 export const FIGURE_GRID = {
   step: 8,
@@ -152,6 +153,7 @@ export const FIGURE_GRID = {
   nodeHeight: 56,
   nodeHeightWithSub: 72,
   narrowBelow: 720,
+  narrowSwitchMax: 1120,
 } as const;
 
 /** Snap a value to the 8px grid. */

@@ -183,4 +183,22 @@ test.describe("geometry", () => {
     expect(await page.evaluate(nodeTextOverflow)).toEqual([]);
     expect(await labelProblems(page)).toEqual([]);
   });
+
+  // A tablet, or a window beside the docs sidebar: the frame is narrower than the wide drawings,
+  // so each figure must pick its narrow drawing by its own width, not draw the wide one shrunk.
+  test("at 900: every figure with a narrow drawing switches to it, and its text stays inside its boxes", async ({ page }) => {
+    await open(page, 900);
+    const wideShrunk = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>("[data-section] figure.uipack--has-narrow")]
+        .filter((f) => {
+          const svg = f.querySelector<SVGSVGElement>(":scope > .uipack__canvas > svg.uipack--wide");
+          if (!svg || getComputedStyle(svg).display === "none") return false;
+          return svg.getBoundingClientRect().width < Math.min(svg.viewBox.baseVal.width, 1120) - 1;
+        })
+        .map((f) => f.closest("[data-section]")?.getAttribute("data-section")),
+    );
+    expect(wideShrunk).toEqual([]);
+    expect(await page.evaluate(nodeTextOverflow)).toEqual([]);
+    expect(await labelProblems(page)).toEqual([]);
+  });
 });

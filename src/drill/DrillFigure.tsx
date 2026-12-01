@@ -1,6 +1,7 @@
 import { createElement, useCallback, useId, useMemo, useRef, useState, type CSSProperties } from "react";
 import { CanvasView } from "../CanvasView";
 import { usePrefersReducedMotion } from "../env";
+import { NARROW_SWITCH_MAX, useCanvasWidth } from "../scale";
 import { Legend } from "../Legend";
 import { FigureMotionContext } from "../context";
 import { FigureHoverContext, type FigureHover } from "../hover";
@@ -120,6 +121,8 @@ function DrillFigureRoot({
     },
   });
   const stageW = useStageWidth(stageRef, expanded);
+  // The canvas, not the stage: a narrow stage is capped, so it could never grow back past the switch.
+  const canvasW = useCanvasWidth(canvasRef, expanded);
   const motion = useDrillMotion(stageRef, reduced, expanded, view);
   const note = selected?.detail ? selected : null;
   const notePos = useNotePlacement(canvasRef, noteRef, note, zoom, expanded);
@@ -140,6 +143,9 @@ function DrillFigureRoot({
   const trail = crumbs.map(labelOf).join(" › ");
   const fw = vbSize(viewBox);
   const fn = narrowViewBox ? vbSize(narrowViewBox) : null;
+  // As Figure: measured and closed, the figure picks its drawing from its own width.
+  const layout: "wide" | "narrow" | undefined =
+    !fn || expanded || canvasW === 0 ? undefined : canvasW < Math.min(fw.w, NARROW_SWITCH_MAX) ? "narrow" : "wide";
 
   // Mounted layers, parent first; the inner one is raised while it flies.
   const mounted = view.flight ? [lastOf(view.flight.from), lastOf(view.path)] : [lastOf(view.path)];
@@ -177,6 +183,7 @@ function DrillFigureRoot({
                 .filter(Boolean)
                 .join(" ")}
               data-theme={theme}
+              data-layout={layout}
               data-level={current.id}
               data-depth={depth}
               data-hover-flow={hoverFlow ?? undefined}
@@ -205,6 +212,7 @@ function DrillFigureRoot({
                   "--figure-width": `${fw.w}px`,
                   "--drill-aspect": `${fw.w} / ${fw.h}`,
                   "--drill-aspect-narrow": fn ? `${fn.w} / ${fn.h}` : undefined,
+                  "--figure-narrow-width": fn ? `${fn.w}px` : undefined,
                 } as CSSProperties
               }
             >

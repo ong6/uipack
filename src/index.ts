@@ -25,6 +25,16 @@ export { TreeRail, FolderMark, FileMark, Sheet, type TreeRailProps, type TreeMar
 export { CurvePlot, curveAt, type CurvePlotProps, type CurvePoint, type CurveNote, type CurveMeasure } from "./CurvePlot";
 export { Label, type LabelProps } from "./Label";
 export {
+  Exploded,
+  explodedGeometry,
+  type ExplodedProps,
+  type ExplodedLayer,
+  type ExplodedPlate,
+  type ExplodedTone,
+  type ExplodedTexture,
+} from "./Exploded";
+export { Explorable, type ExplorableProps, type ExplorableParam } from "./Explorable";
+export {
   Actor,
   Screen,
   Action,
@@ -87,7 +97,7 @@ export {
   type Box,
 } from "./geometry";
 export { type Flow } from "./hover";
-export { useFontFloor } from "./scale";
+export { useFontFloor, NARROW_SWITCH_MAX } from "./scale";
 export { FigureLayoutWidthContext, type FigureChrome } from "./context";
 export {
   DrillFigure,

@@ -535,7 +535,7 @@ export function figureGrid() {
     `- **Margins:** ${g.margin} inside the \`viewBox\`.`,
     `- **Gaps:** ${g.flowGap} between nodes in a flow (${g.minFlowGap} at least, to leave room for arrow labels), ${g.groupGap} between groups; group padding ${g.groupPadding}.`,
     `- **Nodes:** ${g.nodeHeight} tall with a label, ${g.nodeHeightWithSub} with a sub-label.`,
-    `- **Narrow:** below ${g.narrowBelow}px a figure shows its authored narrow drawing.`,
+    `- **Narrow:** a figure shows its authored narrow drawing whenever its own frame is narrower than the wide drawing's \`viewBox\` width (at most ${g.narrowSwitchMax}px), so a figure in a tablet column or beside a sidebar switches as a phone does; drawn smaller than its size, the text floor would push labels out of their boxes. Before the figure measures itself (server HTML, no script) the switch is a ${g.narrowBelow}px window. In a wider frame the narrow drawing is held to 1.2× its size and centred.`,
   ].join("\n");
 }
 

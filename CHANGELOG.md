@@ -15,6 +15,14 @@ release is cut and how a site moves to it.
 - Slide ornament slots a style may paint: `--ui-slide-eyebrow-index` and `--ui-slide-eyebrow-accent` (a kicker before the eyebrow), `--ui-slide-progress` (a footer segment per slide), `--ui-slide-display-tracking`, and `--ui-marker-rotate` for the web eyebrow marker. Technical's values keep its look unchanged.
 - `uipack-deck-em`, a headline's second voice in the accent at display size.
 - The Motion example deck at `/deck?deck=motion`.
+- `Exploded`: the layers of one thing pulled apart on dashed guides, each named on a leader, toned by the flow hues with `dots`, `hatch` or `grid` textures and one accent layer; it opens from a closed stack as it scrolls in, and hover lifts a layer. `explodedGeometry` gives its plates. For abstract subjects drawn as objects (the layers of a skill) ([figure API](docs/figure-api.md#parts-for-abstract-subjects)).
+- `Explorable`: a `Figure` whose drawing is a pure function of one value the reader drags, with the slider, its ends and the result in the frame's footer.
+- `Figure` takes `footer` (HTML under the canvas, inside the frame) and `narrowBelow`; `NARROW_SWITCH_MAX` and `FIGURE_GRID.narrowSwitchMax` (1120).
+- The diagrams page's Exploded layers and Explorable patterns, and an [abstract subjects](docs/diagrams.md#abstract-subjects) guide: how to give a skill or a rule a body to draw.
+
+### Changed
+
+- A figure with a narrow drawing now picks its drawing from its own width, not the window's: the wide drawing shows only when the frame is at least its `viewBox` width (at most 1120px), so a figure in a tablet column or beside a sidebar shows its narrow drawing instead of shrinking the wide one until the 11px floor pushes labels out of their boxes. In a wider frame the narrow drawing is held to 1.2× its size and centred. `DrillFigure` does the same. Server HTML keeps the 720px window switch until the figure measures itself. Near the switch the canvas gives up its side padding first.
 
 ## [1.1.0] - 2026-11-19
 
