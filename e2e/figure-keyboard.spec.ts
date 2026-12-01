@@ -96,6 +96,9 @@ test.describe("figure keyboard: one Tab stop per drawing", () => {
     "drill nodes rove too: arrows reach them, Enter opens, Escape returns to the same node",
     { tag: "@cross-browser" },
     async ({ page }) => {
+      // The wide drawing: a frame of 1120px or more (a narrower one shows the narrow drawing).
+      await page.setViewportSize({ width: 1600, height: 1000 });
+      await page.goto("/components/diagrams");
       const fig = page.locator("#drill-main");
       const settled = async () => {
         await expect(fig.locator(".uipack-drill__stage")).not.toHaveAttribute("data-flight", /.+/);

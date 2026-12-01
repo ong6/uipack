@@ -18,6 +18,8 @@ import { FlowVolumesFigure } from "./flowVolumes";
 import { FileTreeFigure } from "./fileTree";
 import { AnnotatedCurveFigure } from "./annotatedCurve";
 import { SimGridFigure } from "./simGrid";
+import { ExplodedLayersFigure } from "./explodedLayers";
+import { ExplorableFigure } from "./explorable";
 import { figureEntries, type FigureId } from "../catalog";
 
 /** One section of the diagrams page. Its h2 is the catalog title of the same id (`figureEntries`). */
@@ -192,6 +194,16 @@ const figureDetails: Record<FigureId, Omit<FigureSection, "id">> = {
     intro:
       "Use when the shape of one trend is the point and a few spots on it need a name. Built from CurvePlot: arrowed axes with tracked mono titles and end labels instead of ticks, one smooth ink curve, notes on dotted leaders, one accent dot and a bracket measuring what remains. Nothing moves, so it sets controls={false}.",
     render: (n) => <AnnotatedCurveFigure number={n} />,
+  },
+  "exploded-layers": {
+    intro:
+      "Use when the claim is what one thing is made of and which part matters: the layers of a skill, a request or a context window, drawn as an object you can take apart. Built from Exploded: isometric plates pulled apart on dashed guides, each named on a leader, toned by the flow hues with textures to tell plain layers apart, and the one accent on the layer the claim is about. It opens from a closed stack as it scrolls in; hovering a layer lifts it.",
+    render: (n) => <ExplodedLayersFigure number={n} />,
+  },
+  explorable: {
+    intro:
+      "Use when the point is a rule with a knob, and moving the knob is the explanation: how reliability compounds, how a budget fills, how a threshold trades one error for another. Built from Explorable: a Figure whose drawing is a pure function of one value, with the slider, its ends and the result in the frame's footer. Keyboard and touch come with the native range input.",
+    render: (n) => <ExplorableFigure number={n} />,
   },
   "drill-figure": {
     intro:

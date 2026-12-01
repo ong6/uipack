@@ -745,42 +745,61 @@ test.describe("widths", () => {
   }
 
   // Wide drawings are not caged: on a page without a rail they take the page's width and scale with
-  // it. The narrow end has one guard: a drawing never draws below its own size (below 1120px for the
-  // two wider than the grid), where the 11px text floor would push sub-labels out of their boxes;
-  // there it scrolls inside its canvas, never the page.
+  // it. A wide drawing never draws below its own size (below 1120px for the two wider than the grid),
+  // where the 11px text floor would push sub-labels out of their boxes: a figure with a narrow
+  // drawing switches to it, and one without scrolls inside its canvas, never the page.
   for (const width of [1280, 1440, 2000, 2560])
     test(`${width}: a page without a rail takes the rest of the site column; its drawings scale with it and scroll in their canvas only when it is too narrow`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/components/diagrams");
-      await expect(page.locator("main.uipack-docs__article svg.uipack--wide").first()).toBeVisible();
+      await expect(page.locator("main.uipack-docs__article figure.uipack").first()).toBeVisible();
       const g = await page.evaluate(() => {
+        const visible = (el: Element) => getComputedStyle(el).display !== "none";
         const main = document.querySelector("main.uipack-docs__article")!.getBoundingClientRect();
         const drawings = [
           ...document.querySelectorAll<SVGSVGElement>("main.uipack-docs__article .uipack__canvas > svg.uipack--wide"),
-        ].map((svg) => {
-          const canvas = svg.parentElement!;
-          return {
-            units: svg.viewBox.baseVal.width,
-            drawn: svg.getBoundingClientRect().width,
-            canvas: canvas.getBoundingClientRect().right,
-            scrolls: canvas.scrollWidth > canvas.clientWidth + 1,
-            overflow: getComputedStyle(canvas).overflowX,
-          };
-        });
-        return { main: { width: main.width, right: main.right }, drawings, scrollWidth: document.documentElement.scrollWidth };
+        ]
+          .filter(visible)
+          .map((svg) => {
+            const canvas = svg.parentElement!;
+            return {
+              units: svg.viewBox.baseVal.width,
+              drawn: svg.getBoundingClientRect().width,
+              canvas: canvas.getBoundingClientRect().right,
+              scrolls: canvas.scrollWidth > canvas.clientWidth + 1,
+              overflow: getComputedStyle(canvas).overflowX,
+            };
+          });
+        // Each figure with a narrow drawing shows it exactly when its frame is narrower than its wide one.
+        const wrongLayout = [
+          ...document.querySelectorAll<HTMLElement>("main.uipack-docs__article figure.uipack--has-narrow:not(.uipack-drill)"),
+        ]
+          .filter((f) => {
+            const svg = f.querySelector<SVGSVGElement>(":scope > .uipack__canvas > svg.uipack--wide")!;
+            const frame = f.querySelector(":scope > .uipack__canvas")!.getBoundingClientRect().width;
+            return f.dataset.layout !== (frame < Math.min(svg.viewBox.baseVal.width, 1120) ? "narrow" : "wide");
+          })
+          .map((f) => f.closest("[data-section]")?.getAttribute("data-section") ?? f.id);
+        return {
+          main: { width: main.width, right: main.right },
+          drawings,
+          wrongLayout,
+          scrollWidth: document.documentElement.scrollWidth,
+        };
       });
       const page_ = Math.min(1600, width - 64) - 240;
       expect(g.main.width).toBeCloseTo(page_, 0);
-      expect(g.drawings.length).toBeGreaterThan(10);
+      expect(g.wrongLayout).toEqual([]);
+      expect(g.drawings.length).toBeGreaterThan(page_ < 1120 ? 0 : 10);
       for (const d of g.drawings) {
         expect(d.drawn).toBeGreaterThanOrEqual(Math.min(d.units, 1120) - 1);
         expect(d.canvas).toBeLessThanOrEqual(g.main.right + 1);
         if (d.scrolls) expect(d.overflow).toBe("auto");
       }
       const grid = g.drawings.filter((d) => d.units === 1120);
-      expect(grid.length).toBeGreaterThan(5);
+      expect(grid.length).toBeGreaterThan(page_ < 1120 ? 0 : 5);
       // A 1120-unit drawing fits a page of 1120px or more (the canvas gives up its side padding
       // first): from a 1424px window nothing scrolls, and wider than 1184px the drawing grows.
       expect(g.drawings.some((d) => d.scrolls)).toBe(page_ < 1120);

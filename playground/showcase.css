@@ -340,14 +340,13 @@ html:has(.showcase-frame:not([data-banner="static"])) {
   )::after {
   background: var(--site-ground-ruled);
 }
-/* A figure in a docs page takes the width the page gives it and scales with it, up and down. The
-   narrow end has one guard: a 1120-unit drawing (the figure grid's widest) drawn smaller than its own
-   size has its sub-labels enlarged past their boxes by the 11px text floor. So from 900px a wide
-   drawing never draws below its own size: first its canvas gives up its 32px side padding (the
-   drawing has a 40-unit margin inside its own viewBox), which holds from a 1184px page down to a
-   1120px one (a 1424px window on a page without a rail); narrower than that it keeps its size and
-   scrolls inside its canvas (AGENTS.md: a dense diagram keeps a readable drawing and scrolls
-   internally). The page never scrolls sideways. Below 900px the package's own narrow rules hold. */
+/* A figure in a docs page takes the width the page gives it and scales with it, up and down. A
+   figure with a narrow drawing switches to it by its own width (Figure's narrowBelow, theme.css),
+   so this guard is for the drawings without one: drawn smaller than its own size, a 1120-unit
+   drawing has its sub-labels enlarged past their boxes by the 11px text floor. So from 900px such a
+   drawing first gives up its canvas's 32px side padding (the drawing has a 40-unit margin inside its
+   viewBox), then keeps its size and scrolls inside its canvas (AGENTS.md: a dense diagram keeps a
+   readable drawing and scrolls internally). The page never scrolls sideways. */
 @media (min-width: 900px) {
   .showcase-frame .uipack-docs__article :is(.uipack, .uipack-drill) > .uipack__canvas {
     /* A percentage is of the figure's own width, which is the page's. */
@@ -355,7 +354,7 @@ html:has(.showcase-frame:not([data-banner="static"])) {
   }
   .showcase-frame .uipack-docs__article .uipack > .uipack__canvas > svg.uipack--wide,
   /* The drill-down figure's drawing sits in a stage inside its canvas. */
-  .showcase-frame .uipack-docs__article .uipack-drill > .uipack__canvas > .uipack-drill__stage {
+  .showcase-frame .uipack-docs__article .uipack-drill:not([data-layout="narrow"]) > .uipack__canvas > .uipack-drill__stage {
     /* The two drawings wider than the grid's 1120 units (1200 and 1248) are set larger and may
        draw down to 1120px, as they did before the site had one width. */
     min-width: min(var(--figure-width, 0px), 1120px);

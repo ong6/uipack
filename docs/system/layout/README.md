@@ -126,7 +126,7 @@ The grid, from `FIGURE_GRID` in `uipack`:
 - **Margins:** 40 inside the `viewBox`.
 - **Gaps:** 40 between nodes in a flow (32 at least, to leave room for arrow labels), 64 between groups; group padding 24.
 - **Nodes:** 56 tall with a label, 72 with a sub-label.
-- **Narrow:** below 720px a figure shows its authored narrow drawing.
+- **Narrow:** a figure shows its authored narrow drawing whenever its own frame is narrower than the wide drawing's `viewBox` width (at most 1120px), so a figure in a tablet column or beside a sidebar switches as a phone does; drawn smaller than its size, the text floor would push labels out of their boxes. Before the figure measures itself (server HTML, no script) the switch is a 720px window. In a wider frame the narrow drawing is held to 1.2× its size and centred.
 <!-- /generated -->
 
 **Size first.** Decide the render width (a column or a breakout), then size the `viewBox` to it:
@@ -155,9 +155,11 @@ a `viewBox` much wider than its column shrinks every label below the type floor.
 | One path across column lanes | Numbered steps |
 | Clients, one platform, its stores | Service map |
 | Each layer stops some, one slips through | Layered checks |
+| What one thing is made of, pulled apart | Exploded layers |
 | What is stored where, and what a file holds | File tree |
 | Where every item ends up | Flow volumes |
 | One trend and the points that matter | Annotated curve |
+| A rule with a knob the reader drags | Explorable |
 | A figure inside a node | Drill-down |
 | Many agents, when each one finishes | Simulation grid |
 <!-- /generated -->

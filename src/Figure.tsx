@@ -12,7 +12,7 @@ import {
 } from "./context";
 import { Legend, type LegendItem } from "./Legend";
 import { FigureHoverContext, type FigureHover } from "./hover";
-import { FigureScaleContext, DEFAULT_RENDER_WIDTH, fontFloor } from "./scale";
+import { FigureScaleContext, DEFAULT_RENDER_WIDTH, NARROW_SWITCH_MAX, fontFloor, useCanvasWidth } from "./scale";
 import { useRovingFocus } from "./roving";
 import type { UiStyleId } from "./style";
 
@@ -40,9 +40,22 @@ export interface FigureProps {
   viewBox: string;
   /** Wide drawing. */
   children: ReactNode;
-  /** Optional narrow drawing shown below 720px. */
+  /**
+   * Optional narrow drawing. It shows whenever the figure is too narrow to draw the wide one at
+   * its own size (`narrowBelow`), measured on the figure itself, so a figure in a sidebar or a
+   * tablet column switches as a phone does. Before it is measured (server HTML, no script) it
+   * shows below a 720px window.
+   */
   narrow?: ReactNode;
   narrowViewBox?: string;
+  /**
+   * Canvas width in CSS px below which the narrow drawing replaces the wide one. Default: the
+   * wide viewBox width, capped at 1120 (the figure grid's width): drawn smaller than its own size,
+   * the 11px text floor would enlarge a wide drawing's sub-labels past their boxes.
+   */
+  narrowBelow?: number;
+  /** HTML under the canvas, inside the frame: an Explorable's slider, a figure's own control row. */
+  footer?: ReactNode;
   /** Accessible description of what the figure shows. */
   alt: string;
   className?: string;
@@ -153,6 +166,8 @@ export function Figure({
   children,
   narrow,
   narrowViewBox,
+  narrowBelow,
+  footer,
   alt,
   className,
   theme,
@@ -195,6 +210,12 @@ export function Figure({
   const [notePos, setNotePos] = useState<{ left: number; top: number } | null>(null);
   const wideRef = useRef<SVGSVGElement>(null);
   const narrowRef = useRef<SVGSVGElement>(null);
+  const canvasW = useCanvasWidth(canvasRef, expanded);
+  const switchAt = narrowBelow ?? Math.min(vbWidth(viewBox), NARROW_SWITCH_MAX);
+  // Measured and closed: the figure picks its drawing from its own width. Opened, or before the
+  // first measurement, the 720px media query in theme.css decides, as it does in server HTML.
+  const layout: "wide" | "narrow" | undefined =
+    !narrow || expanded || canvasW === 0 ? undefined : canvasW < switchAt ? "narrow" : "wide";
   const wideW = useRenderedWidth(wideRef, measuredWidth ?? hostWidth, expanded);
   const narrowW = useRenderedWidth(narrowRef, measuredWidth ?? hostWidth, expanded);
   const wideScale = useMemo(
@@ -282,6 +303,7 @@ export function Figure({
                 .trim()}
               data-theme={theme}
               data-ui-style={uiStyle}
+              data-layout={layout}
               data-hover-flow={hoverFlow ?? undefined}
               data-hover-kind={hoverKind ?? undefined}
               onKeyDown={(e) => {
@@ -292,6 +314,7 @@ export function Figure({
                   // Opened, the canvas content is a flex column: auto centres it.
                   margin: expanded ? "auto 0" : 0,
                   "--figure-width": `${vbWidth(viewBox)}px`,
+                  ...(narrow ? { "--figure-narrow-width": `${vbWidth(narrowViewBox ?? viewBox)}px` } : null),
                 } as React.CSSProperties
               }
             >
@@ -382,6 +405,7 @@ export function Figure({
                   </svg>
                 ) : null}
               </div>
+              {footer ? <div className="uipack__foot">{footer}</div> : null}
             </figure>
           </FigureHoverContext.Provider>
         </FigureMotionContext.Provider>

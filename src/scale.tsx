@@ -1,4 +1,5 @@
-import { createContext, useContext, type ReactNode } from "react";
+import { FIGURE_GRID } from "./geometry";
+import { createContext, useContext, useEffect, useState, type ReactNode, type RefObject } from "react";
 
 /**
  * Text floor for one drawing. `floor` is in user units: the smallest font size
@@ -46,4 +47,25 @@ export function useTouchTarget(w: number, h: number): { w: number; h: number } {
   const { unitsPerPx } = useContext(FigureScaleContext);
   const min = unitsPerPx ? (TOUCH_TARGET_PX + 1) * unitsPerPx : 0;
   return { w: Math.max(w, min), h: Math.max(h, UNMEASURED_TARGET, min) };
+}
+
+/** Widest drawing size a figure waits for before it switches to its narrow drawing (FIGURE_GRID width). */
+export const NARROW_SWITCH_MAX: number = FIGURE_GRID.narrowSwitchMax;
+
+/** Border-box width of the canvas, measured by ResizeObserver; 0 until measured or while hidden. */
+export function useCanvasWidth(ref: RefObject<HTMLDivElement | null>, layoutKey: boolean): number {
+  const [w, setW] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const read = () => {
+      const width = el.getBoundingClientRect().width;
+      if (width > 0) setW(Math.round(width));
+    };
+    read();
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref, layoutKey]);
+  return w;
 }

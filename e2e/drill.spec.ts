@@ -17,6 +17,10 @@ const freezeAt = (page: Page, ms: number) =>
     }
   }, ms);
 
+// These read the wide drawing, which a figure shows only in a frame at least its own width (1120px):
+// a window wide enough for that beside the docs sidebar.
+test.use({ viewport: { width: 1600, height: 1000 } });
+
 test.describe("drill-down figure", () => {
   let errors: string[];
   test.beforeEach(async ({ page }) => {
