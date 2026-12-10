@@ -87,7 +87,7 @@ function audit() {
   };
 
   const parts =
-    ".uipack-notecard, .uipack-cluster, .uipack-layerhead, .uipack-terms, .uipack-callout, .uipack-change, .uipack-links, .uipack-sorter";
+    ".uipack-notecard, .uipack-cluster, .uipack-layerhead, .uipack-terms, .uipack-callout, .uipack-change, .uipack-links, .uipack-sorter, .uipack-stepslider";
   const roots = [...document.querySelectorAll(parts)];
 
   const clusters = [...document.querySelectorAll<HTMLElement>(".uipack-cluster")].map((cluster) => {
@@ -154,6 +154,15 @@ function audit() {
     "uipack-sorter__answer-item",
     "uipack-sorter__answer-bin",
     "uipack-sorter__why",
+    "uipack-stepslider__label",
+    "uipack-stepslider__note",
+    "uipack-stepslider__track-label",
+    "uipack-stepslider__text",
+    "uipack-stepslider__mark",
+    "uipack-stepslider__panel-step",
+    "uipack-stepslider__panel-mark",
+    "uipack-stepslider__row-label",
+    "uipack-stepslider__row-text",
   ].flatMap((name) => {
     const el = document.querySelector(`.${name}`);
     return el ? [{ name, ratio: textContrast(el) }] : [];
@@ -166,10 +175,15 @@ function audit() {
     { name: "cluster edge", el: document.querySelector(".uipack-cluster"), side: "Top" as const },
     { name: "change rule", el: document.querySelector(".uipack-change"), side: "Left" as const },
     { name: "sorter answer rule", el: document.querySelector(".uipack-sorter__answer"), side: "Left" as const },
+    { name: "step slider panel rule", el: document.querySelector(".uipack-stepslider__panel"), side: "Left" as const },
+    // A notch at rest (the knob is the first, chosen step), where :has() draws the slider.
+    { name: "step slider notch", el: document.querySelectorAll(".uipack-stepslider__notch")[1] ?? null, side: "Top" as const },
   ].flatMap(({ name, el, side }) => (el ? [{ name, ratio: edgeContrast(el, side) }] : []));
 
   const targets = [
-    ...document.querySelectorAll("a.uipack-notecard, .uipack-layerhead__map, .uipack-links__link, .uipack-sorter__item"),
+    ...document.querySelectorAll(
+      "a.uipack-notecard, .uipack-layerhead__map, .uipack-links__link, .uipack-sorter__item, .uipack-stepslider__step",
+    ),
   ].map((el) => {
     const r = el.getBoundingClientRect();
     return { name: el.className, width: r.width, height: r.height };
@@ -674,6 +688,133 @@ test.describe("Article parts as static HTML in the notes site, JavaScript off", 
             .length,
       );
       expect(filled).toBe(0);
+      await close();
+    }
+  });
+
+  test("the step slider works with JavaScript off: tap, arrow keys, one knob, one panel, stable height", async ({ browser }) => {
+    for (const width of [390, 1440]) {
+      const { page, close } = await open(browser, width, "/e2e-static/article-notes.html", { javaScriptEnabled: false });
+      const slider = page.locator("#harness-levels");
+      const state = () =>
+        slider.evaluate((root) => {
+          const accent = getComputedStyle(root).getPropertyValue("--ua-accent").trim();
+          const tracks = [...root.querySelectorAll(".uipack-stepslider__track")].map((track) => {
+            const notches = [...track.querySelectorAll<HTMLElement>(".uipack-stepslider__notch")];
+            const steps = [...track.querySelectorAll<HTMLElement>(".uipack-stepslider__step")];
+            const box = (el: Element) => el.getBoundingClientRect();
+            const panels = [...track.querySelectorAll(".uipack-stepslider__panel")];
+            return {
+              checked: (track.querySelector("input:checked") as HTMLInputElement).value,
+              // Filled notches: the knob is the one with a background.
+              knobs: notches
+                .map((n, i) => (getComputedStyle(n).backgroundColor !== "rgba(0, 0, 0, 0)" ? i : -1))
+                .filter((i) => i >= 0),
+              // The line halves drawn 3px (accent) run up to the knob.
+              filled: steps.map((s) => {
+                const half = getComputedStyle(s, "::before");
+                return half.content !== "none" && half.borderTopWidth === "3px";
+              }),
+              visible: panels
+                .filter((p) => getComputedStyle(p).visibility === "visible")
+                .map((p) => p.querySelector(".uipack-stepslider__panel-step")!.textContent),
+              ring: notches.map((n) => getComputedStyle(n).outlineStyle),
+              panelsHeight: box(track.querySelector(".uipack-stepslider__panels")!).height,
+              trackBottom: box(track).bottom - box(root).top,
+              // Every step is a 44px target inside the track, its label inside its column.
+              steps: steps.map((s) => {
+                const r = box(s);
+                const t = box(s.querySelector(".uipack-stepslider__text")!);
+                return { w: r.width, h: r.height, inside: t.left >= r.left - 0.5 && t.right <= r.right + 0.5 };
+              }),
+              railInside: box(track.querySelector(".uipack-stepslider__rail")!).right <= box(root).right + 0.5,
+              mark: (() => {
+                const m = track.querySelector(".uipack-stepslider__mark");
+                return m ? box(m).left >= box(root).left - 0.5 && box(m).right <= box(root).right + 0.5 : null;
+              })(),
+              labelPx: parseFloat(getComputedStyle(track.querySelector(".uipack-stepslider__text")!).fontSize),
+            };
+          });
+          return { accent, tracks, focused: (document.activeElement as HTMLInputElement | null)?.id ?? null };
+        });
+
+      const first = await state();
+      expect(first.tracks.map((t) => t.checked)).toEqual(["none", "none"]);
+      for (const t of first.tracks) {
+        expect(t.knobs).toEqual([0]);
+        expect(t.visible).toEqual(["None"]);
+        expect(t.filled.every((f) => !f)).toBe(true);
+        expect(t.railInside).toBe(true);
+        expect(t.mark).toBe(true);
+        expect(t.labelPx).toBeGreaterThanOrEqual(12);
+        for (const s of t.steps) {
+          expect(s.w).toBeGreaterThanOrEqual(44);
+          expect(s.h).toBeGreaterThanOrEqual(44);
+          expect(s.inside).toBe(true);
+        }
+      }
+
+      // A tap on a step's label picks it: one knob moves there, the line fills up to it, its panel
+      // replaces the last, and the page below does not move. The other track is untouched.
+      await slider.getByText("Past work", { exact: true }).first().click();
+      const tapped = await state();
+      const [knowledge, outer] = tapped.tracks;
+      expect(knowledge.checked).toBe("past-work");
+      expect(knowledge.knobs).toEqual([3]);
+      expect(knowledge.filled).toEqual([false, true, true, true, false]);
+      expect(knowledge.visible).toEqual(["Past work"]);
+      expect(knowledge.panelsHeight).toBeCloseTo(first.tracks[0].panelsHeight, 0);
+      expect(knowledge.trackBottom).toBeCloseTo(first.tracks[0].trackBottom, 0);
+      expect(outer.checked).toBe("none");
+      expect(outer.visible).toEqual(["None"]);
+
+      // Keyboard: arrow keys move along the track; the focused notch shows the accent ring.
+      await page.getByRole("radio", { name: "Past work" }).focus();
+      await page.keyboard.press("ArrowLeft");
+      const keyed = await state();
+      expect(keyed.tracks[0].checked).toBe("cards");
+      expect(keyed.focused).toBe("harness-levels-knowledge-cards");
+      expect(keyed.tracks[0].knobs).toEqual([2]);
+      expect(keyed.tracks[0].visible).toEqual(["Cards"]);
+      expect(keyed.tracks[0].ring).toEqual(["none", "none", "solid", "none", "none"]);
+      await page.keyboard.press("ArrowRight");
+      await page.keyboard.press("ArrowRight");
+      expect((await state()).tracks[0].checked).toBe("self-updating");
+
+      // Name is the step label alone; the description is the mark, then what it adds and costs.
+      await expect(page.getByRole("radio", { name: "Cards", exact: true })).toHaveAccessibleDescription(
+        /^sweet spot Adds One short card per area/,
+      );
+      await expect(page.getByRole("radiogroup", { name: "Outer harness logic" })).toBeVisible();
+
+      // Seven steps with the mark on the last notch still fit, labels and mark inside.
+      const seven = await page.locator("#review-depth").evaluate((root) => {
+        const r = root.getBoundingClientRect();
+        const inside = (el: Element) => {
+          const b = el.getBoundingClientRect();
+          return b.left >= r.left - 0.5 && b.right <= r.right + 0.5;
+        };
+        return {
+          steps: [...root.querySelectorAll(".uipack-stepslider__step")].map((s) => s.getBoundingClientRect().width),
+          inside: [...root.querySelectorAll(".uipack-stepslider__text, .uipack-stepslider__mark")].every(inside),
+        };
+      });
+      expect(seven.steps).toHaveLength(7);
+      for (const w of seven.steps) expect(w).toBeGreaterThanOrEqual(44);
+      expect(seven.inside).toBe(true);
+
+      // No box is filled: only the knobs, 18px control markers.
+      const filled = await page.evaluate(() =>
+        [...document.querySelectorAll(".uipack-stepslider, .uipack-stepslider *")]
+          .filter((el) => getComputedStyle(el).backgroundColor !== "rgba(0, 0, 0, 0)")
+          .map((el) => [el.className, Math.round(el.getBoundingClientRect().width)]),
+      );
+      expect(filled).toEqual([
+        ["uipack-stepslider__notch", 18],
+        ["uipack-stepslider__notch", 18],
+        ["uipack-stepslider__notch", 18],
+      ]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       await close();
     }
   });

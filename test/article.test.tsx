@@ -10,13 +10,23 @@ import {
   NoteCard,
   NoteCluster,
   Sorter,
+  StepSlider,
   TermList,
   formatNoteDate,
   layerIndex,
   linkDomain,
   type NoteCardProps,
 } from "../src/article";
-import { LayerSection, harness, inference, notes, plannedNote, teamNeeds } from "../examples/articleParts";
+import {
+  LayerSection,
+  harness,
+  inference,
+  notes,
+  plannedNote,
+  reviewDepth,
+  teamNeeds,
+  harnessLevels,
+} from "../examples/articleParts";
 
 const mount = (el: ReactElement) => {
   const host = document.createElement("div");
@@ -433,6 +443,116 @@ describe("Sorter", () => {
   });
 });
 
+describe("StepSlider", () => {
+  it("renders one named group with a native radio group per track, scoped by its id", () => {
+    const host = mount(<StepSlider {...harnessLevels} />);
+    const root = host.firstElementChild!;
+    expect(root.id).toBe("harness-levels");
+    expect(root.className).toBe("uipack-stepslider");
+    expect(within(host).getByRole("group", { name: "How much should you build around the model?" })).toBe(root);
+    const knowledge = within(host).getByRole("radiogroup", { name: "Knowledge" });
+    const outer = within(host).getByRole("radiogroup", { name: "Outer harness logic" });
+    const radios = within(knowledge).getAllByRole("radio") as HTMLInputElement[];
+    expect(radios.map((r) => r.id)).toEqual(harnessLevels.tracks[0].steps.map((s) => `harness-levels-knowledge-${s.id}`));
+    expect(new Set(radios.map((r) => r.name))).toEqual(new Set(["harness-levels-knowledge"]));
+    expect(new Set((within(outer).getAllByRole("radio") as HTMLInputElement[]).map((r) => r.name))).toEqual(
+      new Set(["harness-levels-outer-logic"]),
+    );
+    // Each track starts at its first step unless told otherwise.
+    expect(radios.map((r) => r.checked)).toEqual([true, false, false, false, false]);
+    expect(radios.map((r) => r.dataset.n)).toEqual(["1", "2", "3", "4", "5"]);
+  });
+
+  it("names each radio by its step label alone and describes it with the mark, adds and costs", () => {
+    const host = mount(<StepSlider {...harnessLevels} />);
+    // The mark sits in the label but is aria-hidden, so the name stays "Cards".
+    const cards = within(host).getByRole("radio", { name: "Cards" });
+    expect(cards.getAttribute("aria-describedby")).toBe(
+      "harness-levels-knowledge-cards-mark harness-levels-knowledge-cards-rows",
+    );
+    expect(host.querySelector("#harness-levels-knowledge-cards-mark")!.textContent).toBe("sweet spot");
+    expect(host.querySelector("#harness-levels-knowledge-cards-rows")!.textContent).toBe(
+      "AddsOne short card per area: its rules, traps and owners, read only when the task touches it." +
+        "CostsAn hour per area to write, and a habit of fixing a card when it is wrong.",
+    );
+    const index = within(host).getByRole("radio", { name: "Index" });
+    expect(index.getAttribute("aria-describedby")).toBe("harness-levels-knowledge-index-rows");
+    // One mark per track: in the rail (hidden from the name) and in its panel.
+    expect([...host.querySelectorAll(".uipack-stepslider__mark")].map((m) => m.getAttribute("aria-hidden"))).toEqual([
+      "true",
+      "true",
+    ]);
+    expect(host.querySelectorAll(".uipack-stepslider__panel-mark")).toHaveLength(2);
+    expect(host.querySelectorAll(".uipack-stepslider__rail[data-marked]")).toHaveLength(2);
+  });
+
+  it("keys one panel per step by position and lets the labels be overridden", () => {
+    const host = mount(<StepSlider {...reviewDepth} markLabel="safest" addsLabel="Gain" costsLabel="Price" />);
+    const radios = [...host.querySelectorAll<HTMLInputElement>(".uipack-stepslider__input")];
+    expect(radios.find((r) => r.checked)!.value).toBe("diff");
+    const panels = [...host.querySelectorAll<HTMLElement>(".uipack-stepslider__panel")];
+    expect(panels.map((p) => p.dataset.n)).toEqual(["1", "2", "3", "4", "5", "6", "7"]);
+    expect(panels[6].textContent).toBe("Pair on it safestGainTwo people agree on the design.PriceAn hour of two people's time.");
+    expect(host.querySelector(".uipack-stepslider__mark")!.textContent).toBe("safest");
+    const noMark = mount(<StepSlider {...reviewDepth} tracks={[{ ...reviewDepth.tracks[0], mark: undefined }]} />);
+    expect(noMark.querySelector(".uipack-stepslider__mark, .uipack-stepslider__panel-mark, [data-marked]")).toBeNull();
+  });
+
+  it("scopes every id by its own id, so two sliders on a page never collide", () => {
+    const host = mount(
+      <>
+        <StepSlider {...harnessLevels} />
+        <StepSlider {...harnessLevels} id="again" />
+      </>,
+    );
+    const ids = [...host.querySelectorAll("[id]")].map((el) => el.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids.filter((id) => !id.startsWith("harness-levels") && !id.startsWith("again"))).toEqual([]);
+  });
+
+  it("puts the label in the outline only when asked", () => {
+    expect(mount(<StepSlider {...harnessLevels} />).querySelector(".uipack-stepslider__label")!.tagName).toBe("P");
+    expect(mount(<StepSlider {...harnessLevels} headingLevel={4} />).querySelector(".uipack-stepslider__label")!.tagName).toBe(
+      "H4",
+    );
+    const root = mount(<StepSlider {...harnessLevels} note={undefined} wide className="extra" />).firstElementChild!;
+    expect(root.className).toBe("uipack-stepslider uipack-stepslider--wide extra");
+    expect(root.querySelector(".uipack-stepslider__note")).toBeNull();
+  });
+
+  it("fails loudly on bad data, so a static build stops", () => {
+    const render = (patch: Partial<typeof harnessLevels>) => () =>
+      renderToStaticMarkup(<StepSlider {...harnessLevels} {...patch} />);
+    const [knowledge, outer] = harnessLevels.tracks;
+    const track = (t: Partial<typeof knowledge>) => ({ tracks: [{ ...knowledge, ...t }, outer] });
+    const [first, ...rest] = knowledge.steps;
+    expect(render({ id: "" })).toThrow(/`id` must start with a letter/);
+    expect(render({ id: "1x" })).toThrow(/`id` must start with a letter/);
+    expect(render({ tracks: [] })).toThrow(/1 to 3 tracks \(got 0\)/);
+    expect(render({ tracks: [knowledge, outer, { ...outer, id: "b" }, { ...outer, id: "c" }] })).toThrow(
+      /1 to 3 tracks \(got 4\)/,
+    );
+    expect(render({ tracks: [knowledge, knowledge] })).toThrow(/two tracks share the id "knowledge"/);
+    expect(render(track({ id: "has space" }))).toThrow(/track 0 needs an `id`/);
+    expect(render(track({ steps: knowledge.steps.slice(0, 2) }))).toThrow(
+      'StepSlider "harness-levels", track "knowledge": give it 3 to 7 steps (got 2)',
+    );
+    const many = Array.from({ length: 8 }, (_, i) => ({ ...first, id: `s${i}` }));
+    expect(render(track({ steps: many, mark: undefined }))).toThrow(/3 to 7 steps \(got 8\)/);
+    expect(render(track({ steps: [first, first, ...rest] }))).toThrow(/two steps share the id "none"/);
+    expect(render(track({ steps: [{ ...first, id: "bad id" }, ...rest] }))).toThrow(/step 0 needs an `id`/);
+    expect(render(track({ steps: [{ ...first, adds: "" }, ...rest] }))).toThrow(/step "none" needs `adds`/);
+    expect(render(track({ steps: [{ ...first, costs: undefined as never }, ...rest] }))).toThrow(/step "none" needs `costs`/);
+    expect(render(track({ steps: [{ ...first, label: "" }, ...rest] }))).toThrow(/step "none" needs a `label`/);
+    expect(render(track({ mark: "nowhere" }))).toThrow(
+      'track "knowledge": `mark` "nowhere" is not one of: none, index, cards, past-work, self-updating',
+    );
+    expect(render(track({ defaultStep: "nowhere" }))).toThrow(/`defaultStep` "nowhere" is not one of/);
+    expect(render({ headingLevel: 1 as never })).toThrow(/headingLevel/);
+    expect(render({ addsLabel: "" })).toThrow(/`addsLabel` and `costsLabel`/);
+  });
+});
+
 describe("class contract", () => {
   const css = readFileSync("src/article/article.css", "utf8");
   const docs = readFileSync("docs/article.md", "utf8");
@@ -447,6 +567,7 @@ describe("class contract", () => {
       <Callout kind="note">Aside.</Callout>
       <LinkList links={inference.links}>Fallback.</LinkList>
       <Sorter {...teamNeeds} wide />
+      <StepSlider {...harnessLevels} wide />
     </>
   );
   const emitted = () => {
@@ -476,7 +597,12 @@ describe("class contract", () => {
     expect(html).not.toMatch(/ style=|<script|<style| on[a-z]+=/);
     const ids = [...mount(everything).querySelectorAll("[id]")].map((el) => el.id);
     // Only ids it was given, and the Sorter's, each scoped by the Sorter's own id.
-    expect(ids.filter((id) => !id.startsWith("team-needs-"))).toEqual(["inference", "harness", "team-needs"]);
+    expect(ids.filter((id) => !id.startsWith("team-needs-") && !id.startsWith("harness-levels-"))).toEqual([
+      "inference",
+      "harness",
+      "team-needs",
+      "harness-levels",
+    ]);
   });
 
   it("uses only --uipack-* tokens from the host, each with a fallback", () => {
@@ -544,7 +670,7 @@ describe("the stylesheet keeps boxes for links", () => {
 
 describe("the article entry", () => {
   it("has no hooks or client-only code, so it renders in a server component", () => {
-    for (const file of ["NoteCard.tsx", "parts.tsx", "Sorter.tsx", "format.ts", "index.ts"]) {
+    for (const file of ["NoteCard.tsx", "parts.tsx", "Sorter.tsx", "StepSlider.tsx", "format.ts", "index.ts"]) {
       const source = readFileSync(`src/article/${file}`, "utf8");
       expect(source, file).not.toMatch(/\buse[A-Z]\w*\(|"use client"|react-dom|window\.|document\./);
     }

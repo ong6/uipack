@@ -278,6 +278,13 @@ export const articleEntries: CatalogEntry[] = [
     styleId: "technical",
     tags: ["Article", "Interactive", "Radio", "No JavaScript"],
   },
+  {
+    id: "step-slider",
+    title: "Step slider",
+    type: "article",
+    styleId: "technical",
+    tags: ["Article", "Interactive", "Radio", "Slider", "No JavaScript"],
+  },
 ];
 
 /** The deck player (uipack/deck), rendered on /deck with an example tech talk that uses each move where its story needs it. */

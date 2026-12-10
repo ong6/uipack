@@ -5,13 +5,13 @@
 - **NoteCard** links to one of the author's own articles. **NoteCluster** groups cards in a dashed box with a responsive grid.
 - **LayerHead** is a compact strip above a section heading: index, zone, one key number and a link back to the map.
 - **TermList** ("Learn"), **Callout** (a self-test), **ChangeNote** ("What changed") and **LinkList** ("Go deeper") replace bold-label paragraphs that otherwise all look the same.
-- **Sorter** is the one interactive part: the reader picks an item (a native radio) and sees which of 2–5 bins it belongs in, and why. CSS does the rest, so it works with JavaScript off.
+- **Sorter** and **StepSlider** are the interactive parts, both native radios that CSS draws, so they work with JavaScript off. In a Sorter the reader picks an item and sees which of 2–5 bins it belongs in, and why. In a StepSlider the reader moves one to three stepped sliders and sees what each level adds and what it costs.
 
 Every part is plain markup: no hooks, no context, no JavaScript in the browser. `renderToStaticMarkup` output works without hydration and in a server component. Each part has a fixed HTML and class contract (below), so a host can emit the same markup from a Markdown pipeline (a rehype plugin) instead of React. The unit tests check that every class the components emit is documented here and styled, and that the stylesheet styles nothing else.
 
 ```tsx
 import { renderToStaticMarkup } from "react-dom/server";
-import { Callout, ChangeNote, LayerHead, LinkList, NoteCluster, Sorter, TermList } from "uipack/article";
+import { Callout, ChangeNote, LayerHead, LinkList, NoteCluster, Sorter, StepSlider, TermList } from "uipack/article";
 import "uipack/article.css"; // once per page, or copy dist/article.css
 
 const html = renderToStaticMarkup(
@@ -32,6 +32,23 @@ const html = renderToStaticMarkup(
         { id: "conventions", label: "Our review conventions", bin: "knowledge", why: "A fact any model follows once it can read it." },
         { id: "parallel", label: "Two agents editing one file", bin: "coordination", why: "No single session sees the other." },
         { id: "deploy", label: "The steps to deploy", bin: "knowledge", why: "A checklist the model can read and follow." },
+      ]}
+    />
+    <StepSlider
+      id="harness-levels"
+      label="How much should you build around the model?"
+      markLabel="sweet spot"
+      tracks={[
+        {
+          id: "knowledge",
+          label: "Knowledge",
+          mark: "cards",
+          steps: [
+            { id: "none", label: "None", adds: "Nothing to keep current.", costs: "Every session starts from zero." },
+            { id: "index", label: "Index", adds: "One page of where things live.", costs: "A file to update." },
+            { id: "cards", label: "Cards", adds: "A short card per area.", costs: "An hour per area." },
+          ],
+        },
       ]}
     />
   </>,
@@ -378,6 +395,105 @@ Limits:
 - Where `:has()` is unsupported (before Chrome 105, Safari 15.4, Firefox 121) the radios stay native, no bin is marked, and every answer shows, each naming its item and its bin: readable, not interactive. Without the stylesheet it is the same list.
 - The choice is not kept across reloads or in the URL; each page load starts at `defaultItem`.
 - A host emitting the markup itself must keep `data-n` and `data-bin` in step with the item and bin order.
+
+### StepSlider
+
+Move a slider, see what that level adds and what it costs. Each track is one native radio group under its own label (keyboard: Tab into a track, arrow keys move along it; the focused notch gets a 2px accent ring). Where `:has()` works, the track is drawn as a line with a notch per step and the step labels under the notches; the line turns accent (3px) up to the chosen notch, which becomes an 18px filled knob, so the track reads as a level. The marked step carries `markLabel` and a tick above its notch, and again in its panel, so the recommendation never rests on colour alone. Under each track, one panel shows the chosen step: its label, then an Adds row and a Costs row. No JavaScript: `article.css` keys each track's checked radio to its panel by position (`data-n`), with `:has()` scoped to the track, so tracks move independently. No fill but the knob, which is a control marker, not a box.
+
+```html
+<div class="uipack-stepslider" id="harness-levels" role="group" aria-labelledby="harness-levels-label">
+  <p class="uipack-stepslider__label" id="harness-levels-label">How much should you build around the model?</p>
+  <p class="uipack-stepslider__note">Move each slider to see what a level adds and what it costs.</p>
+  <div class="uipack-stepslider__track">
+    <p class="uipack-stepslider__track-label" id="harness-levels-knowledge-label">Knowledge</p>
+    <div class="uipack-stepslider__rail" role="radiogroup" aria-labelledby="harness-levels-knowledge-label" data-marked="">
+      <label class="uipack-stepslider__step">
+        <input class="uipack-stepslider__input" type="radio" name="harness-levels-knowledge" id="harness-levels-knowledge-none"
+          value="none" checked aria-describedby="harness-levels-knowledge-none-rows" data-n="1">
+        <span class="uipack-stepslider__notch"></span>
+        <span class="uipack-stepslider__text">None</span>
+      </label>
+      <label class="uipack-stepslider__step">
+        <input class="uipack-stepslider__input" type="radio" name="harness-levels-knowledge" id="harness-levels-knowledge-cards"
+          value="cards" aria-describedby="harness-levels-knowledge-cards-mark harness-levels-knowledge-cards-rows" data-n="3">
+        <span class="uipack-stepslider__notch"></span>
+        <span class="uipack-stepslider__text">Cards</span>
+        <span class="uipack-stepslider__mark" aria-hidden="true">sweet spot</span>
+      </label>
+      <!-- one label per step -->
+    </div>
+    <div class="uipack-stepslider__panels">
+      <div class="uipack-stepslider__panel" data-n="3">
+        <p class="uipack-stepslider__panel-head">
+          <span class="uipack-stepslider__panel-step">Cards</span>
+          <span class="uipack-stepslider__panel-mark" id="harness-levels-knowledge-cards-mark">sweet spot</span>
+        </p>
+        <dl class="uipack-stepslider__rows" id="harness-levels-knowledge-cards-rows">
+          <div class="uipack-stepslider__row">
+            <dt class="uipack-stepslider__row-label">Adds</dt>
+            <dd class="uipack-stepslider__row-text">One short card per area. …</dd>
+          </div>
+          <div class="uipack-stepslider__row">
+            <dt class="uipack-stepslider__row-label">Costs</dt>
+            <dd class="uipack-stepslider__row-text">An hour per area to write. …</dd>
+          </div>
+        </dl>
+      </div>
+      <!-- one panel per step, in step order -->
+    </div>
+  </div>
+  <!-- one track per slider -->
+</div>
+```
+
+| Class | Element | Notes |
+| --- | --- | --- |
+| `uipack-stepslider` | `div[id][role="group"][aria-labelledby]` (required) | The size container, named by its label. Its id scopes every name and id inside: `<id>-label`, `<id>-<track>` (the radio group's `name`), `<id>-<track>-label`, `<id>-<track>-<step>`, `<id>-<track>-<step>-rows`, `<id>-<track>-<step>-mark`. |
+| `uipack-stepslider--wide` | modifier | Width `--uipack-article-wide`, centred on the text column, like a wide cluster. |
+| `uipack-stepslider__label` | `p`, or `h2`–`h6` with `headingLevel` (required) | Label style; names the whole group. |
+| `uipack-stepslider__note` | `p` | Optional sub-label, 13px at 75% ink. |
+| `uipack-stepslider__track` | `div` (required) | One slider: its label, rail and panels. The `:has()` that shows a panel is scoped to it. |
+| `uipack-stepslider__track-label` | `p[id]` (required) | Sans 600 15px; names the track's radio group. |
+| `uipack-stepslider__rail` | `div[role="radiogroup"][aria-labelledby]` (required) | One equal column per step. `data-marked` (present when the track has a `mark`) keeps a 20px row above the notches for the mark. Without `:has()`, rows between hairlines. |
+| `uipack-stepslider__step` | `label` (required) | One column, at least 44px tall, wrapping its radio, so a tap anywhere in it chooses and focusing the radio never scrolls the page. Draws the line's two halves (`::before`, `::after`), which stop short of the notch: 2px at 50% ink, 3px accent before the chosen notch. Label text sans 13px (12px under 480px of slider width), centred, wrapping to two lines in its column; accent when chosen, full ink before it, 75% ink after it. |
+| `uipack-stepslider__input` | `input[type="radio"][data-n]` (required) | `data-n`: the step's position, 1–7. `aria-describedby` points at the step's rows (and its panel mark when marked), so a screen reader hears what it adds and costs. Visually hidden on its notch where `:has()` works, a native radio elsewhere. |
+| `uipack-stepslider__notch` | `span` (required) | A hollow 12px ring at 70% ink (accent before the chosen step); the chosen one an 18px filled accent knob. Gets the focus ring. Hidden without `:has()`. On the marked step its `::before` is the tick. |
+| `uipack-stepslider__text` | `span` (required) | The step's label: the radio's accessible name. |
+| `uipack-stepslider__mark` | `span[aria-hidden="true"]` | Only on the marked step. 12px label style above the notch, centred on it (kept inside the track at either end); inline after the label without `:has()`. Hidden from the radio's name, so the name stays the step label. |
+| `uipack-stepslider__panels` | `div` (required) | Every panel in one grid cell, so its height is the tallest panel's and the page below never moves when the choice changes. |
+| `uipack-stepslider__panel` | `div[data-n]` (required) | One per step, in step order. A 3px accent rule on the left. Only the chosen step's is visible (and in the accessibility tree); without `:has()` all show, as a list. |
+| `uipack-stepslider__panel-head` | `p` (required) | The step and, when marked, its mark. |
+| `uipack-stepslider__panel-step` | `span` (required) | The step's label again, sans 600 14px, so each panel reads on its own. |
+| `uipack-stepslider__panel-mark` | `span[id]` | `markLabel` in label style and accent, on the marked step's panel only. |
+| `uipack-stepslider__rows` | `dl[id]` (required) | Two columns: row labels, then text. |
+| `uipack-stepslider__row` | `div` (required) | `display: contents`; one per row (Adds, Costs). |
+| `uipack-stepslider__row-label` | `dt` (required) | `addsLabel` or `costsLabel`, label style. |
+| `uipack-stepslider__row-text` | `dd` (required) | What the step adds or costs, in the host's prose font at 0.94em. |
+
+Props:
+
+| Prop | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `id` | `string` | required | Starts with a letter; letters, digits, `-`, `_`. Unique on the page. |
+| `label` | `ReactNode` | required | The whole figure's accessible name, drawn as its label. |
+| `note` | `ReactNode` | none | One line under the label. |
+| `tracks` | `{ id: string; label: ReactNode; steps: { id: string; label: ReactNode; adds: ReactNode; costs: ReactNode }[]; defaultStep?: string; mark?: string }[]` | required | 1 to 3 tracks of 3 to 7 steps, left to right. `mark` and `defaultStep` are step ids. |
+| `markLabel` | `ReactNode` | `"recommended"` | The marked step's text, above its notch and in its panel, e.g. "sweet spot". |
+| `addsLabel` | `ReactNode` | `"Adds"` | The first panel row's label. |
+| `costsLabel` | `ReactNode` | `"Costs"` | The second panel row's label. |
+| `headingLevel` | `"none" \| 2 \| 3 \| 4 \| 5 \| 6` | `"none"` | `"none"` draws the label as a `p`, out of the outline like every other part's label. |
+| `wide` | `boolean` | `false` | The 56rem figure slot. |
+| `className` | `string` | none | |
+
+Each track starts at its `defaultStep`, or its first step.
+
+Limits:
+
+- It throws on a bad id, fewer than 1 or more than 3 tracks, fewer than 3 or more than 7 steps in a track, a duplicate track or step id, a missing `label`, `adds` or `costs`, a `mark` or `defaultStep` that names no step (the message lists the steps), or an empty `markLabel`, `addsLabel` or `costsLabel`. The limits are hard: the stylesheet has one panel rule per position, and seven columns is what fits a phone.
+- Keep step labels to one or two short words: each sits in its own column, which is about 50px for seven steps at 390px (wide enough for the 44px target, and a word like "workflows" at 12px). A longer label wraps, and a word wider than its column breaks.
+- Where `:has()` is unsupported (before Chrome 105, Safari 15.4, Firefox 121) each track is a list of native radios, the mark printed after its step, and every step's panel shows: readable, not interactive. Without the stylesheet it is the same list.
+- The choice is not kept across reloads or in the URL; each page load starts at each track's `defaultStep`.
+- A host emitting the markup itself must keep `data-n` in step with the step order, and the line's halves come from the steps being the rail's only children.
 
 ## Helpers
 

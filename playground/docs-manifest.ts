@@ -937,7 +937,7 @@ export const siteRegistry: readonly SiteEntry[] = [
     spec: "junxiong-notes:STYLE.md",
     specStatus: "written",
     components: ["diagrams: blueprint (theme: notes, one for every post)"],
-    pins: "v1.1.0",
+    pins: "v1.2.0",
     notes:
       "STYLE.md on the site's main (passes check-spec). Since 2026-11-19 every figure draws one `notes` diagram theme (defineDiagramTheme, rendered by renderStatic with { theme, mode } at 960 and 350) on uipack's parts; labels in the blog's sans; system serif stacks.",
   },
