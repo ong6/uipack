@@ -1,10 +1,10 @@
 /* uipack/article.css — article parts, Technical style: NoteCard, NoteCluster,
-   LayerHead, TermList, Callout, ChangeNote and LinkList. They draw in the
+   LayerHead, TermList, Callout, ChangeNote, LinkList and Sorter. They draw in the
    SVG figures' language: node boxes (raised fill, 1.25px edge at 70% ink, 6px
    radius), uppercase labels at 80% ink, dashed group boxes, 8px square
    markers, and accent edge plus accent title for emphasis, hover and focus.
 
-   Every rule is scoped under one of the seven root classes. Colours come from
+   Every rule is scoped under one of the eight root classes. Colours come from
    the shared --uipack-* properties: a host that sets them on any ancestor
    wins; unset ones fall back to the Technical light or dark defaults,
    switched like src/theme.css. The class contract is in docs/article.md. */
@@ -14,7 +14,8 @@
 .uipack-terms,
 .uipack-callout,
 .uipack-change,
-.uipack-links {
+.uipack-links,
+.uipack-sorter {
   --ua-fg: var(--uipack-fg, var(--ui-ink));
   --ua-raised: var(--uipack-surface-raised, var(--ui-surface-2));
   --ua-accent: var(--uipack-accent, var(--ui-accent));
@@ -39,12 +40,30 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"])
-    :is(.uipack-notecard, .uipack-cluster, .uipack-layerhead, .uipack-terms, .uipack-callout, .uipack-change, .uipack-links) {
+    :is(
+      .uipack-notecard,
+      .uipack-cluster,
+      .uipack-layerhead,
+      .uipack-terms,
+      .uipack-callout,
+      .uipack-change,
+      .uipack-links,
+      .uipack-sorter
+    ) {
     color-scheme: dark;
   }
 }
 [data-theme="dark"]
-  :is(.uipack-notecard, .uipack-cluster, .uipack-layerhead, .uipack-terms, .uipack-callout, .uipack-change, .uipack-links),
+  :is(
+    .uipack-notecard,
+    .uipack-cluster,
+    .uipack-layerhead,
+    .uipack-terms,
+    .uipack-callout,
+    .uipack-change,
+    .uipack-links,
+    .uipack-sorter
+  ),
 :is(
   .uipack-notecard,
   .uipack-cluster,
@@ -52,7 +71,8 @@
   .uipack-terms,
   .uipack-callout,
   .uipack-change,
-  .uipack-links
+  .uipack-links,
+  .uipack-sorter
 )[data-theme="dark"] {
   color-scheme: dark;
 }
@@ -64,9 +84,40 @@
 .uipack-callout,
 .uipack-change,
 .uipack-links,
-:is(.uipack-notecard, .uipack-cluster, .uipack-layerhead, .uipack-terms, .uipack-callout, .uipack-change, .uipack-links) *,
-:is(.uipack-notecard, .uipack-cluster, .uipack-layerhead, .uipack-terms, .uipack-callout, .uipack-change, .uipack-links) ::before,
-:is(.uipack-notecard, .uipack-cluster, .uipack-layerhead, .uipack-terms, .uipack-callout, .uipack-change, .uipack-links) ::after {
+.uipack-sorter,
+:is(
+    .uipack-notecard,
+    .uipack-cluster,
+    .uipack-layerhead,
+    .uipack-terms,
+    .uipack-callout,
+    .uipack-change,
+    .uipack-links,
+    .uipack-sorter
+  )
+  *,
+:is(
+    .uipack-notecard,
+    .uipack-cluster,
+    .uipack-layerhead,
+    .uipack-terms,
+    .uipack-callout,
+    .uipack-change,
+    .uipack-links,
+    .uipack-sorter
+  )
+  ::before,
+:is(
+    .uipack-notecard,
+    .uipack-cluster,
+    .uipack-layerhead,
+    .uipack-terms,
+    .uipack-callout,
+    .uipack-change,
+    .uipack-links,
+    .uipack-sorter
+  )
+  ::after {
   box-sizing: border-box;
 }
 
@@ -87,7 +138,12 @@
 .uipack-change .uipack-change__label,
 .uipack-links .uipack-links__label,
 .uipack-links .uipack-links__list,
-.uipack-links .uipack-links__item {
+.uipack-links .uipack-links__item,
+.uipack-sorter .uipack-sorter__label,
+.uipack-sorter .uipack-sorter__note,
+.uipack-sorter .uipack-sorter__bins,
+.uipack-sorter .uipack-sorter__bin,
+.uipack-sorter .uipack-sorter__answer-head {
   margin: 0;
   padding: 0;
   border: 0;
@@ -100,7 +156,9 @@
 .uipack-terms .uipack-terms__term::before,
 .uipack-terms .uipack-terms__term::marker,
 .uipack-links .uipack-links__item::before,
-.uipack-links .uipack-links__item::marker {
+.uipack-links .uipack-links__item::marker,
+.uipack-sorter .uipack-sorter__bin::before,
+.uipack-sorter .uipack-sorter__bin::marker {
   content: none;
 }
 
@@ -113,7 +171,9 @@
 .uipack-terms .uipack-terms__label,
 .uipack-callout .uipack-callout__label,
 .uipack-change .uipack-change__label,
-.uipack-links .uipack-links__label {
+.uipack-links .uipack-links__label,
+.uipack-sorter .uipack-sorter__label,
+.uipack-sorter .uipack-sorter__answer-bin {
   font: 400 12px/16px var(--ua-label-font);
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -618,6 +678,296 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
   margin-top: 10px;
 }
 
+/* ==================== Sorter ==================== */
+/* A radio group of items beside the bins they belong in. Choosing an item
+   marks its bin (accent edge, filled marker) and shows its answer: the bin's
+   name and why, in the host's prose font. The stylesheet keys the chosen
+   radio to its answer and bin by position (data-n 1–9, data-bin 1–5), with
+   :has(). Without :has() the radios stay native, no bin is marked, and every
+   answer shows, each naming its item and bin. Two columns from 560px of
+   sorter width (items | bins and answer); stacked below. No fill: the filled
+   node box means a link. */
+.uipack-sorter.uipack-sorter {
+  container: uipack-sorter / inline-size;
+  display: block;
+  margin: var(--ua-gap) 0;
+  padding: 0;
+  color: var(--ua-fg);
+  background: none;
+  border: 0;
+  letter-spacing: normal;
+  text-align: left;
+  overflow-wrap: break-word;
+}
+.uipack-sorter.uipack-sorter--wide {
+  --ua-wide: var(--uipack-article-wide, min(56rem, calc(100vw - 2.5rem)));
+  width: var(--ua-wide);
+  max-width: none;
+  margin-left: calc(50% - var(--ua-wide) / 2);
+}
+.uipack-sorter .uipack-sorter__label {
+  margin-bottom: 4px;
+}
+.uipack-sorter .uipack-sorter__note {
+  font: 400 13px/1.5 var(--ua-sans);
+  color: var(--ua-sub);
+}
+.uipack-sorter .uipack-sorter__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 10px;
+}
+@container uipack-sorter (min-width: 560px) {
+  .uipack-sorter .uipack-sorter__grid {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 24px;
+  }
+}
+
+/* Items: rows between hairlines, each a 44px label around its radio. */
+.uipack-sorter .uipack-sorter__items {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-top: 1px solid var(--ua-hair);
+}
+.uipack-sorter .uipack-sorter__item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--ua-hair);
+  border-radius: 2px;
+  font: 400 15px/1.35 var(--ua-sans);
+  color: var(--ua-fg);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Native until :has() takes over below: the fallback is a plain radio list. */
+.uipack-sorter .uipack-sorter__input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  accent-color: var(--ua-accent);
+}
+.uipack-sorter .uipack-sorter__text {
+  min-width: 0;
+}
+
+.uipack-sorter .uipack-sorter__board {
+  min-width: 0;
+}
+/* Bins: edged, unfilled boxes; they wrap to as many columns as fit. */
+.uipack-sorter .uipack-sorter__bins {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: 8px;
+}
+/* Two or four bins sit in two columns at every width, so four never wrap 3 + 1. */
+.uipack-sorter .uipack-sorter__bins:is([data-bins="2"], [data-bins="4"]) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.uipack-sorter .uipack-sorter__bin {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1.25px solid var(--ua-hair);
+  border-radius: var(--ua-radius);
+}
+.uipack-sorter .uipack-sorter__bin-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font: 600 14px/1.3 var(--ua-sans);
+  color: var(--ua-fg);
+}
+.uipack-sorter .uipack-sorter__bin-note {
+  font: 400 13px/1.4 var(--ua-sans);
+  color: var(--ua-sub);
+}
+
+/* The answer: a 3px accent rule, the item and its bin, then why. */
+.uipack-sorter .uipack-sorter__answers {
+  margin-top: 14px;
+}
+.uipack-sorter .uipack-sorter__answer {
+  padding: 2px 0 2px 16px;
+  border-left: 3px solid var(--ua-accent);
+}
+.uipack-sorter .uipack-sorter__answer + .uipack-sorter__answer {
+  margin-top: 14px;
+}
+.uipack-sorter .uipack-sorter__answer-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin-bottom: 4px;
+}
+.uipack-sorter .uipack-sorter__answer-item {
+  font: 600 14px/1.35 var(--ua-sans);
+  color: var(--ua-fg);
+}
+.uipack-sorter .uipack-sorter__answer-bin {
+  color: var(--ua-accent);
+}
+.uipack-sorter .uipack-sorter__answer-bin::before {
+  content: "→";
+  content: "→" / "";
+  margin-right: 6px;
+  letter-spacing: 0;
+}
+/* The host's prose font, a step smaller, like ChangeNote's body. */
+.uipack-sorter .uipack-sorter__why {
+  font-size: 0.94em;
+  color: var(--ua-fg);
+}
+.uipack-sorter .uipack-sorter__why > :first-child {
+  margin-top: 0;
+}
+.uipack-sorter .uipack-sorter__why > :last-child {
+  margin-bottom: 0;
+}
+
+@supports selector(:has(*)) {
+  /* The radio stays in the label (focus never scrolls the page) but is drawn as a square marker:
+     hollow at rest, filled accent when chosen, so selection never rests on colour alone. */
+  .uipack-sorter .uipack-sorter__input {
+    position: absolute;
+    top: 50%;
+    left: 8px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .uipack-sorter .uipack-sorter__item::before,
+  .uipack-sorter .uipack-sorter__bin-label::before {
+    content: "";
+    flex: none;
+    width: 10px;
+    height: 10px;
+    /* Centred on the first line: (20.25px − 10px) / 2 for an item, (18.2px − 10px) / 2 for a bin. */
+    margin-top: 5px;
+    border: 1.25px solid var(--ua-edge);
+    border-radius: 1.5px;
+  }
+  .uipack-sorter .uipack-sorter__bin-label::before {
+    margin-top: 4px;
+    border-color: var(--ua-group);
+  }
+  .uipack-sorter .uipack-sorter__item:has(> .uipack-sorter__input:checked) {
+    font-weight: 600;
+  }
+  .uipack-sorter .uipack-sorter__item:has(> .uipack-sorter__input:checked)::before {
+    background: var(--ua-accent);
+    border-color: var(--ua-accent);
+  }
+  .uipack-sorter .uipack-sorter__item:has(> .uipack-sorter__input:focus-visible) {
+    outline: 2px solid var(--ua-accent);
+    outline-offset: -2px;
+  }
+  .uipack-sorter .uipack-sorter__item:has(> .uipack-sorter__input:focus-visible) .uipack-sorter__text {
+    color: var(--ua-accent);
+  }
+
+  /* The chosen item's bin: an accent edge drawn twice as heavy, and a filled marker. */
+  .uipack-sorter:has(.uipack-sorter__input[data-bin="1"]:checked) .uipack-sorter__bin[data-bin="1"],
+  .uipack-sorter:has(.uipack-sorter__input[data-bin="2"]:checked) .uipack-sorter__bin[data-bin="2"],
+  .uipack-sorter:has(.uipack-sorter__input[data-bin="3"]:checked) .uipack-sorter__bin[data-bin="3"],
+  .uipack-sorter:has(.uipack-sorter__input[data-bin="4"]:checked) .uipack-sorter__bin[data-bin="4"],
+  .uipack-sorter:has(.uipack-sorter__input[data-bin="5"]:checked) .uipack-sorter__bin[data-bin="5"] {
+    border-color: var(--ua-accent);
+    box-shadow: inset 0 0 0 1px var(--ua-accent);
+  }
+  .uipack-sorter:has(.uipack-sorter__input[data-bin="1"]:checked) .uipack-sorter__bin[data-bin="1"] .uipack-sorter__bin-label,
+  .uipack-sorter:has(.uipack-sorter__input[data-bin="2"]:checked) .uipack-sorter__bin[data-bin="2"] .uipack-sorter__bin-label,
+  .uipack-sorter:has(.uipack-sorter__input[data-bin="3"]:checked) .uipack-sorter__bin[data-bin="3"] .uipack-sorter__bin-label,
+  .uipack-sorter:has(.uipack-sorter__input[data-bin="4"]:checked) .uipack-sorter__bin[data-bin="4"] .uipack-sorter__bin-label,
+  .uipack-sorter:has(.uipack-sorter__input[data-bin="5"]:checked) .uipack-sorter__bin[data-bin="5"] .uipack-sorter__bin-label {
+    color: var(--ua-accent);
+  }
+  .uipack-sorter:has(.uipack-sorter__input[data-bin="1"]:checked)
+    .uipack-sorter__bin[data-bin="1"]
+    .uipack-sorter__bin-label::before,
+  .uipack-sorter:has(.uipack-sorter__input[data-bin="2"]:checked)
+    .uipack-sorter__bin[data-bin="2"]
+    .uipack-sorter__bin-label::before,
+  .uipack-sorter:has(.uipack-sorter__input[data-bin="3"]:checked)
+    .uipack-sorter__bin[data-bin="3"]
+    .uipack-sorter__bin-label::before,
+  .uipack-sorter:has(.uipack-sorter__input[data-bin="4"]:checked)
+    .uipack-sorter__bin[data-bin="4"]
+    .uipack-sorter__bin-label::before,
+  .uipack-sorter:has(.uipack-sorter__input[data-bin="5"]:checked)
+    .uipack-sorter__bin[data-bin="5"]
+    .uipack-sorter__bin-label::before {
+    background: var(--ua-accent);
+    border-color: var(--ua-accent);
+  }
+
+  /* One answer at a time, all in one grid cell, so the box keeps the tallest answer's height
+     and the page below never jumps. */
+  .uipack-sorter .uipack-sorter__answers {
+    display: grid;
+  }
+  .uipack-sorter .uipack-sorter__answer {
+    grid-area: 1 / 1;
+    align-self: start;
+    visibility: hidden;
+    opacity: 0;
+  }
+  .uipack-sorter .uipack-sorter__answer + .uipack-sorter__answer {
+    margin-top: 0;
+  }
+  .uipack-sorter:has(.uipack-sorter__input[data-n="1"]:checked) .uipack-sorter__answer[data-n="1"],
+  .uipack-sorter:has(.uipack-sorter__input[data-n="2"]:checked) .uipack-sorter__answer[data-n="2"],
+  .uipack-sorter:has(.uipack-sorter__input[data-n="3"]:checked) .uipack-sorter__answer[data-n="3"],
+  .uipack-sorter:has(.uipack-sorter__input[data-n="4"]:checked) .uipack-sorter__answer[data-n="4"],
+  .uipack-sorter:has(.uipack-sorter__input[data-n="5"]:checked) .uipack-sorter__answer[data-n="5"],
+  .uipack-sorter:has(.uipack-sorter__input[data-n="6"]:checked) .uipack-sorter__answer[data-n="6"],
+  .uipack-sorter:has(.uipack-sorter__input[data-n="7"]:checked) .uipack-sorter__answer[data-n="7"],
+  .uipack-sorter:has(.uipack-sorter__input[data-n="8"]:checked) .uipack-sorter__answer[data-n="8"],
+  .uipack-sorter:has(.uipack-sorter__input[data-n="9"]:checked) .uipack-sorter__answer[data-n="9"] {
+    visibility: visible;
+    opacity: 1;
+  }
+}
+
+@media (hover: hover) {
+  .uipack-sorter .uipack-sorter__item:hover .uipack-sorter__text {
+    color: var(--ua-accent);
+  }
+  .uipack-sorter .uipack-sorter__item:hover::before {
+    border-color: var(--ua-accent);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .uipack-sorter .uipack-sorter__text,
+  .uipack-sorter .uipack-sorter__item::before,
+  .uipack-sorter .uipack-sorter__bin,
+  .uipack-sorter .uipack-sorter__bin-label,
+  .uipack-sorter .uipack-sorter__bin-label::before {
+    transition:
+      color 160ms ease,
+      background-color 160ms ease,
+      border-color 160ms ease,
+      box-shadow 160ms ease;
+  }
+  .uipack-sorter .uipack-sorter__answer {
+    transition:
+      opacity 160ms ease,
+      visibility 160ms;
+  }
+}
+
 /* Rhythm: parts that follow each other read as one block, --ua-step apart,
    with the full --ua-gap above the first and below the last. */
 :is(.uipack-terms, .uipack-change, .uipack-callout, .uipack-links):has(
@@ -651,7 +1001,8 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
    scroll-driven animations exist; elsewhere, and in print, it is simply there. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .uipack-notecard.uipack-notecard {
+    .uipack-notecard.uipack-notecard,
+    .uipack-sorter.uipack-sorter {
       animation: uipack-article-enter cubic-bezier(0.2, 0.7, 0.2, 1) both;
       animation-timeline: view();
       animation-range: entry 0% entry 40%;
@@ -659,7 +1010,8 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
   }
 }
 /* A host that turns entrances off (<html data-uipack-entrance="off">) gets the resting card. */
-:root[data-uipack-entrance="off"] .uipack-notecard.uipack-notecard {
+:root[data-uipack-entrance="off"] .uipack-notecard.uipack-notecard,
+:root[data-uipack-entrance="off"] .uipack-sorter.uipack-sorter {
   animation: none;
 }
 @keyframes uipack-article-enter {
@@ -673,7 +1025,8 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
   }
 }
 @media print {
-  .uipack-notecard.uipack-notecard {
+  .uipack-notecard.uipack-notecard,
+  .uipack-sorter.uipack-sorter {
     animation: none !important;
   }
 }

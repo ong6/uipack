@@ -5,12 +5,13 @@
 - **NoteCard** links to one of the author's own articles. **NoteCluster** groups cards in a dashed box with a responsive grid.
 - **LayerHead** is a compact strip above a section heading: index, zone, one key number and a link back to the map.
 - **TermList** ("Learn"), **Callout** (a self-test), **ChangeNote** ("What changed") and **LinkList** ("Go deeper") replace bold-label paragraphs that otherwise all look the same.
+- **Sorter** is the one interactive part: the reader picks an item (a native radio) and sees which of 2–5 bins it belongs in, and why. CSS does the rest, so it works with JavaScript off.
 
 Every part is plain markup: no hooks, no context, no JavaScript in the browser. `renderToStaticMarkup` output works without hydration and in a server component. Each part has a fixed HTML and class contract (below), so a host can emit the same markup from a Markdown pipeline (a rehype plugin) instead of React. The unit tests check that every class the components emit is documented here and styled, and that the stylesheet styles nothing else.
 
 ```tsx
 import { renderToStaticMarkup } from "react-dom/server";
-import { Callout, ChangeNote, LayerHead, LinkList, NoteCluster, TermList } from "uipack/article";
+import { Callout, ChangeNote, LayerHead, LinkList, NoteCluster, Sorter, TermList } from "uipack/article";
 import "uipack/article.css"; // once per page, or copy dist/article.css
 
 const html = renderToStaticMarkup(
@@ -23,6 +24,16 @@ const html = renderToStaticMarkup(
     <Callout kind="selftest">Why does one 32k-token conversation reduce how many users a GPU can serve at once?</Callout>
     <LinkList links={[{ href: "https://arxiv.org/abs/2309.06180", title: "The PagedAttention paper" }]} />
     <NoteCluster label="My notes on serving and product" notes={[{ href: "/prefill-vs-decode", title: "Prefill and decode want different machines", description: "…", date: "2026-08-30", minutes: 7, kicker: "Inference" }]} />
+    <Sorter
+      id="team-needs"
+      label="Where does this need belong?"
+      bins={[{ id: "knowledge", label: "Write it down" }, { id: "coordination", label: "Coordination logic" }]}
+      items={[
+        { id: "conventions", label: "Our review conventions", bin: "knowledge", why: "A fact any model follows once it can read it." },
+        { id: "parallel", label: "Two agents editing one file", bin: "coordination", why: "No single session sees the other." },
+        { id: "deploy", label: "The steps to deploy", bin: "knowledge", why: "A checklist the model can read and follow." },
+      ]}
+    />
   </>,
 );
 ```
@@ -48,7 +59,9 @@ Every part inside a host article's 40rem prose column, with a switch to the note
 | Group | dashed 1.25px box at 50% ink, 10px radius, label inside at the top left | NoteCluster |
 | Planned | dashed edge | NoteCard `status="planned"` |
 | Marker | 8px square, 1.5px radius, accent | LayerHead index, self-test label |
-| Emphasis, hover, focus | accent edge and accent title; focus adds a 2px accent ring | NoteCard, links |
+| Emphasis, hover, focus | accent edge and accent title; focus adds a 2px accent ring | NoteCard, links, Sorter items |
+| Choice marker | 10px square, 1.5px radius: a 1.25px ink edge at rest, filled accent when chosen | Sorter items and bins |
+| Bin | 1.25px hairline edge, `--uipack-radius`, no fill; chosen, an accent edge drawn twice as heavy | Sorter |
 
 Ink steps are `color-mix()` of `--uipack-fg` with transparent. Contrast, checked against the Technical palette and the notes site's in both themes: text at least 4.78:1 (accent title on the raised surface; ChangeNote's body at 85% ink is above 10:1), node edges at least 6:1, the self-test's accent rule at least 5.2:1, the dashed group edge at least 3.2:1. The group edge is 50% ink rather than the SVG groups' 40% so it clears 3:1.
 
@@ -74,7 +87,7 @@ Three rules reach outside a part, on purpose:
 
 - `.uipack-layerhead + h1…h6` sets the heading's top margin to 4px, so the strip sits on its heading.
 - TermList, ChangeNote, Callout and LinkList that follow each other read as one block: `--uipack-article-step` (0.9rem) apart, with the full `--uipack-article-gap` (1.5rem) above the first and below the last. This uses `:has()`; a browser without it keeps 1.5rem between them.
-- `.uipack-cluster--wide` sets its own width and a negative left margin, centring it on the text column, like the notes site's `.fig-media`.
+- `.uipack-cluster--wide` and `.uipack-sorter--wide` set their own width and a negative left margin, centring them on the text column, like the notes site's `.fig-media`.
 
 Host prose rules (`.prose p`, `.prose ul`, `.prose li`, `.prose a`) do not reach the parts' own elements, whichever stylesheet loads last: every rule names two classes. Content passed in as children (links, emphasis, code in a Callout, ChangeNote or LinkList body) keeps the host's styling. ChangeNote's body also keeps the host's prose font.
 
@@ -281,6 +294,90 @@ Props: `label?` ("What changed"), `kicker?`, `children`, `id?`, `className?`.
 | `uipack-links__body` | `div` | Inline children: after the rows, or instead of them when links cannot be split out. |
 
 Props: `label?` ("Go deeper"), `links?: { href, title, domain?: string | false }[]`, `children?`, `id?`, `className?`. A list with neither links nor children throws.
+
+### Sorter
+
+Pick an item, see where it belongs. The items are one native radio group (keyboard: Tab into the group, arrow keys move the choice; a focused row gets a 2px accent ring); the chosen item's bin takes an accent edge drawn twice as heavy and a filled marker, and its answer (the bin's name and why) shows under the bins. Every other bin stays neutral. No JavaScript: `article.css` keys the checked radio to its bin and answer by position (`data-n`, `data-bin`) with `:has()`.
+
+```html
+<div class="uipack-sorter" id="team-needs">
+  <p class="uipack-sorter__label" id="team-needs-label">Where does this need belong?</p>
+  <p class="uipack-sorter__note">Pick a need to see where it goes and why.</p>
+  <div class="uipack-sorter__grid">
+    <div class="uipack-sorter__items" role="radiogroup" aria-labelledby="team-needs-label">
+      <label class="uipack-sorter__item">
+        <input class="uipack-sorter__input" type="radio" name="team-needs" id="team-needs-conventions" value="conventions"
+          checked aria-describedby="team-needs-conventions-why" data-n="1" data-bin="1">
+        <span class="uipack-sorter__text">Our naming and review conventions</span>
+      </label>
+      <!-- one label per item -->
+    </div>
+    <div class="uipack-sorter__board">
+      <ul class="uipack-sorter__bins" role="list" data-bins="4">
+        <li class="uipack-sorter__bin" data-bin="1">
+          <span class="uipack-sorter__bin-label">Write it down</span>
+          <span class="uipack-sorter__bin-note">Knowledge</span>
+        </li>
+        <!-- one li per bin -->
+      </ul>
+      <div class="uipack-sorter__answers">
+        <div class="uipack-sorter__answer" id="team-needs-conventions-why" data-n="1">
+          <p class="uipack-sorter__answer-head">
+            <span class="uipack-sorter__answer-item">Our naming and review conventions</span>
+            <span class="uipack-sorter__answer-bin">Write it down</span>
+          </p>
+          <div class="uipack-sorter__why">A fact about how this team works. …</div>
+        </div>
+        <!-- one answer per item, in item order -->
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+| Class | Element | Notes |
+| --- | --- | --- |
+| `uipack-sorter` | `div[id]` (required) | The size container. Its id scopes the radio group's `name` and every id inside: `<id>-label`, `<id>-<item>`, `<id>-<item>-why`. |
+| `uipack-sorter--wide` | modifier | Width `--uipack-article-wide`, centred on the text column, like a wide cluster. |
+| `uipack-sorter__label` | `p`, or `h2`–`h6` with `headingLevel` (required) | Label style; names the radio group. |
+| `uipack-sorter__note` | `p` | Optional sub-label, 13px at 75% ink. |
+| `uipack-sorter__grid` | `div` (required) | One column; from 560px of sorter width, items and board side by side (2 : 3). |
+| `uipack-sorter__items` | `div[role="radiogroup"][aria-labelledby]` (required) | Rows between hairlines. |
+| `uipack-sorter__item` | `label` (required) | A 44px row wrapping its radio, so a tap anywhere on it chooses, and focusing the radio never scrolls the page. The square marker is its `::before`; chosen, the marker fills and the text turns 600. |
+| `uipack-sorter__input` | `input[type="radio"][data-n][data-bin]` (required) | `data-n`: the item's position, 1–9. `data-bin`: its bin's position, 1–5. `aria-describedby` points at its answer, so a screen reader reads the answer with the choice. Visually hidden where `:has()` works, a native radio elsewhere. |
+| `uipack-sorter__text` | `span` (required) | The item's label, sans 15px. |
+| `uipack-sorter__board` | `div` (required) | Bins, then the answer. |
+| `uipack-sorter__bins` | `ul[role="list"][data-bins]` (required) | `data-bins`: how many bins. Two or four bins: two columns at every width; three or five: as many columns as fit at 8.5rem or more. |
+| `uipack-sorter__bin` | `li[data-bin]` (required) | `data-bin`: its position, 1–5. Edged, never filled. |
+| `uipack-sorter__bin-label` | `span` (required) | Sans 600, 14px, after a hollow marker; accent with a filled marker when chosen. |
+| `uipack-sorter__bin-note` | `span` | Optional, 13px at 75% ink. |
+| `uipack-sorter__answers` | `div` (required) | Every answer in one grid cell, so its height is the tallest answer's and the page below never moves when the choice changes. |
+| `uipack-sorter__answer` | `div[id][data-n]` (required) | One per item, in item order. A 3px accent rule on the left. Only the chosen item's is visible (and in the accessibility tree). |
+| `uipack-sorter__answer-head` | `p` (required) | Item and bin on one line. |
+| `uipack-sorter__answer-item` | `span` (required) | The item's label again, sans 600 14px, so each answer reads on its own. |
+| `uipack-sorter__answer-bin` | `span` (required) | The bin's label in label style and accent, after a CSS "→" that is not read aloud. |
+| `uipack-sorter__why` | `div` (required) | Why, in the host's prose font at 0.94em, like ChangeNote's body. |
+
+Props:
+
+| Prop | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `id` | `string` | required | Starts with a letter; letters, digits, `-`, `_`. Unique on the page. |
+| `label` | `ReactNode` | required | The group's name. |
+| `note` | `ReactNode` | none | One line under the label. |
+| `bins` | `{ id: string; label: ReactNode; note?: ReactNode }[]` | required | 2 to 5. |
+| `items` | `{ id: string; label: ReactNode; bin: string; why: ReactNode }[]` | required | 3 to 9; `bin` is a bin's `id`. |
+| `defaultItem` | `string` | the first item | The item checked at first. |
+| `headingLevel` | `"none" \| 2 \| 3 \| 4 \| 5 \| 6` | `"none"` | `"none"` draws the label as a `p`, out of the outline like every other part's label. |
+| `wide` | `boolean` | `false` | The 56rem figure slot. |
+| `className` | `string` | none | |
+
+Limits:
+
+- It throws on a bad id, fewer than 2 or more than 5 bins, fewer than 3 or more than 9 items, a duplicate id, an item whose `bin` names no bin (the message lists the bins), a missing `label` or `why`, or a `defaultItem` that is not an item. The limits are hard because the stylesheet has one rule per position.
+- Where `:has()` is unsupported (before Chrome 105, Safari 15.4, Firefox 121) the radios stay native, no bin is marked, and every answer shows, each naming its item and its bin: readable, not interactive. Without the stylesheet it is the same list.
+- The choice is not kept across reloads or in the URL; each page load starts at `defaultItem`.
+- A host emitting the markup itself must keep `data-n` and `data-bin` in step with the item and bin order.
 
 ## Helpers
 

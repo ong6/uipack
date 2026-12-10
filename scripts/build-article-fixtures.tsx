@@ -5,8 +5,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { styleFiles } from "./css-bundles";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Callout, LinkList, NoteCard, NoteCluster } from "../src/article";
-import { LayerSection, harness, inference, notes, plannedNote } from "../examples/articleParts";
+import { Callout, LinkList, NoteCard, NoteCluster, Sorter } from "../src/article";
+import { LayerSection, harness, inference, notes, plannedNote, teamNeeds } from "../examples/articleParts";
 
 const OUT = "playground/e2e-static";
 mkdirSync(OUT, { recursive: true });
@@ -60,6 +60,8 @@ const body = renderToStaticMarkup(
         METR's <a href="https://arxiv.org/abs/2503.14499">long-tasks paper</a>.
       </LinkList>
       <p>Prose after the parts.</p>
+      <Sorter {...teamNeeds} />
+      <p>Prose after the sorter.</p>
     </article>
   </main>,
 );
