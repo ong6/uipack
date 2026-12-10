@@ -13,4 +13,5 @@ export {
   type LinkListProps,
   type LinkItem,
 } from "./parts";
+export { Sorter, type SorterProps, type SorterBin, type SorterItem, type SorterHeadingLevel } from "./Sorter";
 export { formatNoteDate, linkDomain, layerIndex } from "./format";

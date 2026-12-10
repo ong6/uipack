@@ -87,7 +87,7 @@ function audit() {
   };
 
   const parts =
-    ".uipack-notecard, .uipack-cluster, .uipack-layerhead, .uipack-terms, .uipack-callout, .uipack-change, .uipack-links";
+    ".uipack-notecard, .uipack-cluster, .uipack-layerhead, .uipack-terms, .uipack-callout, .uipack-change, .uipack-links, .uipack-sorter";
   const roots = [...document.querySelectorAll(parts)];
 
   const clusters = [...document.querySelectorAll<HTMLElement>(".uipack-cluster")].map((cluster) => {
@@ -146,6 +146,14 @@ function audit() {
     "uipack-links__label",
     "uipack-links__title",
     "uipack-links__domain",
+    "uipack-sorter__label",
+    "uipack-sorter__note",
+    "uipack-sorter__text",
+    "uipack-sorter__bin-label",
+    "uipack-sorter__bin-note",
+    "uipack-sorter__answer-item",
+    "uipack-sorter__answer-bin",
+    "uipack-sorter__why",
   ].flatMap((name) => {
     const el = document.querySelector(`.${name}`);
     return el ? [{ name, ratio: textContrast(el) }] : [];
@@ -157,9 +165,12 @@ function audit() {
     { name: "note rule", el: document.querySelector(".uipack-callout--note"), side: "Left" as const },
     { name: "cluster edge", el: document.querySelector(".uipack-cluster"), side: "Top" as const },
     { name: "change rule", el: document.querySelector(".uipack-change"), side: "Left" as const },
+    { name: "sorter answer rule", el: document.querySelector(".uipack-sorter__answer"), side: "Left" as const },
   ].flatMap(({ name, el, side }) => (el ? [{ name, ratio: edgeContrast(el, side) }] : []));
 
-  const targets = [...document.querySelectorAll("a.uipack-notecard, .uipack-layerhead__map, .uipack-links__link")].map((el) => {
+  const targets = [
+    ...document.querySelectorAll("a.uipack-notecard, .uipack-layerhead__map, .uipack-links__link, .uipack-sorter__item"),
+  ].map((el) => {
     const r = el.getBoundingClientRect();
     return { name: el.className, width: r.width, height: r.height };
   });
@@ -601,6 +612,71 @@ test.describe("Article parts as static HTML in the notes site, JavaScript off", 
       }
     });
   }
+
+  test("the sorter works with JavaScript off: tap, arrow keys, focus ring, one bin and one answer", async ({ browser }) => {
+    for (const width of [390, 1440]) {
+      const { page, close } = await open(browser, width, "/e2e-static/article-notes.html", { javaScriptEnabled: false });
+      const sorter = page.locator(".uipack-sorter");
+      const state = () =>
+        sorter.evaluate((root) => {
+          const visible = (el: Element) => getComputedStyle(el).visibility === "visible";
+          const box = (sel: string) => root.querySelector(sel)!.getBoundingClientRect();
+          return {
+            checked: (root.querySelector("input:checked") as HTMLInputElement).value,
+            focused: (document.activeElement as HTMLInputElement | null)?.value ?? null,
+            marked: [...root.querySelectorAll(".uipack-sorter__bin")]
+              .filter((bin) => getComputedStyle(bin).borderTopColor === getComputedStyle(bin).boxShadow.match(/rgb[^)]+\)/)?.[0])
+              .map((bin) => bin.querySelector(".uipack-sorter__bin-label")!.textContent),
+            answers: [...root.querySelectorAll(".uipack-sorter__answer")].filter(visible).map((a) => a.textContent),
+            ring: [...root.querySelectorAll(".uipack-sorter__item")].map((el) => getComputedStyle(el).outlineStyle),
+            answersHeight: box(".uipack-sorter__answers").height,
+            sideBySide: box(".uipack-sorter__items").top === box(".uipack-sorter__board").top,
+          };
+        });
+
+      const first = await state();
+      expect(first.checked).toBe("conventions");
+      expect(first.marked).toEqual(["Write it down"]);
+      expect(first.answers).toHaveLength(1);
+      expect(first.answers[0]).toContain("Write it down");
+      // Items | bins and answer from 560px of sorter width; stacked on a phone.
+      expect(first.sideBySide).toBe(width === 1440);
+
+      // A tap on the row's text picks it, marks its bin and swaps the answer, without moving the page below.
+      await page.getByText("Two agents editing the same file", { exact: true }).first().click();
+      const tapped = await state();
+      expect(tapped.checked).toBe("parallel-edits");
+      expect(tapped.marked).toEqual(["Coordination logic"]);
+      expect(tapped.answers).toHaveLength(1);
+      expect(tapped.answers[0]).toMatch(/^Two agents editing the same file Coordination logic/);
+      expect(tapped.answersHeight).toBeCloseTo(first.answersHeight, 0);
+
+      // Keyboard: arrow keys move the choice; the focused row shows the accent ring.
+      await page.getByRole("radio", { name: "Two agents editing the same file" }).focus();
+      await page.keyboard.press("ArrowDown");
+      const keyed = await state();
+      expect(keyed.checked).toBe("long-context");
+      expect(keyed.focused).toBe("long-context");
+      expect(keyed.marked).toEqual(["Model-gap logic"]);
+      expect(keyed.ring[2]).toBe("solid");
+      expect(keyed.ring.filter((r) => r === "solid")).toHaveLength(1);
+      await page.keyboard.press("ArrowUp");
+      expect((await state()).checked).toBe("parallel-edits");
+
+      // The radio is described by its answer, so a screen reader hears where it goes.
+      await expect(page.getByRole("radio", { name: "Two agents editing the same file" })).toHaveAccessibleDescription(
+        /Coordination logic/,
+      );
+      // No fill: the filled node box means a link.
+      const filled = await sorter.evaluate(
+        (root) =>
+          [root, ...root.querySelectorAll("*")].filter((el) => getComputedStyle(el).backgroundColor !== "rgba(0, 0, 0, 0)")
+            .length,
+      );
+      expect(filled).toBe(0);
+      await close();
+    }
+  });
 
   test("links are plain anchors and the static page needs no script", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { Callout, ChangeNote, LayerHead, LinkList, NoteCard, NoteCluster, TermList } from "../src/article";
+import { Callout, ChangeNote, LayerHead, LinkList, NoteCard, NoteCluster, Sorter, TermList } from "../src/article";
 import "../src/article/article.css";
-import { LayerSection, harness, inference, notes, plannedNote } from "../examples/articleParts";
+import { LayerSection, harness, inference, notes, plannedNote, teamNeeds } from "../examples/articleParts";
 import { articleEntries } from "./catalog";
 import "./article-showcase.css";
 
@@ -123,6 +123,13 @@ export function ArticleParts() {
             Hamel Husain and Shreya Shankar's <a href="https://hamel.dev/blog/posts/evals-faq/">evals FAQ</a>; METR's{" "}
             <a href="https://arxiv.org/abs/2503.14499">long-tasks paper</a>.
           </LinkList>
+        </Entry>
+
+        <Entry id="sorter">
+          <p>Each need a team has belongs in one of four places. The radios work with JavaScript off.</p>
+          <Sorter {...teamNeeds} />
+          <p>With wide, in the 56rem figure slot.</p>
+          <Sorter {...teamNeeds} id="team-needs-wide" defaultItem="long-context" wide />
         </Entry>
       </div>
     </>

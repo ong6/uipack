@@ -271,6 +271,13 @@ export const articleEntries: CatalogEntry[] = [
   { id: "callout", title: "Callout", type: "article", styleId: "technical", tags: ["Article", "Self-test"] },
   { id: "change-note", title: "Change note", type: "article", styleId: "technical", tags: ["Article", "Aside"] },
   { id: "link-list", title: "Link list", type: "article", styleId: "technical", tags: ["Article", "Link"] },
+  {
+    id: "sorter",
+    title: "Sorter",
+    type: "article",
+    styleId: "technical",
+    tags: ["Article", "Interactive", "Radio", "No JavaScript"],
+  },
 ];
 
 /** The deck player (uipack/deck), rendered on /deck with an example tech talk that uses each move where its story needs it. */

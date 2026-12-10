@@ -7,7 +7,15 @@ release is cut and how a site moves to it.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-10
+
+New parts and styles a site may use; nothing a site wrote needs to change. The Motion style and
+its whole-slide transitions, `Exploded` and `Explorable` figures, and `Sorter`, the first
+interactive article part.
+
 ### Added
+
+- `Sorter` in `uipack/article`: the reader picks one of 3–9 items (a native radio group) and sees which of 2–5 bins it belongs in and why. No JavaScript: `article.css` marks the chosen item's bin and shows its answer with `:has()`; without `:has()` the radios stay native and every answer shows. Props `id`, `label`, `note`, `bins`, `items`, `defaultItem`, `headingLevel`, `wide`, `className`; it throws on an item whose `bin` names no bin ([article parts](docs/article.md#sorter)).
 
 - The **Motion** style (`uiStyle="motion"`, `src/styles/motion.css`, [its spec](docs/specs/motion.md)): a talk-deck look drawn from a conference talk's slides. Warm grey paper, near-black Instrument Sans 700 headlines tracked tight, one vermilion-orange accent (red stays a data colour), JetBrains Mono kickers, lifted cards, diamond markers. Self-hosts Instrument Sans 400/500/700 and JetBrains Mono 400/600 (SIL OFL) with metric-matched fallbacks.
 - Six whole-slide transitions in `uipack/deck`, for every style: `push`, `flip`, `cube`, `shutter`, `blinds` and `rise` ([transitions](docs/deck.md#transitions)); `SLIDE_MOVES`, `blindsClip` and `BLIND_SLATS` are exported.

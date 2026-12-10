@@ -9,13 +9,14 @@ import {
   LinkList,
   NoteCard,
   NoteCluster,
+  Sorter,
   TermList,
   formatNoteDate,
   layerIndex,
   linkDomain,
   type NoteCardProps,
 } from "../src/article";
-import { LayerSection, harness, inference, notes, plannedNote } from "../examples/articleParts";
+import { LayerSection, harness, inference, notes, plannedNote, teamNeeds } from "../examples/articleParts";
 
 const mount = (el: ReactElement) => {
   const host = document.createElement("div");
@@ -348,6 +349,90 @@ describe("LinkList", () => {
   });
 });
 
+describe("Sorter", () => {
+  it("renders the items as one native radio group named and scoped by its id", () => {
+    const host = mount(<Sorter {...teamNeeds} />);
+    const root = host.firstElementChild!;
+    expect(root.tagName).toBe("DIV");
+    expect(root.id).toBe("team-needs");
+    expect(root.className).toBe("uipack-sorter");
+    expect(classesOf(root)).toEqual(["uipack-sorter__label", "uipack-sorter__note", "uipack-sorter__grid"]);
+    const group = within(host).getByRole("radiogroup", { name: "Where does this need belong?" });
+    const radios = within(group).getAllByRole("radio") as HTMLInputElement[];
+    expect(radios).toHaveLength(6);
+    expect(new Set(radios.map((r) => r.name))).toEqual(new Set(["team-needs"]));
+    expect(radios.map((r) => r.id)).toEqual(teamNeeds.items.map((item) => `team-needs-${item.id}`));
+    // Each radio is inside its label, so the label names it and clicking anywhere on the row picks it.
+    expect(within(host).getByRole("radio", { name: "Two agents editing the same file" })).toBe(radios[1]);
+    expect(radios.map((r) => r.checked)).toEqual([true, false, false, false, false, false]);
+  });
+
+  it("keys each radio to its answer and bin by position, and describes it with its answer", () => {
+    const host = mount(<Sorter {...teamNeeds} defaultItem="long-context" />);
+    const radios = [...host.querySelectorAll<HTMLInputElement>(".uipack-sorter__input")];
+    expect(radios.find((r) => r.checked)!.value).toBe("long-context");
+    expect(radios.map((r) => r.dataset.n)).toEqual(["1", "2", "3", "4", "5", "6"]);
+    // knowledge 1, coordination 2, model-gap 3, engineer 4
+    expect(radios.map((r) => r.dataset.bin)).toEqual(["1", "2", "3", "4", "1", "3"]);
+    const bins = [...host.querySelectorAll<HTMLElement>(".uipack-sorter__bin")];
+    expect(bins.map((b) => b.dataset.bin)).toEqual(["1", "2", "3", "4"]);
+    expect(bins[2].textContent).toBe("Model-gap logic With an expiry date");
+    const answers = [...host.querySelectorAll<HTMLElement>(".uipack-sorter__answer")];
+    expect(answers.map((a) => a.dataset.n)).toEqual(["1", "2", "3", "4", "5", "6"]);
+    radios.forEach((radio, i) => {
+      const answer = host.querySelector(`#${radio.getAttribute("aria-describedby")}`)!;
+      expect(answer).toBe(answers[i]);
+      expect(answer.querySelector(".uipack-sorter__answer-item")!.textContent).toBe(teamNeeds.items[i].label);
+    });
+    // Without the stylesheet every answer is readable on its own: item, bin, why.
+    expect(answers[2].textContent).toBe(
+      "The model loses track past 100k tokens Model-gap logicA workaround for today's model. " +
+        "Write it with a date to revisit, because the next model may make it dead weight.",
+    );
+  });
+
+  it("scopes every id by its own id, so two sorters on a page never collide", () => {
+    const host = mount(
+      <>
+        <Sorter {...teamNeeds} />
+        <Sorter {...teamNeeds} id="again" />
+      </>,
+    );
+    const ids = [...host.querySelectorAll("[id]")].map((el) => el.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids.filter((id) => !id.startsWith("team-needs") && !id.startsWith("again"))).toEqual([]);
+    expect(new Set([...host.querySelectorAll<HTMLInputElement>("input")].map((r) => r.name))).toEqual(
+      new Set(["team-needs", "again"]),
+    );
+  });
+
+  it("puts the label in the outline only when asked", () => {
+    expect(mount(<Sorter {...teamNeeds} />).querySelector(".uipack-sorter__label")!.tagName).toBe("P");
+    expect(mount(<Sorter {...teamNeeds} headingLevel={3} />).querySelector(".uipack-sorter__label")!.tagName).toBe("H3");
+    const root = mount(<Sorter {...teamNeeds} note={undefined} wide className="extra" />).firstElementChild!;
+    expect(root.className).toBe("uipack-sorter uipack-sorter--wide extra");
+    expect(root.querySelector(".uipack-sorter__note")).toBeNull();
+  });
+
+  it("fails loudly on bad data, so a static build stops", () => {
+    const render = (patch: Partial<typeof teamNeeds>) => () => renderToStaticMarkup(<Sorter {...teamNeeds} {...patch} />);
+    const [first, ...rest] = teamNeeds.items;
+    expect(render({ items: [{ ...first, bin: "nowhere" }, ...rest] })).toThrow(
+      'Sorter "team-needs": item "conventions" names bin "nowhere", which is not one of: knowledge, coordination, model-gap, engineer',
+    );
+    expect(render({ id: "" })).toThrow(/`id` must start with a letter/);
+    expect(render({ id: "has space" })).toThrow(/`id` must start with a letter/);
+    expect(render({ bins: teamNeeds.bins.slice(0, 1) })).toThrow(/2 to 5 bins \(got 1\)/);
+    expect(render({ items: teamNeeds.items.slice(0, 2) })).toThrow(/3 to 9 items \(got 2\)/);
+    const many = Array.from({ length: 10 }, (_, i) => ({ ...first, id: `n${i}` }));
+    expect(render({ items: many })).toThrow(/3 to 9 items \(got 10\)/);
+    expect(render({ items: [first, first, ...rest] })).toThrow(/two items share the id "conventions"/);
+    expect(render({ defaultItem: "missing" })).toThrow(/`defaultItem` "missing"/);
+    expect(render({ items: [{ ...first, why: "" }, ...rest] })).toThrow(/needs a `why`/);
+    expect(render({ headingLevel: 1 as never })).toThrow(/headingLevel/);
+  });
+});
+
 describe("class contract", () => {
   const css = readFileSync("src/article/article.css", "utf8");
   const docs = readFileSync("docs/article.md", "utf8");
@@ -361,6 +446,7 @@ describe("class contract", () => {
       <NoteCluster label="L" note="N" notes={[card]} />
       <Callout kind="note">Aside.</Callout>
       <LinkList links={inference.links}>Fallback.</LinkList>
+      <Sorter {...teamNeeds} wide />
     </>
   );
   const emitted = () => {
@@ -389,7 +475,8 @@ describe("class contract", () => {
     const html = renderToStaticMarkup(everything);
     expect(html).not.toMatch(/ style=|<script|<style| on[a-z]+=/);
     const ids = [...mount(everything).querySelectorAll("[id]")].map((el) => el.id);
-    expect(ids).toEqual(["inference", "harness"]);
+    // Only ids it was given, and the Sorter's, each scoped by the Sorter's own id.
+    expect(ids.filter((id) => !id.startsWith("team-needs-"))).toEqual(["inference", "harness", "team-needs"]);
   });
 
   it("uses only --uipack-* tokens from the host, each with a fallback", () => {
@@ -457,7 +544,7 @@ describe("the stylesheet keeps boxes for links", () => {
 
 describe("the article entry", () => {
   it("has no hooks or client-only code, so it renders in a server component", () => {
-    for (const file of ["NoteCard.tsx", "parts.tsx", "format.ts", "index.ts"]) {
+    for (const file of ["NoteCard.tsx", "parts.tsx", "Sorter.tsx", "format.ts", "index.ts"]) {
       const source = readFileSync(`src/article/${file}`, "utf8");
       expect(source, file).not.toMatch(/\buse[A-Z]\w*\(|"use client"|react-dom|window\.|document\./);
     }

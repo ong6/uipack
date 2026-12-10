@@ -1,5 +1,14 @@
 import type { ReactNode } from "react";
-import { Callout, ChangeNote, LayerHead, LinkList, NoteCluster, TermList, type NoteCardProps } from "../src/article";
+import {
+  Callout,
+  ChangeNote,
+  LayerHead,
+  LinkList,
+  NoteCluster,
+  TermList,
+  type NoteCardProps,
+  type SorterProps,
+} from "../src/article";
 
 /* Example content for uipack/article: the Inference and Harness sections of
    "The AI stack, one constraint per layer" (notes.junxiong.dev/ai-stack-roadmap),
@@ -235,3 +244,54 @@ export function LayerSection({
     </>
   );
 }
+
+/** A Sorter: where each need a team has belongs when agents do the work. Four bins, six needs. */
+export const teamNeeds: SorterProps = {
+  id: "team-needs",
+  label: "Where does this need belong?",
+  note: "Pick a need to see where it goes and why.",
+  bins: [
+    { id: "knowledge", label: "Write it down", note: "Knowledge" },
+    { id: "coordination", label: "Coordination logic", note: "Shared state, handoffs" },
+    { id: "model-gap", label: "Model-gap logic", note: "With an expiry date" },
+    { id: "engineer", label: "Leave it to the engineer", note: "Judgement" },
+  ],
+  items: [
+    {
+      id: "conventions",
+      label: "Our naming and review conventions",
+      bin: "knowledge",
+      why: "A fact about how this team works. Any capable model follows it once it can read it, so it belongs in a document, not in code.",
+    },
+    {
+      id: "parallel-edits",
+      label: "Two agents editing the same file",
+      bin: "coordination",
+      why: "No single session can see the other. Locks, claims and handoffs are coordination, and a better model does not remove the need for them.",
+    },
+    {
+      id: "long-context",
+      label: "The model loses track past 100k tokens",
+      bin: "model-gap",
+      why: "A workaround for today's model. Write it with a date to revisit, because the next model may make it dead weight.",
+    },
+    {
+      id: "tradeoff",
+      label: "Choosing between two designs",
+      bin: "engineer",
+      why: "A judgement about this product and its users. Give the engineer the facts and leave the call to them.",
+    },
+    {
+      id: "deploy-steps",
+      label: "The steps to deploy a service",
+      bin: "knowledge",
+      why: "A checklist the model can read and follow. Writing it down is enough; a framework around it adds nothing.",
+    },
+    {
+      id: "flaky-tool",
+      label: "A tool call the model often gets wrong",
+      bin: "model-gap",
+      why: "A guard for a current weakness. Keep it small and give it an expiry, then test whether the next model still needs it.",
+    },
+  ],
+};
