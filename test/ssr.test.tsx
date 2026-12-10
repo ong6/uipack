@@ -5,9 +5,9 @@
 import type { ReactElement } from "react";
 import { renderToString } from "react-dom/server";
 import { aiStack } from "../examples/aiStack";
-import { notes, teamNeeds } from "../examples/articleParts";
+import { harnessLevels, notes, teamNeeds } from "../examples/articleParts";
 import { Connector, Defs, DrillFigure, DrillNode, Figure, Node, SimGrid } from "../src";
-import { NoteCard, Sorter } from "../src/article";
+import { NoteCard, Sorter, StepSlider } from "../src/article";
 import { AssetBrowser } from "../src/browser";
 import { SpanChart } from "../src/charts";
 import { Bento, BentoCell, Build, DeckPlayer, Slide, type DeckSlide } from "../src/deck";
@@ -134,6 +134,7 @@ const entries: Record<string, () => ReactElement> = {
     <>
       <NoteCard {...notes.prefillVsDecode} />
       <Sorter {...teamNeeds} />
+      <StepSlider {...harnessLevels} />
     </>
   ),
   "uipack/deck": () => <DeckPlayer id="ssr" title="Deck" slides={slides} />,

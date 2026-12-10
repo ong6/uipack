@@ -8,6 +8,7 @@ import {
   TermList,
   type NoteCardProps,
   type SorterProps,
+  type StepSliderProps,
 } from "../src/article";
 
 /* Example content for uipack/article: the Inference and Harness sections of
@@ -292,6 +293,113 @@ export const teamNeeds: SorterProps = {
       label: "A tool call the model often gets wrong",
       bin: "model-gap",
       why: "A guard for a current weakness. Keep it small and give it an expiry, then test whether the next model still needs it.",
+    },
+  ],
+};
+
+/** A StepSlider: how much a team should build around its agents. Two tracks of five steps, one recommended notch each. */
+export const harnessLevels: StepSliderProps = {
+  id: "harness-levels",
+  label: "How much should you build around the model?",
+  note: "Move each slider to see what a level adds and what it costs.",
+  markLabel: "sweet spot",
+  tracks: [
+    {
+      id: "knowledge",
+      label: "Knowledge",
+      mark: "cards",
+      steps: [
+        {
+          id: "none",
+          label: "None",
+          adds: "Nothing to write or keep current.",
+          costs: "Every session rediscovers the codebase and repeats last week's mistakes.",
+        },
+        {
+          id: "index",
+          label: "Index",
+          adds: "One page that says where things live, so the agent stops searching blind.",
+          costs: "A file to update when folders move.",
+        },
+        {
+          id: "cards",
+          label: "Cards",
+          adds: "One short card per area: its rules, traps and owners, read only when the task touches it.",
+          costs: "An hour per area to write, and a habit of fixing a card when it is wrong.",
+        },
+        {
+          id: "past-work",
+          label: "Past work",
+          adds: "Finished tasks and their decisions, searchable, so similar work starts from a worked example.",
+          costs: "Storage and search to run, and old answers that look current after the code has moved on.",
+        },
+        {
+          id: "self-updating",
+          label: "Self-updating",
+          adds: "The agent rewrites the knowledge after every task, so nothing goes stale by neglect.",
+          costs: "Drift nobody reviewed: a wrong fact, written confidently, spreads to every later session.",
+        },
+      ],
+    },
+    {
+      id: "outer-logic",
+      label: "Outer harness logic",
+      mark: "gates",
+      steps: [
+        {
+          id: "none",
+          label: "None",
+          adds: "The model works the way it was trained to, with nothing in its way.",
+          costs: "No check stops a broken change before a person reads it.",
+        },
+        {
+          id: "gates",
+          label: "Gates",
+          adds: "Tests, type checks and a review step that every change passes before it lands.",
+          costs: "A few minutes per change, and gates to keep fast.",
+        },
+        {
+          id: "workflows",
+          label: "Workflows",
+          adds: "Fixed sequences for common jobs: plan, build, verify, ship.",
+          costs: "Code that assumes today's model; a better one finds the steps in the way.",
+        },
+        {
+          id: "model-gaps",
+          label: "Model gaps",
+          adds: "Workarounds for what the current model gets wrong, such as long context or a flaky tool.",
+          costs: "Dead weight when the next model fixes the gap, unless each one carries an expiry date.",
+        },
+        {
+          id: "runs-itself",
+          label: "Runs itself",
+          adds: "Agents that schedule, assign and review each other with no one in the loop.",
+          costs: "Failures nobody sees until they compound, and a system only its builder can debug.",
+        },
+      ],
+    },
+  ],
+};
+
+/** A StepSlider at its limits: one track of seven steps with the mark on the last notch. */
+export const reviewDepth: StepSliderProps = {
+  id: "review-depth",
+  label: "How closely should a person review an agent's database migration?",
+  tracks: [
+    {
+      id: "review",
+      label: "Review depth",
+      mark: "pair",
+      defaultStep: "diff",
+      steps: [
+        { id: "none", label: "None", adds: "Changes land at once.", costs: "Mistakes reach users first." },
+        { id: "ci", label: "CI only", adds: "Tests catch what they cover.", costs: "Nothing outside the tests is checked." },
+        { id: "skim", label: "Skim", adds: "A glance catches the obvious.", costs: "Subtle bugs pass a skim." },
+        { id: "diff", label: "Read the diff", adds: "Every line is seen once.", costs: "Ten minutes per change." },
+        { id: "run", label: "Run it", adds: "The change is seen working.", costs: "A local setup to keep." },
+        { id: "test", label: "Write a test", adds: "The behaviour stays checked.", costs: "Half an hour per change." },
+        { id: "pair", label: "Pair on it", adds: "Two people agree on the design.", costs: "An hour of two people's time." },
+      ],
     },
   ],
 };

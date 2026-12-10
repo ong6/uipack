@@ -1,7 +1,16 @@
 import type { ReactNode } from "react";
-import { Callout, ChangeNote, LayerHead, LinkList, NoteCard, NoteCluster, Sorter, TermList } from "../src/article";
+import { Callout, ChangeNote, LayerHead, LinkList, NoteCard, NoteCluster, Sorter, StepSlider, TermList } from "../src/article";
 import "../src/article/article.css";
-import { LayerSection, harness, inference, notes, plannedNote, teamNeeds } from "../examples/articleParts";
+import {
+  LayerSection,
+  harness,
+  inference,
+  notes,
+  plannedNote,
+  reviewDepth,
+  teamNeeds,
+  harnessLevels,
+} from "../examples/articleParts";
 import { articleEntries } from "./catalog";
 import "./article-showcase.css";
 
@@ -130,6 +139,18 @@ export function ArticleParts() {
           <Sorter {...teamNeeds} />
           <p>With wide, in the 56rem figure slot.</p>
           <Sorter {...teamNeeds} id="team-needs-wide" defaultItem="long-context" wide />
+        </Entry>
+
+        <Entry id="step-slider">
+          <p>
+            Two stepped sliders; each notch says what that level adds and what it costs, and one per track is the sweet spot. The
+            radios work with JavaScript off.
+          </p>
+          <StepSlider {...harnessLevels} />
+          <p>At its limits: seven steps, the mark on the last notch.</p>
+          <StepSlider {...reviewDepth} />
+          <p>With wide, in the 56rem figure slot.</p>
+          <StepSlider {...harnessLevels} id="harness-levels-wide" wide />
         </Entry>
       </div>
     </>

@@ -7,6 +7,15 @@ release is cut and how a site moves to it.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-10
+
+Something new a site may use; nothing a site wrote needs to change. `StepSlider`, the second
+interactive article part.
+
+### Added
+
+- `StepSlider` in `uipack/article`: one to three stepped sliders (3–7 notches each, every track a native radio group); each notch shows what that level adds and what it costs, and one notch per track can be marked as recommended (`mark`, text from `markLabel`). No JavaScript: `article.css` draws the line, fills it up to the chosen knob and shows the chosen step's panel with `:has()` scoped to each track; without `:has()` the radios stay native and every step's panel shows. Props `id`, `label`, `note`, `tracks`, `markLabel`, `addsLabel`, `costsLabel`, `headingLevel`, `wide`, `className`; it throws on a bad or duplicate id, counts outside the limits, a `mark` or `defaultStep` naming no step, or missing `adds`/`costs` ([article parts](docs/article.md#stepslider)).
+
 ## [1.2.0] - 2026-12-10
 
 New parts and styles a site may use; nothing a site wrote needs to change. The Motion style and

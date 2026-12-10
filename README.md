@@ -32,7 +32,7 @@ The package isn't on npm. Each release attaches its built package to the GitHub 
 
 <!-- generated:install -->
 ```sh
-npm install https://github.com/ong6/uipack/releases/download/v1.2.0/uipack-1.2.0.tgz
+npm install https://github.com/ong6/uipack/releases/download/v1.3.0/uipack-1.3.0.tgz
 ```
 <!-- /generated -->
 
@@ -77,7 +77,7 @@ optional peers, used only by `uipack/objects` and `uipack/slides`. `react-markdo
 | `uipack/presets` | Seven ready figures from a typed spec | [Presets](docs/figure-api.md#presets) |
 | `uipack/static` | One self-contained SVG file from a figure | [Static export](docs/figure-api.md#static-export) |
 | `uipack/charts` + `.css` | SpanChart and LayerStack, static HTML | [Charts](docs/charts.md) |
-| `uipack/article` + `.css` | Labelled blocks and a no-JavaScript sorter for a long article | [Article parts](docs/article.md) |
+| `uipack/article` + `.css` | Labelled blocks, a no-JavaScript sorter and stepped sliders for a long article | [Article parts](docs/article.md) |
 | `uipack/web` + `.css` | Web pages: hero, product surfaces, sections, motion, backgrounds, SEO helpers | [Web parts API](docs/web-api.md), [principles](docs/web-principles.md), [discoverability](docs/web-discoverability.md) |
 | `uipack/deck` + `.css` | The deck player: 1920×1080 slides, transitions, speaker view, `lintDeck` | [Deck player](docs/deck.md), [storytelling](docs/deck-storytelling.md) |
 | `uipack/presentations` + `.css` | Editable SVG slide starters with speaker guides | [Slide starters](docs/presentations.md) |
