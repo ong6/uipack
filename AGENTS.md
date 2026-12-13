@@ -13,7 +13,7 @@ Before committing changes to `packages/uipack`:
 npm run verify
 ```
 
-`npm run verify` runs `build` (`tsup && tsx scripts/build-css.ts`), `typecheck` (`tsc --noEmit`), `lint` (`eslint .`), and `test` (`vitest run`). Run `node scripts/load-entries.mjs` after building to verify every exported ESM entry and stylesheet resolves cleanly.
+`npm run verify` runs `build` (`tsx scripts/build.ts` — parallel `tsup` ESM + incremental `tsc` declarations + CSS bundles), `typecheck` (`tsc --noEmit`), `lint` (`oxlint`), and `test` (`vitest run`). Run `node scripts/load-entries.mjs` after building to verify every exported ESM entry and stylesheet resolves cleanly.
 
 ## Architecture & design contract
 

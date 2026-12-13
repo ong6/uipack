@@ -6,7 +6,8 @@ import { contact, tennis, trading, server, travel } from "./studio";
 import { ai } from "./studio-ai";
 import { reading } from "./studio-reading";
 
-export type ObjectKind = "ai" | "contact" | "tennis" | "trading" | "server" | "travel" | "reading";
+import type { ObjectKind } from "./scene-list";
+export type { ObjectKind };
 
 /** Builds one subject (called with no arguments; an optional palette parameter is fine). */
 export type SubjectBuilder = () => THREE.Group;

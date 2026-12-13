@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { ObjectScene } from "./ObjectScene";
 import { objectScenes } from "./scene-list";
-import type { ObjectKind } from "./scenes";
+import type { ObjectKind } from "./scene-list";
 import { keepFocusedInView } from "../env";
 
 /** One scene library, one mounted preview. Consumers own routing. */

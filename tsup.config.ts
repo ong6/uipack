@@ -1,16 +1,14 @@
 import { defineConfig } from "tsup";
 import { entries } from "./scripts/entries";
 
-// ES modules only (0.4.0): every consumer (the registry's Next.js sites and their Node build scripts)
-// imports, so there is no CommonJS build to keep in step.
+// ES modules only: JS emitted by esbuild/tsup (~350ms); .d.ts emitted in parallel by tsc --incremental.
 export default defineConfig({
   entry: entries,
   format: ["esm"],
   splitting: true,
   treeshake: true,
-  dts: true,
+  dts: false,
   sourcemap: false,
-  clean: true,
-  // No `external`: tsup leaves every dependency and peer dependency (and its subpaths) out of dist/.
+  clean: false,
   target: "es2020",
 });

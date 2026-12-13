@@ -6,10 +6,11 @@ import { entries } from "../scripts/entries";
 // The package's entry points are declared in three places: scripts/entries.ts (tsup's entries),
 // package.json exports and scripts/css-bundles.ts.
 const pkg = JSON.parse(readFileSync("package.json", "utf8")) as {
-  exports: Record<string, string | { types: string; default: string }>;
+  exports: Record<string, string | { types: string; development?: string; default: string }>;
   files: string[];
 };
 const subpath = (name: string) => (name === "index" ? "." : `./${name}`);
+const dtsPath = (source: string) => `./dist/types/${source.replace(/^src\//, "").replace(/\.tsx?$/, ".d.ts")}`;
 
 describe("package entries", () => {
   it("every tsup entry is exported as an ES module with its types, and every JS export has an entry", () => {
@@ -17,7 +18,8 @@ describe("package entries", () => {
       expect(existsSync(source), source).toBe(true);
       const target = pkg.exports[subpath(name)];
       expect(target, `package.json exports "${subpath(name)}"`).toEqual({
-        types: `./dist/${name}.d.ts`,
+        types: dtsPath(source),
+        development: `./${source}`,
         default: `./dist/${name}.js`,
       });
       expect(Object.keys(target!)[0]).toBe("types");

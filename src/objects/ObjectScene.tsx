@@ -2,7 +2,7 @@ import { useEffect, useReducer, useRef, useState, type ReactNode } from "react";
 import { CanvasView } from "../CanvasView";
 import { useLatest, usePrefersReducedMotion } from "../env";
 import { mountObjectScene, type ObjectSceneHandle, type ObjectStageFlags } from "./mount";
-import type { ObjectKind } from "./scenes";
+import type { ObjectKind } from "./scene-list";
 
 /**
  * A subject a site builds itself, for one uipack does not have. The site writes the builder;

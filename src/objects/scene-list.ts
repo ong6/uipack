@@ -1,4 +1,4 @@
-import type { ObjectKind } from "./scenes";
+export type ObjectKind = "ai" | "contact" | "tennis" | "trading" | "server" | "travel" | "reading";
 
 /** The object scenes, in gallery order: plain data, so a catalog can list them without loading the 3D code. */
 export const objectScenes: {

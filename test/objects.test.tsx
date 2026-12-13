@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { createObject, disposeObject, type ObjectKind } from "../src/objects/scenes";
 import { inkify, inkRoleOf, INK_BUILD_PALETTE, type InkRole } from "../src/objects/ink";
 import { paceFrame } from "../src/objects/mount";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { ObjectScene, objectScenes, type ObjectSceneSubject } from "../src/objects";
 import * as objects from "../src/objects";
 
@@ -350,13 +350,25 @@ describe("a site's own subject", () => {
     // declarations and every declaration chunk they pull in stay free of three.
     const seen = new Set<string>();
     const visit = (file: string) => {
-      if (seen.has(file)) return;
-      seen.add(file);
-      const source = readFileSync(`dist/${file}`, "utf8");
-      expect(source, file).not.toMatch(/(?:from\s*|import\s*\()\s*['"]three(?:\/[^'"]*)?['"]/);
-      for (const [, next] of source.matchAll(/from\s*['"]\.\/([^'"]+?)(?:\.js)?['"]/g)) visit(`${next}.d.ts`);
+      const normalized = file.replace(/\/+/g, "/");
+      if (seen.has(normalized)) return;
+      seen.add(normalized);
+      const source = readFileSync(`dist/types/${normalized}`, "utf8");
+      expect(source, normalized).not.toMatch(/(?:from\s*|import\s*\()\s*['"]three(?:\/[^'"]*)?['"]/);
+      const dir = normalized.includes("/") ? normalized.slice(0, normalized.lastIndexOf("/")) : "";
+      for (const [, rel] of source.matchAll(/from\s*['"](\.\.?\/[^'"]+?)['"]/g)) {
+        const parts = (dir ? `${dir}/${rel}` : rel).split("/");
+        const stack: string[] = [];
+        for (const p of parts) {
+          if (p === "." || p === "") continue;
+          if (p === "..") stack.pop();
+          else stack.push(p);
+        }
+        const base = stack.join("/").replace(/\.js$/, "");
+        visit(existsSync(`dist/types/${base}.d.ts`) ? `${base}.d.ts` : `${base}/index.d.ts`);
+      }
     };
-    visit("objects.d.ts");
+    visit("objects/index.d.ts");
     expect(seen.size).toBeGreaterThan(0);
   });
 

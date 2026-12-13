@@ -3,38 +3,46 @@
   "version": "2.0.0",
   "description": "React and SVG figure components for engineering write-ups: framed figures, lanes, nodes, connectors, animated packets, ink 3D objects, charts, article parts, docs layout, and presentation starters.",
   "type": "module",
-  "types": "./dist/index.d.ts",
+  "types": "./dist/types/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
+      "types": "./dist/types/index.d.ts",
+      "development": "./src/index.ts",
       "default": "./dist/index.js"
     },
     "./presets": {
-      "types": "./dist/presets.d.ts",
+      "types": "./dist/types/presets/index.d.ts",
+      "development": "./src/presets/index.ts",
       "default": "./dist/presets.js"
     },
     "./static": {
-      "types": "./dist/static.d.ts",
+      "types": "./dist/types/static/index.d.ts",
+      "development": "./src/static/index.tsx",
       "default": "./dist/static.js"
     },
     "./objects": {
-      "types": "./dist/objects.d.ts",
+      "types": "./dist/types/objects/index.d.ts",
+      "development": "./src/objects/index.ts",
       "default": "./dist/objects.js"
     },
     "./docs": {
-      "types": "./dist/docs.d.ts",
+      "types": "./dist/types/docs/index.d.ts",
+      "development": "./src/docs/index.ts",
       "default": "./dist/docs.js"
     },
     "./charts": {
-      "types": "./dist/charts.d.ts",
+      "types": "./dist/types/charts/index.d.ts",
+      "development": "./src/charts/index.ts",
       "default": "./dist/charts.js"
     },
     "./article": {
-      "types": "./dist/article.d.ts",
+      "types": "./dist/types/article/index.d.ts",
+      "development": "./src/article/index.ts",
       "default": "./dist/article.js"
     },
     "./presentations": {
-      "types": "./dist/presentations.d.ts",
+      "types": "./dist/types/presentations/index.d.ts",
+      "development": "./src/presentations/index.ts",
       "default": "./dist/presentations.js"
     },
     "./styles.css": "./dist/styles.css",
@@ -49,6 +57,7 @@
   },
   "files": [
     "dist",
+    "src",
     "README.md",
     "CHANGELOG.md",
     "LICENSE",
@@ -62,9 +71,9 @@
     "*.css"
   ],
   "scripts": {
-    "build": "tsup && tsx scripts/build-css.ts",
+    "build": "tsx scripts/build.ts",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint .",
+    "lint": "oxlint -c .oxlintrc.json .",
     "test": "vitest run",
     "verify": "npm run build && npm run typecheck && npm run lint && npm test",
     "format": "prettier --write .",
@@ -96,9 +105,8 @@
     "@types/react-dom": "^19.1.0",
     "@types/three": "^0.187.0",
     "esbuild": "^0.28.2",
-    "eslint": "^10.13.0",
-    "eslint-plugin-react-hooks": "^7.1.1",
     "jsdom": "^26.0.0",
+    "oxlint": "^1.59.0",
     "prettier": "^3.9.10",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
@@ -108,7 +116,6 @@
     "tsup": "^8.4.0",
     "tsx": "^4.23.15",
     "typescript": "^5.8.3",
-    "typescript-eslint": "^8.72.0",
     "vitest": "^5.1.0"
   },
   "repository": {
