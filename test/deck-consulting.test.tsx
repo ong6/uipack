@@ -479,4 +479,44 @@ describe("example consulting deck", () => {
     const after = html(morphAt).querySelector(`.uipack-cx-title [data-morph="${id}"]`);
     expect(after?.textContent).toBe(before.textContent);
   });
+
+  test("reference labels paint after bars/lines with a surface halo, and chart SVGs fit their frame", () => {
+    for (const orientation of ["vertical", "horizontal"] as const) {
+      const { container, unmount } = render(
+        <BarChart
+          width={480}
+          height={300}
+          orientation={orientation}
+          data={[
+            { label: "Baseline", value: 78 },
+            { label: "Peak", value: 96, highlight: true },
+          ]}
+          reference={{ value: 75, label: "Reserved (75%)" }}
+        />,
+      );
+      const svg = container.querySelector("svg.uipack-cx-svg")!;
+      expect(svg.getAttribute("preserveAspectRatio")).toBe("xMidYMid meet");
+      const all = [...svg.querySelectorAll("path.uipack-cx-grow, .uipack-cx-ref-line text")];
+      const refIdx = all.findIndex((el) => el.tagName.toLowerCase() === "text");
+      const lastBarIdx = all.map((el) => el.tagName.toLowerCase()).lastIndexOf("path");
+      expect(refIdx).toBeGreaterThan(lastBarIdx);
+      expect(all[refIdx].classList.contains("uipack-cx-halo")).toBe(true);
+      unmount();
+    }
+    const { container, unmount } = render(
+      <LineChart
+        width={480}
+        height={300}
+        x={["Q1", "Q2"]}
+        series={[{ name: "Latency", values: [400, 200], highlight: true }]}
+        reference={{ value: 300, label: "SLO" }}
+      />,
+    );
+    const svg = container.querySelector("svg.uipack-cx-svg")!;
+    const all = [...svg.querySelectorAll("path.uipack-cx-line, .uipack-cx-ref-line text")];
+    expect(all.findIndex((el) => el.tagName.toLowerCase() === "text")).toBeGreaterThan(
+      all.map((el) => el.tagName.toLowerCase()).lastIndexOf("path"),
+    );
+    unmount();
+  });
 });

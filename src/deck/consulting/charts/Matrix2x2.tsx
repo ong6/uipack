@@ -62,7 +62,7 @@ export function Matrix2x2({
   const left = 34 + tickW;
   const right = W - 8;
   const top = 8;
-  const bottom = H - 30 - 34;
+  const bottom = H - 72;
   const xs = linearScale(xa.domain, [left, right]);
   const ys = linearScale(ya.domain, [bottom, top]);
   const maxSize = Math.max(...points.map((p) => p.size ?? 1));
@@ -123,7 +123,7 @@ export function Matrix2x2({
         <Text
           key={`x${t}`}
           x={xs(t)}
-          y={bottom + 24}
+          y={bottom + 20}
           size={CX_TYPE.tick}
           anchor={i === 0 ? "start" : i === 2 ? "end" : "middle"}
           muted
@@ -132,7 +132,7 @@ export function Matrix2x2({
           {fx(t)}
         </Text>
       ))}
-      <Text x={(left + right) / 2} y={H - 12} size={CX_TYPE.tick} anchor="middle" weight={600} baseline="auto">
+      <Text x={(left + right) / 2} y={H - 8} size={CX_TYPE.tick} anchor="middle" weight={600} baseline="auto">
         {`${xa.label} →`}
       </Text>
       <text

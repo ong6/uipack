@@ -97,9 +97,6 @@ export function LineChart({
       {reference && (
         <g className="uipack-cx-ref-line">
           <line x1={left} x2={right} y1={ys(reference.value)} y2={ys(reference.value)} />
-          <Text x={left + 8} y={ys(reference.value) - 16} size={CX_TYPE.tick} muted halo>
-            {reference.label}
-          </Text>
         </g>
       )}
       {periods.map((p, i) =>
@@ -147,6 +144,13 @@ export function LineChart({
           </g>
         );
       })}
+      {reference && (
+        <g className="uipack-cx-ref-line">
+          <Text x={left + 8} y={Math.max(14, ys(reference.value) - 16)} size={CX_TYPE.tick} muted halo>
+            {reference.label}
+          </Text>
+        </g>
+      )}
       {annotate &&
         (() => {
           const si = typeof annotate.series === "number" ? annotate.series : series.findIndex((s) => s.name === annotate.series);

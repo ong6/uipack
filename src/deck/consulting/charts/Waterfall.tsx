@@ -44,7 +44,7 @@ export function Waterfall({
   const broken = dom[0] > 0;
   const bandsProbe = bandLayout(bars.length, 0, W, 0.62, 76);
   const wrapped = bars.map((b) => wrapToWidth(b.label, CX_TYPE.label, (bandsProbe[0]?.size ?? W) - 6, 2));
-  const bottom = Math.max(...wrapped.map((l) => l.length)) * CX_TYPE.label * 1.2 + 14;
+  const bottom = Math.max(...wrapped.map((l) => l.length)) * CX_TYPE.label * 1.2 + 22;
   const top = 40;
   const y = linearScale(dom, [H - bottom, top]);
   const base = y(dom[0]);
@@ -119,7 +119,7 @@ export function Waterfall({
               )}
               {show(b)}
             </text>
-            <Lines x={band.centre} y={H - bottom + 12} lines={wrapped[i]} top weight={b.kind === "total" ? 600 : undefined} />
+            <Lines x={band.centre} y={H - bottom + 10} lines={wrapped[i]} top weight={b.kind === "total" ? 600 : undefined} />
           </g>
         );
       })}

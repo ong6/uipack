@@ -45,18 +45,19 @@ the figure a region; it never restyles it.
    the caption; every path ends at an outcome. A statistic appears once, in the sub-label of the
    node it measures ([arrows](../../docs/system/writing/figures.md#arrows-and-statistics)).
 4. **Layout.** 8px grid, lanes and groups, flow left to right or layers top to bottom
-   ([layout, diagrams](../../docs/system/layout/README.md#figures)). Author the narrow (390px) drawing or
-   keep a readable width that scrolls inside the frame; never shrink labels below the 11px floor.
+   ([layout, diagrams](../../docs/system/layout/README.md#figures)). Keep connectors out of
+   `Group` header labels (enter from the side or right of the top-left label so no vertical drop
+   slices through the group title). Author the narrow (390px) drawing or keep a readable width
+   that scrolls inside the frame; never shrink labels below the 11px floor.
 5. **Build with real exports.** `Figure`, `Node` (a `strip` only where the box's type adds
    meaning, one per type across the figure), `Connector`, `Packet`, `route`, `Defs` from
    `uipack` (props in [docs/figure-api.md](../../docs/figure-api.md)); check `dist/*.d.ts` before a prop. Give
    `alt`, a caption, and a legend only when there is more than one flow kind.
 6. **Check.** Render at 1440 and 390 in both modes, inside the site's (or page's) theme, and look at both drawings: labels inside
    their boxes, no page overflow, packets that arrive and leave. Then:
-   - **Geometry.** `npx uipack-figure-check <url>` (in a uipack
-     clone, `node bin/uipack-figure-check.mjs <url>`) must report no `fail` at either width: no
-     line drawn through a label, no label over a node. Read its `check` list of unlabelled
-     connectors and give each one that carries something a label (step 3).
+   - **Geometry.** Inspect rendered SVGs at both widths: no line drawn through a node or `Group`
+     header label, no overlapping text labels, and every connector that carries data has a short
+     label (step 3).
    - **Caption against the drawing.** Count the nodes in each group on the render and reread the
      caption: every count, group and step it names matches what is drawn
      ([the caption](../../docs/system/writing/figures.md#the-caption)). Fix the drawing or the words.

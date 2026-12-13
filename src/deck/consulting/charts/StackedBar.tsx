@@ -87,7 +87,7 @@ export function StackedBar({
 
   if (orientation === "horizontal") {
     const labelW = Math.min(Math.max(...categories.map((c) => textWidth(c.label, CX_TYPE.label))) + 20, W * 0.4);
-    const totalW = totals && !percent ? Math.max(...sums.map((s) => textWidth(format(s), CX_TYPE.value, 600))) + 14 : 4;
+    const totalW = totals && !percent ? Math.max(...sums.map((s) => textWidth(format(s), CX_TYPE.value, 600))) + 24 : 4;
     const x = linearScale([0, max], [labelW, W - totalW]);
     const bands = bandLayout(categories.length, legendH + 8, H - legendH - 8, 0.62, 44);
     return (
@@ -134,7 +134,7 @@ export function StackedBar({
 
   const bandsProbe = bandLayout(categories.length, 0, W, 0.56, 88);
   const wrapped = categories.map((c) => wrapToWidth(c.label, CX_TYPE.label, (bandsProbe[0]?.size ?? W) - 8, 2));
-  const bottom = Math.max(...wrapped.map((l) => l.length)) * CX_TYPE.label * 1.2 + 14;
+  const bottom = Math.max(...wrapped.map((l) => l.length)) * CX_TYPE.label * 1.2 + 22;
   const top = legendH + (totals && !percent ? 40 : 12);
   const y = linearScale([0, max], [H - bottom, top]);
   return (
@@ -171,7 +171,7 @@ export function StackedBar({
                 {format(sums[i])}
               </Text>
             )}
-            <Lines x={b.centre} y={H - bottom + 12} lines={wrapped[i]} top weight={c.highlight ? 600 : undefined} />
+            <Lines x={b.centre} y={H - bottom + 10} lines={wrapped[i]} top weight={c.highlight ? 600 : undefined} />
           </g>
         );
       })}

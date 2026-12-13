@@ -61,7 +61,7 @@ const slide: DeckSlide = {
 | `SoWhat` | The conclusion as a grid column. Use `takeaway` for a strip under the body instead. |
 | `Ref` | A footnote marker matching the `notes` numbering. |
 
-Panels in a row share the same height because the grid stretches them. Text inside a slide is never smaller than 20 canvas px, about 14px when the canvas is shown 1366 wide. `test/deck-consulting.test.tsx` checks every font size in `consulting.css` and every SVG label on the example deck. `e2e/deck-consulting.spec.ts` also checks the rendered sizes, that titles stay within two lines and that no panel overflows.
+Panels in a row share the same height because the grid stretches them. Text inside a slide is never smaller than 20 canvas px, about 14px when the canvas is shown 1366 wide. `test/deck-consulting.test.tsx` checks every font size in `consulting.css` and every SVG label on the example deck. Run `pnpm --filter uipack check:deck <path-to-deck.tsx> [--theme light|dark|both] [--out dir]` to mount every slide hydrated at 1920×1080 in headless Chromium and fail on panel overflows, clipped SVG labels, overlapping text, titles over two lines, or reference labels painted behind bars.
 
 To carry a number from one slide into the next one's title, give the KPI tile a `morphId` and wrap the same number in the title with `<Morph id as="span">`. Set the second slide's transition to `"morph"`. `ConsultingSlide` wraps the rest of the title in spans, so the words fade while the number travels.
 

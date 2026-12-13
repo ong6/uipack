@@ -51,22 +51,22 @@ export function BarChart({
   const values = rows.map((d) => d.value);
   const dom = domain ?? zeroBasedDomain(reference ? [...values, reference.value] : values);
   const label = alt ?? `Bar chart. ${rows.map((d) => `${d.label}: ${format(d.value)}`).join("; ")}.`;
-  const valueW = Math.max(...rows.map((d) => textWidth(format(d.value), CX_TYPE.value, 600))) + 14;
+  const valueW = Math.max(...rows.map((d) => textWidth(format(d.value), CX_TYPE.value, 600))) + 24;
   const refTop = reference ? 40 : 4;
 
   if (orientation === "horizontal") {
     const labelW = Math.min(Math.max(...rows.map((d) => textWidth(d.label, CX_TYPE.label))) + 20, W * 0.42);
     const x = linearScale(dom, [labelW, W - valueW]);
-    const bands = bandLayout(rows.length, refTop, H - refTop, 0.62, 36);
+    const bands = bandLayout(rows.length, refTop, H - refTop - 6, 0.62, 36);
     const zero = x(Math.max(dom[0], Math.min(0, dom[1])));
+    const refX = reference ? x(reference.value) : 0;
+    const refHalf = reference ? textWidth(reference.label, CX_TYPE.tick) / 2 : 0;
+    const refLabelX = reference ? Math.max(refHalf + 4, Math.min(W - refHalf - 4, refX)) : 0;
     return (
       <Frame size={size} label={label}>
         {reference && (
           <g className="uipack-cx-ref-line">
-            <line x1={x(reference.value)} x2={x(reference.value)} y1={refTop - 8} y2={H} />
-            <Text x={x(reference.value)} y={14} size={CX_TYPE.tick} anchor="middle" muted halo>
-              {reference.label}
-            </Text>
+            <line x1={refX} x2={refX} y1={refTop - 8} y2={H - 4} />
           </g>
         )}
         {rows.map((d, i) => {
@@ -90,7 +90,14 @@ export function BarChart({
             </g>
           );
         })}
-        <line className="uipack-cx-axis" x1={zero} x2={zero} y1={refTop - 4} y2={H} />
+        <line className="uipack-cx-axis" x1={zero} x2={zero} y1={refTop - 4} y2={H - 4} />
+        {reference && (
+          <g className="uipack-cx-ref-line">
+            <Text x={refLabelX} y={14} size={CX_TYPE.tick} anchor="middle" muted halo>
+              {reference.label}
+            </Text>
+          </g>
+        )}
         {callout &&
           (() => {
             const i = rows.findIndex((d) => d.label === callout.label);
@@ -116,7 +123,7 @@ export function BarChart({
   const labelLines = rows.map((d) => d.label);
   const bandsProbe = bandLayout(rows.length, 0, W, 0.56, 64);
   const wrapped = labelLines.map((l) => wrapToWidth(l, CX_TYPE.label, (bandsProbe[0]?.size ?? W) - 8, 2));
-  const bottom = Math.max(...wrapped.map((l) => l.length)) * CX_TYPE.label * 1.2 + 14;
+  const bottom = Math.max(...wrapped.map((l) => l.length)) * CX_TYPE.label * 1.2 + 22;
   const top = 36;
   const y = linearScale(dom, [H - bottom, top]);
   const zero = y(Math.max(dom[0], Math.min(0, dom[1])));
@@ -125,9 +132,6 @@ export function BarChart({
       {reference && (
         <g className="uipack-cx-ref-line">
           <line x1={0} x2={W} y1={y(reference.value)} y2={y(reference.value)} />
-          <Text x={W} y={y(reference.value) - 16} size={CX_TYPE.tick} anchor="end" muted>
-            {reference.label}
-          </Text>
         </g>
       )}
       {rows.map((d, i) => {
@@ -146,11 +150,18 @@ export function BarChart({
             <Text x={b.centre} y={d.value >= 0 ? end - 16 : end + 16} anchor="middle" weight={600} halo>
               {format(d.value)}
             </Text>
-            <Lines x={b.centre} y={H - bottom + 12} lines={wrapped[i]} top weight={d.highlight ? 600 : undefined} />
+            <Lines x={b.centre} y={H - bottom + 10} lines={wrapped[i]} top weight={d.highlight ? 600 : undefined} />
           </g>
         );
       })}
       <line className="uipack-cx-axis" x1={0} x2={W} y1={zero} y2={zero} />
+      {reference && (
+        <g className="uipack-cx-ref-line">
+          <Text x={W - 4} y={Math.max(14, y(reference.value) - 16)} size={CX_TYPE.tick} anchor="end" muted halo>
+            {reference.label}
+          </Text>
+        </g>
+      )}
       {callout &&
         (() => {
           const i = rows.findIndex((d) => d.label === callout.label);

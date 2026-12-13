@@ -45,6 +45,8 @@ export interface ConsultingSlideProps {
   source?: ReactNode;
   /** Short deck name in the footer, beside the page number. */
   label?: ReactNode;
+  /** Explicit 1-based page number for standalone renders outside DeckPlayer (defaults to slide index + 1). */
+  slideNumber?: number;
   /** Grid rows of the 12-column body, as `grid-template-rows`. Defaults to one row that fills the slide. */
   rows?: string;
   className?: string;
@@ -66,11 +68,13 @@ export function ConsultingSlide({
   notes,
   source,
   label,
+  slideNumber,
   rows,
   className,
   children,
 }: ConsultingSlideProps) {
   const { index } = useDeckSlide();
+  const pageNum = slideNumber ?? index + 1;
   return (
     <div className={cx("uipack-deck-slide uipack-cx-slide", className)}>
       {(tracker || sticker) && (
@@ -115,7 +119,7 @@ export function ConsultingSlide({
         </div>
         <p className="uipack-cx-footer__page">
           {label && <span>{label}</span>}
-          <b>{String(index + 1).padStart(2, "0")}</b>
+          <b>{String(pageNum).padStart(2, "0")}</b>
         </p>
       </footer>
     </div>

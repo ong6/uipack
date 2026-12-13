@@ -81,6 +81,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "oxlint -c .oxlintrc.json .",
     "test": "vitest run",
+    "check:deck": "node scripts/check-deck.mjs",
     "verify": "npm run build && npm run typecheck && npm run lint && npm test",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
