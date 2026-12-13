@@ -1,6 +1,6 @@
 # UiPack (v2.0.0)
 
-UiPack (`uipack`) is Jun Xiong's design system for [junxiong.dev](https://junxiong.dev), [notes.junxiong.dev](https://notes.junxiong.dev), and [ui.junxiong.dev](https://ui.junxiong.dev): React and SVG engineering diagrams, ink line-art 3D object scenes, static-first charts and article parts, documentation layout, and presentation starters.
+UiPack (`uipack`) is the design system I use across [junxiong.dev](https://junxiong.dev), [notes.junxiong.dev](https://notes.junxiong.dev), and [ui.junxiong.dev](https://ui.junxiong.dev). It bundles React and SVG engineering diagrams, ink line-art 3D scenes, static-first charts and article blocks, a docs layout, and presentation starters.
 
 ## Entries
 

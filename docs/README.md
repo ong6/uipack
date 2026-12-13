@@ -1,6 +1,6 @@
 # UiPack documentation
 
-UiPack (v2.0.0) is Jun Xiong's design system for his sites ([site registry](specs/registry.md)) and engineering write-ups: React and SVG diagrams, ink 3D objects, HTML/CSS charts, static article parts, documentation layout, and presentation starters.
+UiPack (v2.0.0) is the design system shared across my sites ([site registry](specs/registry.md)) and technical write-ups — React and SVG diagrams, ink 3D objects, HTML/CSS charts, static article blocks, a docs layout, and presentation starters.
 
 ## Start here
 
