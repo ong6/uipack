@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import { render } from "@testing-library/react";
 import { PRESETS, type PresetName } from "../src/presets/registry";
 import { serviceMap } from "../src/presets";
@@ -6,7 +7,7 @@ import { serviceMapParts, defaultServiceMap } from "../src/presets/serviceMap";
 describe("presets", () => {
   for (const name of Object.keys(PRESETS) as PresetName[]) {
     it(`${name} renders wide and narrow from its default spec`, () => {
-      const { render: r, spec } = PRESETS[name] as { render: (s: unknown) => JSX.Element; spec: unknown };
+      const { render: r, spec } = PRESETS[name] as { render: (s: unknown) => ReactElement; spec: unknown };
       const { container } = render(r(spec));
       expect(container.querySelector("svg.uipack--wide [data-uipack='node']")).not.toBeNull();
       expect(container.querySelector("svg.uipack--narrow [data-uipack='node']")).not.toBeNull();
@@ -27,7 +28,7 @@ describe("presets", () => {
   it("every default node's text fits inside its box (estimated: 0.55em sans, 0.6em mono advance)", () => {
     const over: string[] = [];
     for (const name of Object.keys(PRESETS) as PresetName[]) {
-      const { render: r, spec } = PRESETS[name] as { render: (s: unknown) => JSX.Element; spec: unknown };
+      const { render: r, spec } = PRESETS[name] as { render: (s: unknown) => ReactElement; spec: unknown };
       const { container } = render(r(spec));
       for (const node of container.querySelectorAll<SVGGElement>("svg.uipack--wide [data-uipack='node']")) {
         const rect = node.querySelector("rect")!;
@@ -47,7 +48,7 @@ describe("presets", () => {
   });
   it("every connector carries at most one arrowhead", () => {
     for (const name of Object.keys(PRESETS) as PresetName[]) {
-      const { render: r, spec } = PRESETS[name] as { render: (s: unknown) => JSX.Element; spec: unknown };
+      const { render: r, spec } = PRESETS[name] as { render: (s: unknown) => ReactElement; spec: unknown };
       const { container } = render(r(spec));
       for (const c of container.querySelectorAll('[data-uipack="connector"]')) expect(c.getAttribute("marker-start")).toBeNull();
     }
@@ -76,7 +77,7 @@ describe("preset ids", () => {
 describe("preset layout", () => {
   it("every lane header sits on the 8px grid", () => {
     for (const name of Object.keys(PRESETS) as PresetName[]) {
-      const { render: r, spec } = PRESETS[name] as { render: (s: unknown) => JSX.Element; spec: unknown };
+      const { render: r, spec } = PRESETS[name] as { render: (s: unknown) => ReactElement; spec: unknown };
       const { container } = render(r(spec));
       for (const t of container.querySelectorAll('svg.uipack--wide [data-uipack="lane"] > text'))
         expect(Number(t.getAttribute("y")) % 8).toBe(0);

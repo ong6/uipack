@@ -99,24 +99,3 @@ export {
 export { type Flow } from "./hover";
 export { useFontFloor, NARROW_SWITCH_MAX } from "./scale";
 export { FigureLayoutWidthContext, type FigureChrome } from "./context";
-export {
-  DrillFigure,
-  DrillNode,
-  drillStatic,
-  drillReducer,
-  normalizeDrillPath,
-  drillMove,
-  drillFocusTarget,
-  drillAnnouncement,
-  drillBox,
-  type DrillFigureProps,
-  type DrillNodeProps,
-  type DrillStaticFigure,
-  type DrillLevel,
-  type DrillRenderContext,
-  type DrillPath,
-  type DrillAction,
-  type DrillMove,
-  type DrillFocus,
-} from "./drill";
-export { SimGrid, type SimGridProps, type SimRun, type SimChoice } from "./sim";

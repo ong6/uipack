@@ -2,53 +2,24 @@
 
 | Your task | Read first |
 | --- | --- |
-| Build a page, figure, deck or copy for a site | [`docs/agents/README.md`](docs/agents/README.md), then the job's skill in [`skills/`](skills/README.md); you can stop reading this file |
-| Add or change a part, page, style or entry in uipack | Its recipe in [`docs/contributing.md`](docs/contributing.md), then "Design contract" and "Engineering and verification" below |
-| Change the docs | "Design contract" below (docs bullet), then [grading docs for agents](docs/grading/agent-docs.md) |
+| Use UiPack on a site (figure, page, copy, spec) | [`docs/agents/README.md`](docs/agents/README.md) and [`skills/`](skills/README.md) |
+| Change UiPack itself | [`docs/system/README.md`](docs/system/README.md), [`docs/design-direction.md`](docs/design-direction.md), and [`src/README.md`](src/README.md) |
 
-Before any commit to uipack: `npm run build` (writes `dist/`, which is not committed; tests and the typecheck read it), `npm run verify` (format check, typecheck, lint, affected unit tests; `npm run format` fixes formatting), `npm run test:affected -- --e2e`.
+## Verification
 
-**Using UiPack on a site** (building a page, a diagram, copy, a site spec, a review): start at [`docs/agents/README.md`](docs/agents/README.md), then the job's skill in [`skills/`](skills/README.md). Both ship in the package (`node_modules/uipack/`). The rest of this file is for changing uipack itself.
+Before committing changes to `packages/uipack`:
 
-**Changing uipack:** read `docs/system/README.md` (the design system: style, writing and layout as independent layers) and `docs/design-direction.md` before changing any visible UI. Read the nearest README before editing its area. `CLAUDE.md` points here; keep one canonical policy. Guidance lives in `docs/`; a skill in `skills/` links to it and never restates it.
+```sh
+npm run verify
+```
 
-## What this library is
+`npm run verify` runs `build` (`tsup && tsx scripts/build-css.ts`), `typecheck` (`tsc --noEmit`), `lint` (`eslint .`), and `test` (`vitest run`). Run `node scripts/load-entries.mjs` after building to verify every exported ESM entry and stylesheet resolves cleanly.
 
-The owner's own design system, for his sites (every one is in `docs/specs/registry.md`) and work presentations; not a public product, so the registry's sites are the only consumers. Its docs are written for agents: each file opens with what it is for, is headed so an agent can jump, and is reachable from README.md or this file (`scripts/check-agent-docs.ts`). It holds reusable SVG figures, primitives, 3D animations, and presentation composition examples. The gallery is a browsing interface; a 3D animation is not a complete slide deck. Keep the optional 3D entry lazy and keep the SVG entry free of Three.js and GSAP imports.
+## Architecture & design contract
 
-## Design contract
-
-- Reuse `playground/ShowcaseShell.tsx` for every collection. Never create another logo, header, theme toggle, page width, or navigation system. The one mark has section states, not variants of its own (owner, 2026-11-12): `Wordmark`'s `live` and `liveColor` move its dot to another cell and colour it, and the docs site's header puts it on the page's section ([docs-site spec, Navigation](docs/specs/docs-site.md#navigation)); without `live` it is the mark every other site draws.
-- Classify content by both type and style. Register catalog metadata in `playground/catalog.ts`. Technical is the default style, for every medium; pages and Foundations show it alone, with no style switcher. Motion (`docs/specs/motion.md`) is the second implemented style, the talk-deck look: the Motion example deck (`/deck?deck=motion`) is drawn in it, nothing else. Light/dark are colour themes within a style, not new styles.
-- The docs are layered: core rules (`docs/system/`: the role contract, layout floors, core writing rules; no site's values), the libraries a spec picks from (layout archetypes in `docs/system/layout/`, component looks in `docs/components/`, each `fixed` or `flex`; both listed in `scripts/site-model.ts`) and one spec per website (`docs/specs/`, or a site repo's `STYLE.md`, from `docs/specs/TEMPLATE.md`, checked by `scripts/check-spec.ts`), which owns the site's look, its layout per page type, its writing style and the looks it picks; a deck reads its site's spec. Every site is in `docs/specs/registry.md`. A site that should look like another reuses that spec. uipack renders a spec's look by adding one value set in `src/styles`, registering it in `uiStyles`, and testing it ([recipe](docs/specs/README.md#building-a-style-from-a-spec)); build one only when the owner or a brief asks, and it adds components only when it adds a part and never moves a section. Do not recolour Technical without the owner (its Cyanotype values were chosen blind on 2026-11-05) or invent unavailable style choices.
-- Colours, faces, radii and ornaments come from the role layer (`src/styles`, `var(--ui-*)`); never write a hex literal in component CSS or TSX (`test/no-hex.test.tsx`). A style is one value set keyed by `data-ui-style`; components take a `uiStyle` prop (`style` stays React's inline CSS).
-- A web style owns how parts are drawn (cards, step numbers, stats, quote, featured plan, table cells, density) through its treatment roles (`docs/system/style.md`, "Treatment roles"); range never comes from moving a box. Marketing pages show the product's real output with the product-surface parts (`ProductWindow`, `DataTable`, `ScheduleGrid`, `FileTable`, `ItemList`, `RecordCard`, `WorkedExample`, `BeforeAfter`, `DemoPlayer` steps mode); `examples/web-starter` is the working reference and ships in the package.
-- Use the style's own type roles, never a new face. Technical (page, slide, figure, chart, article, shell): IBM Plex Sans 600 for every heading (one face across page, slide and figure titles), IBM Plex Sans text, IBM Plex Mono labels, IDs and controls, self-hosted in `uipack/fonts`. A different face is a new style built from a spec (Motion: Instrument Sans 700 headings, Instrument Sans text, JetBrains Mono labels). Deck and Mechanism take the active style's slide faces.
-- Use the existing semantic flow colours, spacing, borders, and buttons. Scope CSS under the entry's root class; no global h1/h2/button rules.
-- Motion explains change. Prefer one camera movement or object sequence per beat. Respect reduced motion and keep labels readable.
-- Every new part, figure and page ships the interaction polish in `docs/design-direction.md` (hover on what a reader points at, one 120–160ms timing, the scroll-in entrance, packets that arrive and leave). A review that finds a part without it treats that as unfinished.
-- Every interactive feature must work with touch and keyboard. Selection is persistent, reversible, and visible without colour alone. Keep links as links.
-- Dense diagrams need an authored narrow layout or an internally scrollable readable drawing. Do not compress labels into unreadable text or allow page-wide overflow.
-- Figures and animation players offer Open canvas in articles, docs and the gallery; on a `uipack/web` page their chrome is quiet by default (no Open canvas, no one-entry legend; `chrome="full"` opts back in). Preserve modal focus containment, Escape, return focus, close controls, and scroll restoration.
-- Presentation layouts need words, hierarchy, whitespace, and a narrative purpose. Use animation as one part of a composition.
-- The docs site's own pages (the Assets tab, the landing page, a docs page's Markdown and demos, the `/web` sample's copy) have their rules in [contributing, the docs site's pages](docs/contributing.md#the-docs-sites-pages): read them before touching `playground/`.
-
-## Engineering and verification
-
-Inspect Git status first. Preserve unrelated changes; do not deploy the homepage from this repo. The 3D animations entry is still `uipack/slides` and its page `/slides`: the name predates "3D animations", and the export and the path are public names, so keep both working and call the feature 3D animations in words.
-
-A question, review or evaluation the owner asks for changes nothing: no build, tests, CI waits or scoring subagents unless the owner asks for them.
-Screenshots go through `npm run shoot`. Any other browser script needs a page timeout and an overall deadline, and never waits for `networkidle`.
-Wait for CI in the background (`gh run watch` in a background task), never as a foreground block before replying; merge to `main` only from a branch whose CI is green.
-
-The three commands at the top of this file, in that order: the build comes first because the unit tests, the typecheck of `playground/dist-smoke` and the e2e smoke read `dist/`. Affected means only the unit tests that import what changed and the browser specs mapped to the changed areas, Chromium only (owner, 2026-11-04). `-- --dry` prints the plan. CI runs the full suites on every push; run them locally only when asked or when the script reports an unmapped path. When you add a spec or a source area, add its row to `AREAS` in `scripts/affected.mjs`. Browser tests run with at most 4 workers, and the 3D specs with 1: software WebGL starves under parallel workers (lost contexts, blown paint budgets); `scripts/affected.mjs` sets both. Do not build or mutate source while browser tests are running. Verify the built package too (`node scripts/load-entries.mjs`, `npm pack --dry-run`); `dist/` is not committed, and a release ships it in the tarball the release workflow attaches ([releases](docs/releases.md)).
-
-`.claude/settings.json` denies agents reads of generated files (`dist/`, `docs/screenshots/`, `package-lock.json`, `test-results/`); check them through the build, the tests or `npm pack --dry-run`.
-
-Inspect real browser screenshots at desktop and 390px, with both themes when colour changes. Automated tests do not prove visual polish. Report failures, skips, and unsupported behaviour honestly. Test the meaning of an interaction, not just matching implementation details.
-
-Never assume the preview is running. Check it before handing over a localhost link. Update the API doc for the entry (the root README's Entries table names it) with the change; a docs change passes `npx tsx scripts/check-agent-docs.ts`. Keep work scoped; do not add unrelated dependencies or publish without authorization.
-
-## Component-first workflow
-
-Read [docs/component-first.md](docs/component-first.md) before building a significant visual. To add a style, page, deck, slide part, figure pattern, machine or package entry, follow its recipe in [docs/contributing.md](docs/contributing.md). Implement and register it here before a consumer integrates it. Geometry and playback have one owner; consumer code supplies content and theme only.
+- **Eight focused entries:** `.` (SVG figure primitives), `./presets`, `./static`, `./objects`, `./docs`, `./charts`, `./article`, and `./presentations`. Keep the default SVG entry free of `three` and `react-markdown`; keep `three` lazy inside `uipack/objects`.
+- **Single style role layer:** Technical Cyanotype (`src/styles/technical.css`) is the default style, backed by role tokens (`src/styles/roles.css`) and self-hosted IBM Plex Sans / Mono (`src/styles/fonts.css`, `src/styles/fonts/`). Never write raw hex colour literals in component CSS or TSX (`test/no-hex.test.tsx`).
+- **Scoped CSS:** Every stylesheet is scoped under its entry root class (`.uipack`, `.uipack-object`, `.uipack-docs`, `.uipack-span`, `.uipack-stack`, `.uipack-notecard`, etc.). No global resets or un-scoped element styles.
+- **SSR & static safety:** Every entry must server-render cleanly without DOM globals or React warnings (`test/ssr.test.tsx`). `uipack/article` stays pure (no React hooks or client-only APIs).
+- **Accessible interaction:** Keyboard navigation, touch targets, reduced-motion support, and visible selection without relying on colour alone.
+- **Entry registry:** `scripts/entries.ts`, `scripts/css-bundles.ts`, and `package.json` `exports` must stay in sync (`test/package.test.tsx` and `test/exports.test.tsx` enforce this).

@@ -1,7 +1,7 @@
 {
   "name": "uipack",
-  "version": "1.3.0",
-  "description": "React and SVG figure components for engineering write-ups: framed figures, lanes, nodes, connectors, animated packets.",
+  "version": "2.0.0",
+  "description": "React and SVG figure components for engineering write-ups: framed figures, lanes, nodes, connectors, animated packets, ink 3D objects, charts, article parts, docs layout, and presentation starters.",
   "type": "module",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -13,42 +13,13 @@
       "types": "./dist/presets.d.ts",
       "default": "./dist/presets.js"
     },
-    "./browser": {
-      "types": "./dist/browser.d.ts",
-      "default": "./dist/browser.js"
-    },
     "./static": {
       "types": "./dist/static.d.ts",
       "default": "./dist/static.js"
     },
-    "./browser.css": "./dist/browser.css",
-    "./styles.css": "./dist/styles.css",
-    "./theme.css": "./dist/theme.css",
-    "./assets/manifest.json": "./assets/manifest.json",
-    "./package.json": "./package.json",
-    "./slides": {
-      "types": "./dist/slides.d.ts",
-      "default": "./dist/slides.js"
-    },
-    "./slides.css": "./dist/slides.css",
-    "./presentations": {
-      "types": "./dist/presentations.d.ts",
-      "default": "./dist/presentations.js"
-    },
-    "./presentations.css": "./dist/presentations.css",
-    "./deck": {
-      "types": "./dist/deck.d.ts",
-      "default": "./dist/deck.js"
-    },
-    "./deck.css": "./dist/deck.css",
     "./objects": {
       "types": "./dist/objects.d.ts",
       "default": "./dist/objects.js"
-    },
-    "./objects.css": "./dist/objects.css",
-    "./web": {
-      "types": "./dist/web.d.ts",
-      "default": "./dist/web.js"
     },
     "./docs": {
       "types": "./dist/docs.d.ts",
@@ -58,126 +29,86 @@
       "types": "./dist/charts.d.ts",
       "default": "./dist/charts.js"
     },
-    "./charts.css": "./dist/charts.css",
     "./article": {
       "types": "./dist/article.d.ts",
       "default": "./dist/article.js"
     },
-    "./article.css": "./dist/article.css",
-    "./mechanism": {
-      "types": "./dist/mechanism.d.ts",
-      "default": "./dist/mechanism.js"
+    "./presentations": {
+      "types": "./dist/presentations.d.ts",
+      "default": "./dist/presentations.js"
     },
-    "./mechanism.css": "./dist/mechanism.css",
-    "./widgets": {
-      "types": "./dist/widgets.d.ts",
-      "default": "./dist/widgets.js"
-    },
-    "./widgets.css": "./dist/widgets.css",
-    "./web.css": "./dist/web.css",
-    "./web-gutters.css": "./dist/web-gutters.css",
-    "./fonts/*": "./dist/fonts/*",
+    "./styles.css": "./dist/styles.css",
+    "./theme.css": "./dist/theme.css",
+    "./objects.css": "./dist/objects.css",
     "./docs.css": "./dist/docs.css",
-    "./grade": {
-      "types": "./dist/grade.d.ts",
-      "default": "./dist/grade.js"
-    }
+    "./charts.css": "./dist/charts.css",
+    "./article.css": "./dist/article.css",
+    "./presentations.css": "./dist/presentations.css",
+    "./fonts/*": "./dist/fonts/*",
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",
-    "assets",
-    "docs/assets",
     "README.md",
     "CHANGELOG.md",
-    "llms.txt",
     "LICENSE",
-    "docs/*.md",
-    "docs/system/*.md",
-    "docs/system/*/*.md",
-    "docs/recipes/*.md",
-    "docs/specs/*.md",
-    "docs/components/*.md",
-    "docs/grading",
-    "bin",
-    "docs/agents/*.md",
-    "skills",
-    "scripts/check-spec.ts",
-    "scripts/style-contract.ts",
-    "scripts/site-model.ts",
-    "examples/web-starter/*",
     "AGENTS.md",
     "CLAUDE.md",
     "src/README.md",
-    "playground/README.md",
-    "src/mechanism/kit/LICENSE"
+    "docs",
+    "skills"
   ],
-  "bin": {
-    "uipack-grade": "./bin/uipack-grade.mjs",
-    "uipack-figure-check": "./bin/figure-check-cli.mjs"
-  },
   "sideEffects": [
     "*.css"
   ],
   "scripts": {
     "build": "tsup && tsx scripts/build-css.ts",
-    "dev": "vite",
-    "build:site": "vite build",
-    "check:site": "tsx scripts/check-site.ts",
-    "test": "vitest run",
-    "test:affected": "node scripts/affected.mjs",
-    "verify": "npm run format:check && npm run typecheck && npm run lint && node scripts/affected.mjs --unit",
-    "coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
+    "test": "vitest run",
+    "verify": "npm run build && npm run typecheck && npm run lint && npm test",
     "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "test:e2e": "playwright test",
-    "shoot": "node scripts/shoot.mjs",
-    "screenshots": "SHOTS=1 playwright test --project=chromium e2e/screenshots.spec.ts",
-    "manifest": "tsx scripts/build-manifest.tsx",
-    "attw": "attw --pack",
-    "docs:sync": "tsx scripts/docs-sync.ts",
-    "grade": "tsx scripts/grade.ts"
+    "format:check": "prettier --check ."
   },
   "peerDependencies": {
-    "gsap": "^3.15.0",
     "react": ">=18",
     "react-dom": ">=18",
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1",
-    "three": "^0.187.0",
-    "cmdk": "^1.1.0",
-    "sonner": "^2.0.0"
+    "three": "^0.187.0"
+  },
+  "peerDependenciesMeta": {
+    "three": {
+      "optional": true
+    },
+    "react-markdown": {
+      "optional": true
+    },
+    "remark-gfm": {
+      "optional": true
+    }
   },
   "devDependencies": {
-    "@arethetypeswrong/cli": "^0.18.5",
-    "@playwright/test": "^1.65.0",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.2.0",
     "@types/node": "^22.20.5",
-    "@types/react": "^18.3.18",
-    "@types/react-dom": "^18.3.5",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
     "@types/three": "^0.187.0",
-    "@vitejs/plugin-react": "^4.3.4",
-    "@vitest/coverage-v8": "^5.1.0",
-    "cmdk": "^1.1.1",
     "esbuild": "^0.28.2",
     "eslint": "^10.13.0",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "gsap": "^3.15.1",
     "jsdom": "^26.0.0",
     "prettier": "^3.9.10",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1",
-    "sonner": "^2.0.8",
     "three": "^0.187.0",
     "tsup": "^8.4.0",
     "tsx": "^4.23.15",
-    "typescript": "^5.7.3",
+    "typescript": "^5.8.3",
     "typescript-eslint": "^8.72.0",
-    "vite": "^6.2.0",
     "vitest": "^5.1.0"
   },
   "repository": {
@@ -194,31 +125,5 @@
     "design-system"
   ],
   "author": "Ong Jun Xiong",
-  "license": "MIT",
-  "peerDependenciesMeta": {
-    "three": {
-      "optional": true
-    },
-    "gsap": {
-      "optional": true
-    },
-    "react-markdown": {
-      "optional": true
-    },
-    "remark-gfm": {
-      "optional": true
-    },
-    "cmdk": {
-      "optional": true
-    },
-    "sonner": {
-      "optional": true
-    }
-  },
-  "overrides": {
-    "tsup": {
-      "esbuild": "$esbuild"
-    },
-    "minimatch": "^11.0.5"
-  }
+  "license": "MIT"
 }

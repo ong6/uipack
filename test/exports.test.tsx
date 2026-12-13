@@ -4,7 +4,7 @@
 import ts from "typescript";
 import { entries } from "../scripts/entries";
 
-const program = ts.createProgram([...Object.values(entries), "src/deck/consulting/index.ts"], {
+const program = ts.createProgram(Object.values(entries), {
   jsx: ts.JsxEmit.ReactJSX,
   module: ts.ModuleKind.ESNext,
   moduleResolution: ts.ModuleResolutionKind.Bundler,
@@ -21,19 +21,16 @@ const exportsOf = (file: string) => {
 };
 
 describe("package exports", () => {
-  it("re-exports every consulting name from uipack/deck", () => {
-    const deck = new Set(exportsOf(entries.deck));
-    const consulting = exportsOf("src/deck/consulting/index.ts");
-    expect(consulting.length).toBeGreaterThan(40);
-    expect(consulting.filter((name) => !deck.has(name))).toEqual([]);
-  });
-
   it("no two entries export the same name", () => {
     const owners = new Map<string, string[]>();
     for (const [entry, file] of Object.entries(entries))
       for (const name of exportsOf(file)) owners.set(name, [...(owners.get(name) ?? []), entry]);
-    expect(owners.get("DeckPlayer")).toEqual(["deck"]);
     expect(owners.get("Figure")).toEqual(["index"]);
+    expect(owners.get("ObjectScene")).toEqual(["objects"]);
+    expect(owners.get("DocsLayout")).toEqual(["docs"]);
+    expect(owners.get("SpanChart")).toEqual(["charts"]);
+    expect(owners.get("NoteCluster")).toEqual(["article"]);
+    expect(owners.get("SlideStarter")).toEqual(["presentations"]);
     const shared = [...owners].filter(([, by]) => by.length > 1).map(([name, by]) => `${name}: ${by.join(", ")}`);
     expect(shared).toEqual([]);
   });

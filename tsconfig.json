@@ -15,5 +15,5 @@
     "noEmit": true,
     "types": ["node", "vitest/globals", "@testing-library/jest-dom"]
   },
-  "include": ["src", "examples", "playground", "test", "scripts", "e2e"]
+  "include": ["src", "test", "scripts"]
 }

@@ -26,7 +26,7 @@ import {
   reviewDepth,
   teamNeeds,
   harnessLevels,
-} from "../examples/articleParts";
+} from "./fixtures/articleParts";
 
 const mount = (el: ReactElement) => {
   const host = document.createElement("div");

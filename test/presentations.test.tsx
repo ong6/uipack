@@ -3,7 +3,41 @@ import { renderToString } from "react-dom/server";
 import { SlideStarter, renderSlideSvg, type SlideStarterData } from "../src/presentations";
 import { estimateSpeechSeconds, formatSpeechGuide } from "../src/presentations/SpeakerGuide";
 import { renderSlideSvgWithFloor } from "../src/presentations/renderSlideSvg";
-import { presentationStarters } from "../playground/presentationExamples";
+
+const explanationStarter: SlideStarterData = {
+  id: "explanation",
+  layout: "explanation",
+  title: "Explanation",
+  description: "One idea, its rule, and where each part of it goes.",
+  content: {
+    headline: "What goes where",
+    foundation: { title: "The rule", detail: "One idea per slide" },
+    applications: [
+      { title: "On screen", detail: "a short title, 2–4 points" },
+      { title: "Out loud", detail: "the reasoning, in your words" },
+    ],
+  },
+  speech: { say: "The screen carries the structure.", delivery: "Point left then right." },
+  footer: { label: "UIPACK / Presentations", page: "02 / 03" },
+};
+
+const systemStarter: SlideStarterData = {
+  id: "system",
+  layout: "system",
+  title: "System",
+  description: "A three-step flow and what each step produces.",
+  content: {
+    headline: "Three steps",
+    steps: [
+      { title: "Claim", detail: "what matters" },
+      { title: "Slide", detail: "title and points" },
+      { title: "Cues", detail: "what you add" },
+    ],
+    caption: "Write the point first, then the slide, then the cues",
+  },
+  speech: { say: "Start from one claim.", delivery: "Walk left to right." },
+  footer: { label: "UIPACK / Presentations", page: "03 / 03" },
+};
 
 const opening: SlideStarterData = {
   id: "opening",
@@ -110,13 +144,13 @@ describe("presentation starters", () => {
 
   it("raises every text to the floor and leaves the drawing alone below it", () => {
     const sizes = (svg: string) => [...svg.matchAll(/font-size="(\d+)"/g)].map((m) => Number(m[1]));
-    for (const slide of presentationStarters) {
+    for (const slide of [opening, explanationStarter, systemStarter]) {
       expect(renderSlideSvgWithFloor(slide, {}, 0)).toBe(renderSlideSvg(slide));
       expect(renderSlideSvgWithFloor(slide, {}, 13)).toBe(renderSlideSvg(slide));
       expect(Math.min(...sizes(renderSlideSvgWithFloor(slide, {}, 41)))).toBe(41);
     }
     // A step's mono detail that no longer fits one line wraps, inside a wider box.
-    const system = renderSlideSvgWithFloor(presentationStarters[2], {}, 41);
+    const system = renderSlideSvgWithFloor(systemStarter, {}, 41);
     expect(system).toMatch(/>title and<\/text>/);
     expect(system).toMatch(/<rect x="64" y="295" width="316"/);
   });

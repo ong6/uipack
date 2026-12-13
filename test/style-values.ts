@@ -1,7 +1,5 @@
 // Reads the style value sets in src/styles and resolves colour roles to RGBA, so tests can check
-// contrast and completeness without a browser. Understands what the value files use: hex,
-// rgb()/rgba(), light-dark(), color-mix(in srgb, A p%, B | transparent) and var() to roles in
-// the same block (or the paper the colour sits on, for mixes with transparent).
+// contrast and completeness without a browser.
 import { readFileSync } from "node:fs";
 
 export type RGBA = [number, number, number, number];
@@ -10,12 +8,106 @@ export type Theme = "light" | "dark";
 /** Each registered style's value set (one entry per `uiStyles` id; test/style-roles.test.tsx checks both lists agree). */
 export const STYLE_FILES = {
   technical: "src/styles/technical.css",
-  motion: "src/styles/motion.css",
 } as const;
 export type StyleId = keyof typeof STYLE_FILES;
 
-/** Roles every style must define: the contract list lives with the spec checker (scripts/style-contract.ts). */
-export { CORE_ROLES } from "../scripts/style-contract";
+export const CORE_ROLES = [
+  "paper",
+  "surface",
+  "surface-raised",
+  "surface-2",
+  "ink",
+  "ink-2",
+  "ink-3",
+  "line",
+  "line-soft",
+  "accent",
+  "on-accent",
+  "accent-surface",
+  "accent-ink-2",
+  "accent-line",
+  "flow-request",
+  "flow-response",
+  "flow-change",
+  "data-pos",
+  "data-neg",
+  "data-context",
+  "data-1",
+  "data-2",
+  "data-3",
+  "data-4",
+  "on-data-1",
+  "on-data-2",
+  "on-data-3",
+  "on-data-4",
+  "inv-paper",
+  "inv-surface",
+  "inv-ink",
+  "inv-ink-2",
+  "inv-line",
+  "inv-accent",
+  "inv-node",
+  "node",
+  "line-solid",
+  "accent-ink",
+  "data-neg-ink",
+  "alert",
+  "warn",
+  "slide-font-text",
+  "slide-font-label",
+  "slide-font-display",
+  "web-font-text",
+  "web-font-label",
+  "web-font-display",
+  "font-text",
+  "font-label",
+  "font-display",
+  "display-weight",
+  "display-tracking",
+  "display-case",
+  "label-tracking",
+  "radius",
+  "radius-sm",
+  "radius-xs",
+  "radius-pill",
+  "stroke",
+  "rule-width",
+  "density",
+  "type-ratio",
+  "measure",
+  "ease-settle",
+  "ease-travel",
+  "dur-quick",
+  "dur-base",
+  "dur-slow",
+  "backdrop",
+  "backdrop-mask",
+  "frame-border",
+  "frame-shadow",
+  "card-shadow",
+  "marker-size",
+  "marker-shape",
+  "marker-color",
+  "section-rule",
+  "nav-fill",
+  "nav-blur",
+  "grain",
+  "glow",
+  "cta-shadow",
+  "cta-shadow-hover",
+  "display-scale",
+  "em-style",
+  "em-color",
+  "star-fill",
+  "accent-stroke",
+  "flow-error",
+  "font-heading",
+  "canvas-pattern",
+  "cta-fill",
+  "on-cta",
+  "em-decoration",
+  "num-ring",
+] as const;
 
 /** The custom properties a style file declares, name (without --ui-) to raw value. */
 export function readStyle(id: StyleId): Record<string, string> {
@@ -93,7 +185,6 @@ export function resolveColor(value: string, theme: Theme, vars: Record<string, s
     const pa = A.p ?? (B.p !== undefined ? 1 - B.p : 0.5);
     const ca = resolveColor(A.c, theme, vars, depth + 1);
     const cb = resolveColor(B.c, theme, vars, depth + 1);
-    // Premultiplied interpolation, as browsers do.
     const alpha = ca[3] * pa + cb[3] * (1 - pa);
     if (alpha === 0) return [0, 0, 0, 0];
     const ch = (i: number) => (ca[i] * ca[3] * pa + cb[i] * cb[3] * (1 - pa)) / alpha;

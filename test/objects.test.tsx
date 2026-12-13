@@ -7,7 +7,22 @@ import { paceFrame } from "../src/objects/mount";
 import { readFileSync } from "node:fs";
 import { ObjectScene, objectScenes, type ObjectSceneSubject } from "../src/objects";
 import * as objects from "../src/objects";
-import { mugSubject } from "../playground/siteSubject";
+
+const mugSubject: ObjectSceneSubject = {
+  id: "coffee",
+  drawing: <path d="M24 28h32v28H24z" />,
+  build: ({ THREE: T }) => {
+    const root = new T.Group();
+    const cup = new T.Mesh(new T.CylinderGeometry(0.5, 0.45, 0.9, 16), new T.MeshBasicMaterial());
+    cup.userData.inkRole = "paper";
+    const band = new T.Mesh(new T.TorusGeometry(0.5, 0.04, 8, 24), new T.MeshBasicMaterial());
+    band.userData.inkRole = "accent";
+    root.add(cup, band);
+    root.userData.loopDuration = 4000;
+    root.userData.animate = () => undefined;
+    return root;
+  },
+};
 
 afterEach(() => vi.restoreAllMocks());
 const drawingContext = () =>
@@ -315,12 +330,11 @@ describe("a site's own subject", () => {
   const mounts = (listen: { mock: { calls: unknown[][] } }) =>
     listen.mock.calls.filter(([type]) => type === "webglcontextlost").length;
 
-  it("the docs example and the demo's builder pass the no-local-renderer check", () => {
+  it("the docs example passes the no-local-renderer check", () => {
     const doc = readFileSync("docs/objects.md", "utf8");
     const example = /## A site's own subject[\s\S]*?```tsx\n([\s\S]*?)```/.exec(doc)?.[1];
     expect(example).toContain("subject={coffee}");
     expect(example).not.toMatch(ownsRenderer);
-    expect(readFileSync("playground/siteSubject.tsx", "utf8")).not.toMatch(ownsRenderer);
     // The check bites: the forms it exists to catch fail it.
     for (const local of [
       'import * as THREE from "three";',

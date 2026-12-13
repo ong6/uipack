@@ -3,15 +3,8 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 // Colours live in style value files (src/styles), read through roles (docs/system/style.md). A hex
-// literal anywhere else in src is a colour a style swap cannot reach. The exceptions are data
-// colours a renderer cannot read from CSS, or authored art that is itself a separate style; each
-// is listed with its reason and its exact count, so a new literal fails here.
-const ALLOWED: Record<string, { count: number; why: string }> = {
-  "src/mechanism/kit/iso-kit.ts": {
-    count: 61,
-    why: "Vendored isometric kit (MIT, src/mechanism/kit/LICENSE), kept byte-for-byte; mechanism.css maps its output to roles.",
-  },
-};
+// literal anywhere else in src is a colour a style swap cannot reach.
+const ALLOWED: Record<string, { count: number; why: string }> = {};
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -26,7 +19,7 @@ const hexes = (s: string) => stripComments(s).match(/#[0-9a-fA-F]{3,8}\b(?![-\w]
 
 describe("no colour literals outside the style value files", () => {
   const all = files("src");
-  it("scans the source tree", () => expect(all.length).toBeGreaterThan(100));
+  it("scans the source tree", () => expect(all.length).toBeGreaterThan(40));
   it.each(all)("%s", (file) => {
     const found = hexes(readFileSync(file, "utf8"));
     const allowed = ALLOWED[file.split("\\").join("/")];

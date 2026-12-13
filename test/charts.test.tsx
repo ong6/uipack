@@ -30,7 +30,7 @@ import {
   aiStackTiers,
   aiStackZones,
   syntheticStack,
-} from "../examples/aiStack";
+} from "./fixtures/aiStack";
 
 const mount = (el: ReactElement) => {
   const host = document.createElement("div");

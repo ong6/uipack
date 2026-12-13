@@ -22,8 +22,8 @@ describe("style value sets", () => {
     expect(meta.name).toBeTruthy();
     expect(meta.summary).toBeTruthy();
     expect(meta.fonts.length).toBeGreaterThan(0);
-    for (const f of meta.fonts) expect(existsSync(`src/web/fonts/${f}`), f).toBe(true);
-    const fonts = readFileSync("src/web/fonts.css", "utf8");
+    for (const f of meta.fonts) expect(existsSync(`src/styles/fonts/${f}`), f).toBe(true);
+    const fonts = readFileSync("src/styles/fonts.css", "utf8");
     for (const f of meta.fonts) expect(fonts, `${f} has an @font-face`).toContain(`./fonts/${f}`);
     for (const f of meta.preload) expect(meta.fonts).toContain(f);
     // Its opt-in order never drops a section the page provides.
@@ -83,12 +83,9 @@ describe("style value sets", () => {
     expect(tuned.filter((t) => !reset.has(t))).toEqual([]);
     // Every use site gives a tuned value a fallback, so another style gets a derivation, never nothing.
     const sources = [
-      "src/mechanism/mechanism.css",
       "src/objects/objects.css",
       "src/docs/docs.css",
-      "src/deck/deck.css",
       "src/presentations/presentations.css",
-      "src/slides/slides.css",
     ];
     for (const f of sources) {
       const uses = [...readFileSync(f, "utf8").matchAll(/var\(--tune-[a-z0-9-]+(,?)/g)];

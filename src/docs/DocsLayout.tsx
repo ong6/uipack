@@ -8,7 +8,6 @@ import {
   type DocsMarkerShape,
 } from "./DocsMarkers";
 import { flatItems, SectionNavigation } from "./DocsNavigation";
-import { DocsSearchButton, DocsSearchDialog, useDocsSearchShortcut, type DocsSearchOptions } from "./DocsSearch";
 
 export interface DocsNavItem {
   title: string;
@@ -114,16 +113,6 @@ export interface DocsLayoutProps {
    * and its scroll, so the next page's marker travels from there. Default: none (it docks in place).
    */
   markerMemory?: string;
-  /** Search: a box at the top of the sidebar and a ⌘K / Ctrl-K dialog over the host's index. */
-  search?: DocsSearchOptions;
-  /**
-   * With `search`: whether the dialog is open, for a host that opens it from a control of its own
-   * (a search button in its header). Give it with `onSearchOpenChange`; without it the layout keeps
-   * the state itself.
-   */
-  searchOpen?: boolean;
-  /** With `searchOpen`: the dialog asks to open or close (the sidebar's box, ⌘K, Escape, a result picked). */
-  onSearchOpenChange?: (open: boolean) => void;
   /** The page's Markdown source as plain text ("View as Markdown"), shown above the page. */
   markdownHref?: string;
   /** Where to edit the page's source ("Edit on GitHub"), shown above the page. */
@@ -295,9 +284,6 @@ export function DocsLayout({
   markerMorph,
   onMarkerTrip,
   markerMemory,
-  search,
-  searchOpen,
-  onSearchOpenChange,
   markdownHref,
   editHref,
   eyebrow,
@@ -322,10 +308,6 @@ export function DocsLayout({
   const Article = landmark;
   const drawer = useRef<HTMLDialogElement>(null);
   const contents = useRef<HTMLDetailsElement>(null);
-  const [ownSearching, setOwnSearching] = useState(false);
-  // The host holds the search dialog's state when it gives it; otherwise it is the layout's own.
-  const searching = searchOpen ?? ownSearching;
-  const setSearching = onSearchOpenChange ?? setOwnSearching;
 
   // The drawer is a modal dialog: focus moves in and stays, Escape and the scrim close it, and the
   // page behind it holds still until it closes.
@@ -343,9 +325,6 @@ export function DocsLayout({
     };
   }, [navigationOpen]);
 
-  useDocsSearchShortcut(!!search, setSearching);
-
-  const searchButton = search && <DocsSearchButton placeholder={search.placeholder} onOpen={() => setSearching(true)} />;
   const navProps = {
     sections,
     activeHref,
@@ -446,14 +425,12 @@ export function DocsLayout({
               </svg>
             </button>
           </div>
-          {searchButton}
           {navigationOpen && <SectionNavigation {...navProps} travels={false} />}
         </dialog>
       )}
 
       <div className="uipack-docs__grid" data-toc={onThisPage.length > 0 ? undefined : "none"}>
         <aside className="uipack-docs__sidebar">
-          {searchButton}
           <SectionNavigation
             key={activated ? "shown" : "prerendered"}
             {...navProps}
@@ -545,8 +522,6 @@ export function DocsLayout({
           </aside>
         )}
       </div>
-
-      {search && <DocsSearchDialog open={searching} onClose={() => setSearching(false)} options={search} sections={sections} />}
     </div>
   );
 }
