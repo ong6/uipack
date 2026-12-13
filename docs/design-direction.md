@@ -11,13 +11,13 @@ UiPack is a library of reusable visual explanations. The browser organizes two i
 | Content type | Diagrams (architecture diagrams, charts, article parts), Presentations, Motion & 3D, Web, Foundations (styles, icons and marks) |
 | Visual style | Technical (the default style: diagrams, decks, web pages and the shell); Motion for talk decks ([spec](specs/motion.md)); Mechanism for crafted isometric machines; ink line art for every 3D object. Technical is a value set of one role layer (`src/styles`), selected with `uiStyle` / `data-ui-style`; each other website has its own [spec](specs/README.md), built as a further value set only when uipack must render it |
 
-The Technical spec page (`/specs/technical`) shows Technical with the illustration looks drawn within it (Mechanism and the 3D ink line art); `/styles` explains one spec per website. Light and dark are themes within a style. Do not use “slides” as the name for all 3D content. The existing `uipack/slides` API and `/slides` URL remain compatibility paths.
+The Technical spec page (`/specs/technical`) shows Technical with the 3D ink line art drawn within it; `/styles` explains one spec per website. Light and dark are themes within a style. Do not use “slides” as the name for all 3D content.
 
 `playground/catalog.ts` owns gallery metadata. An animation entry has an ID, title, content type, style ID, and tags. Search and technique filters read metadata instead of relying on array indices. A new collection should reuse the shared shell. A future style should add its own registry entry, renderer or component mapping, scoped stylesheet, and examples. Register a style only when that implementation exists. The shell keeps its Technical navigation language. Object scenes are drawn in one look, ink line art, from the page's roles (`src/objects/LOOK.md`).
 
 ## Mechanism style
 
-Mechanism is `uipack/mechanism`, shown at `/mechanism`: one isometric machine whose working is the explanation, after Anatomy (MIT). It reads the active style's roles under `.uipack-mechanism` (in Technical: paper `#f3f6f9`/`#fcfdfe`, Prussian ink `#0b2748`, amber `#9c5700`; dark `#0a2342`, `#0d2a4f`/`#12345f`, `#edf3fb`, gold `#f0c45a`), derives its four solid tones from them and maps Anatomy's tones onto it: base `lo`, structure `mid`, subject `hi`, and one `lit` part in the accent. Labels sit in the card corners in small uppercase mono, never in the drawing. Topology stays with Figures and camera tours with 3D animations. See [the Mechanism guide](mechanism.md).
+Mechanism drawings show one isometric machine whose working is the explanation, after Anatomy (MIT). They read the active style's roles (in Technical: paper `#f3f6f9`/`#fcfdfe`, Prussian ink `#0b2748`, amber `#9c5700`; dark `#0a2342`, `#0d2a4f`/`#12345f`, `#edf3fb`, gold `#f0c45a`), derive four solid tones from them (`lo`, `mid`, `hi`, and one `lit` part in the accent). Labels sit in the card corners in small uppercase mono, never in the drawing. Topology stays with Figures and camera tours with 3D animations (`uipack/objects`).
 
 ## Technical style
 

@@ -7,6 +7,7 @@ import { renderToString } from "react-dom/server";
 import { Connector, Defs, Figure, Node } from "../src";
 import { NoteCard, Sorter, StepSlider } from "../src/article";
 import { SpanChart } from "../src/charts";
+import { DeckPlayer } from "../src/deck";
 import { DocsLayout, DocsMarkdown } from "../src/docs";
 import { ObjectScene } from "../src/objects";
 import { SlideStarter } from "../src/presentations";
@@ -72,6 +73,13 @@ const entries: Record<string, () => ReactElement> = {
       <Sorter {...teamNeeds} />
       <StepSlider {...harnessLevels} />
     </>
+  ),
+  "uipack/deck": () => (
+    <DeckPlayer
+      id="ssr-deck"
+      title="Deck"
+      slides={[{ id: "s1", title: "Opening", role: "answer", render: () => <div>Hello</div> }]}
+    />
   ),
 };
 

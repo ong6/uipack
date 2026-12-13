@@ -54,7 +54,7 @@ starts from.
 | Documentation / article | [Build a docs page](../../docs/recipes/documentation.md); [docs layout](../../docs/docs-layout.md) (`uipack/docs`), [article parts](../../docs/article.md) (`uipack/article`) | The docs shell and `DocsMarkdown` |
 | Deck / talk | [Build a deck](../../docs/recipes/deck-slide.md); [deck storytelling](../../docs/deck-storytelling.md) (storyline, roles), [deck player](../../docs/deck.md); dense readouts: [consulting slides](../../docs/deck-consulting.md) | `starterDeck(template)` from `uipack/deck`, then `lintDeck` |
 | Dashboard | [Build a dashboard](../../docs/recipes/dashboard.md), [layout](../../docs/system/layout/dashboard.md), [charts](../../docs/charts.md) | Ask before inventing a new section type |
-| 3D hero / motion | The looks the spec picked ([3D](../../docs/components/3d.md), [Mechanism](../../docs/components/mechanism.md)); [3D animations](../../docs/slides.md), [3D object scenes](../../docs/objects.md); motion rules in [style, motion](../../docs/system/style.md#motion) | Keep the 3D entry lazy; pin a scene to a look the spec picked |
+| 3D hero / motion | The looks the spec picked ([3D](../../docs/components/3d.md)); [3D object scenes](../../docs/objects.md); motion rules in [style, motion](../../docs/system/style.md#motion) | Keep the 3D entry lazy (`uipack/objects`); pin a scene to a look the spec picked |
 
 ## Build
 
@@ -72,9 +72,7 @@ starts from.
    [Where code still fixes a layout](../../docs/system/layout/README.md#where-code-still-fixes-a-layout).
 5. **Shared shell.** On a site with a header, nav, footer and theme already built, reuse them. On a
    multi-page build split across agents, follow [docs/agents/multi-agent-build.md](../../docs/agents/multi-agent-build.md).
-6. **Widgets from the registry.** A toast, command menu, dialog, sheet, menu or live number comes
-   from its library in the [widget registry](../../docs/components/widgets.md) (skinned in
-   `uipack/widgets` where listed), never hand-built. One standout moment per page
+6. **Widgets from native HTML / site primitives.** A toast, command menu, dialog, sheet, menu or live number uses native HTML (`<dialog>`, `<details>`) or site primitives styled with `uipack/styles.css` role tokens, never ad-hoc one-offs. One standout moment per page
    ([web principles](../../docs/web-principles.md), rule 3).
 
 ## Check

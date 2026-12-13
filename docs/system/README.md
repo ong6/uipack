@@ -168,11 +168,11 @@ Where each medium's rules live: its entry in the package, then the writing and l
 
 | Medium | Entry | Default style | Writing core | Layout core |
 | --- | --- | --- | --- | --- |
-| Diagrams | `uipack` (`Figure`), `uipack/presets`, `uipack/drill`, `uipack/charts`, `uipack/article` | The [Blueprint look](../components/diagrams.md), `flex`: one grammar, the site's [diagram theme](../components/diagrams.md#diagram-themes) | [Figure labels and captions](writing/figures.md) | [Figures](layout/README.md#figures) |
+| Diagrams | `uipack` (`Figure`), `uipack/presets`, `uipack/charts`, `uipack/article` | The [Blueprint look](../components/diagrams.md), `flex`: one grammar, the site's [diagram theme](../components/diagrams.md#diagram-themes) | [Figure labels and captions](writing/figures.md) | [Figures](layout/README.md#figures) |
 | Slides | `uipack/deck` (new work), `uipack/presentations` (three starters) | The site's spec (deck tokens); Technical here | [Talks and slides](writing/talks.md), [read-alone decks](writing/documents.md#read-alone-decks) | [Slide canvas](layout/deck-slide.md) |
-| Web | `uipack/web`, `uipack/docs`, `uipack/article` | The site's spec; Technical here | [Web and landing copy](writing/web.md), [documents](writing/documents.md) | [Product landing](layout/landing.md), [docs shell](layout/documentation.md), [article layout](layout/article.md), [dashboard layout](layout/dashboard.md) |
-| Motion | Packets, entrance, deck transitions, `uipack/web` motion | Inherits the host style's motion tokens | [Motion beats](writing/figures.md#motion-beats) | [Motion](layout/README.md#motion) |
-| 3D | `uipack/slides` (camera stories), `uipack/objects`, `uipack/mechanism` | The [3D looks](../components/3d.md) and [Mechanism](../components/mechanism.md) the spec picks | [3D stops](writing/figures.md#3d-stops) | [3D](layout/README.md#3d) |
+| Web | `uipack/styles.css`, `uipack/docs`, `uipack/article` | The site's spec; Technical here | [Web and landing copy](writing/web.md), [documents](writing/documents.md) | [Product landing](layout/landing.md), [docs shell](layout/documentation.md), [article layout](layout/article.md), [dashboard layout](layout/dashboard.md) |
+| Motion | Packets, entrance, deck transitions | Inherits the host style's motion tokens | [Motion beats](writing/figures.md#motion-beats) | [Motion](layout/README.md#motion) |
+| 3D | `uipack/objects` | The [3D looks](../components/3d.md) the spec picks | [3D stops](writing/figures.md#3d-stops) | [3D](layout/README.md#3d) |
 
 ## Skills that use this spec
 
@@ -192,10 +192,8 @@ values:
 
 - [Design direction](../design-direction.md): the playground shell, catalog taxonomy, interaction
   polish and acceptance checks.
-- Per-style guides: [web principles](../web-principles.md), [Mechanism](../mechanism.md),
-  [3D object scenes](../objects.md). Site specs: [how to write one](../specs/README.md),
+- Per-style guides: [web principles](../web-principles.md), [3D object scenes](../objects.md). Site specs: [how to write one](../specs/README.md),
   [Technical spec](../specs/technical.md) and the [site registry](../specs/registry.md); the
   [component looks](../components/README.md).
 - Medium references: [Deck player](../deck.md), [Deck storytelling](../deck-storytelling.md),
-  [Consulting slides](../deck-consulting.md), [Charts](../charts.md), [Article parts](../article.md),
-  [Drill-down figures](../drill.md), [3D animations](../slides.md).
+  [Consulting slides](../deck-consulting.md), [Charts](../charts.md), [Article parts](../article.md).

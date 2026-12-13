@@ -20,7 +20,7 @@ The player provides Open canvas, bounded camera zoom from 0.75–2×, Fit, and C
 
 Canvas uses a native modal dialog. Escape closes it, focus stays inside, and close returns focus to the opener. Body scrolling is restored. Entering/exiting canvas may remount the visual and restart flow animation; the selected story and stop remain.
 
-Include `uipack/theme.css` for SVG figures and `uipack/slides.css` for animations. The distributed stylesheets include the shared canvas styles.
+Include `uipack/theme.css` for SVG figures and `uipack/objects.css` for 3D scenes. The distributed stylesheets include the shared canvas styles.
 
 ## Gestures and keyboard
 

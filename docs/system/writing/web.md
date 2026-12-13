@@ -48,7 +48,7 @@ approvals and approvers' names stay off the page.
 
 ## Widget wording
 
-The words inside widgets ([widget registry](../../components/widgets.md)) are short and say what happened or what to do.
+The words inside widgets (native HTML dialogs, toasts, command menus) are short and say what happened or what to do.
 
 - **Toast:** what happened, past tense, one line ("Link copied", "Draft saved"). Undo is the only action a toast offers; never "Success!" or an exclamation mark.
 - **Error:** what went wrong and the next step, beside the thing that failed ("Card declined. Try another card."). Never a toast, never "Oops" or "Something went wrong" alone.

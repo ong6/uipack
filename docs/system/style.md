@@ -144,7 +144,7 @@ is `fixed` or `flex` ([every look](../components/README.md)).
 | What | For | Values | Guide |
 | --- | --- | --- | --- |
 | **Site specs** | One per website: its palette, faces, ornaments, voice | `src/styles/<id>.css` once implemented | [Site registry](../specs/registry.md), [Technical spec](../specs/technical.md) |
-| **Mechanism** (`flex`) | One isometric machine whose working is the point | The site's roles mapped to four solid tones (derived; `--tune-mech-*` hooks), one lit part | [Mechanism look](../components/mechanism.md), [Mechanism](../mechanism.md) |
+| **Mechanism** (`flex`) | One isometric machine whose working is the point | The site's roles mapped to four solid tones (derived; `--tune-mech-*` hooks), one lit part | — |
 | **3D ink line art** (`flex`) | Object scenes | The page's paper, ink and accent (`--object-*` on the stage; `--tune-object-*` hooks) | [3D looks](../components/3d.md), [3D object scenes](../objects.md) |
 
 The `uiStyle` prop (`Figure`, `DeckPlayer`, `SlideStarter`, `WebSurface`, `Section`) and

@@ -9,4 +9,5 @@ export const entries: Record<string, string> = {
   charts: "src/charts/index.ts",
   article: "src/article/index.ts",
   presentations: "src/presentations/index.ts",
+  deck: "src/deck/index.ts",
 };

@@ -106,10 +106,7 @@ The canvas reports what it drew for tests and reviews: `data-renderer` (`webgl` 
 ## Browsing
 
 `ObjectGallery` is the object library beside one live preview: pass `kind`, `theme` and
-`onChange(kind)`; the consumer owns the chosen kind and its URL. `AnimationWorkspace` is the same
-two-column layout for mixed collections. The docs site shows every subject in the demo above and
-one at a time in [3D animations](slides.md) (`/animations?story=travel`, Objects filter;
-`&surface=page` for the page surface, `&play=held` for a preloaded scene).
+`onChange(kind)`; the consumer owns the chosen kind and its URL. The gallery at `ui.junxiong.dev/gallery` shows every subject in the demo above and one at a time.
 
 ## Budgets
 

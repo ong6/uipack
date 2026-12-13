@@ -9,6 +9,7 @@
 export const styleFiles = [
   "src/styles/roles.css",
   "src/styles/technical.css",
+  "src/styles/motion.css",
   // The self-hosted faces Technical names (IBM Plex Sans and Mono on every entry).
   // A face is fetched only when an element uses it. Its url()s are relative, so every bundle sits beside dist/fonts.
   "src/styles/fonts.css",
@@ -25,6 +26,10 @@ export const cssBundles: { out: string; from: string[] }[] = [
   { out: "charts.css", from: withRoles("src/charts/charts.css") },
   { out: "article.css", from: withRoles("src/article/article.css") },
   { out: "presentations.css", from: withRoles("src/presentations/presentations.css") },
+  {
+    out: "deck.css",
+    from: withRoles("src/deck/deck.css", "src/deck/bento.css", "src/deck/consulting/consulting.css"),
+  },
 ];
 
 /** Self-hosted font files (and their licences) copied to dist/fonts for `uipack/fonts/*`. */

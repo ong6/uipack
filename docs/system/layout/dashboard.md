@@ -14,12 +14,12 @@ below are the ones UiPack ships for one.
 - **Regions:** Title row, headline numbers, the chart, records, time, source.
 - **Section order:** Top to bottom in the order of the regions.
 - **Hero:** Three or four headline numbers of equal weight.
-- **Rendered by:** `Proof`, `ProductWindow`, `DataTable`, the charts (`uipack/web`, `uipack/charts`).
+- **Rendered by:** `Proof`, `ProductWindow`, `DataTable`, the charts (site CSS primitives + `uipack/charts`).
 <!-- /generated -->
 
 ## Grid and spacing
 
-A dashboard uses the web grid from `uipack/web`:
+A dashboard uses the web grid on `uipack/styles.css` roles:
 
 <!-- generated:web-grid -->
 - **Columns:** 12 at a container of 1024px and up, 8 from 640px, 4 below.

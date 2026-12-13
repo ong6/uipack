@@ -25,9 +25,7 @@ const html = renderToStaticMarkup(
 
 Each SpanChart carries a small scoped `<style>` element with its own filter and layout rules, keyed by its `id`. Give every chart on a page a unique `id`.
 
-The demos below render each chart inside a frame at a host's real figure width: 896px by default, or `?frame=720|390|320|full`. The data is the AI-stack example in [`examples/aiStack.ts`](../examples/aiStack.ts).
-
-![SpanChart at 896px, light](screenshots/span-chart-896-light.png)
+The demos below render each chart inside a frame at a host's real figure width: 896px by default, or `?frame=720|390|320|full` (live previews at `ui.junxiong.dev/gallery`). The data is the AI-stack example in [`test/fixtures/aiStack.ts`](../test/fixtures/aiStack.ts).
 
 ## SpanChart
 
@@ -215,9 +213,7 @@ interface LayerStackProps {
 function enhanceLayerStack(root: HTMLElement): () => void; // optional; returns cleanup
 ```
 
-`enhanceLayerStack(root)` makes band and rail links scroll smoothly to their sections, record the hash and move focus there. Under `prefers-reduced-motion` it leaves the plain link alone.
-
-![LayerStack at 896px, light](screenshots/layer-stack-896-light.png)
+`enhanceLayerStack(root)` makes band and rail links scroll smoothly to their sections, record the hash and move focus there. Under `prefers-reduced-motion` it leaves the plain link alone. Live previews at 896px are at `ui.junxiong.dev/gallery`.
 
 ## Headings
 

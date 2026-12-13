@@ -45,6 +45,11 @@
       "development": "./src/presentations/index.ts",
       "default": "./dist/presentations.js"
     },
+    "./deck": {
+      "types": "./dist/types/deck/index.d.ts",
+      "development": "./src/deck/index.ts",
+      "default": "./dist/deck.js"
+    },
     "./styles.css": "./dist/styles.css",
     "./theme.css": "./dist/theme.css",
     "./objects.css": "./dist/objects.css",
@@ -52,6 +57,7 @@
     "./charts.css": "./dist/charts.css",
     "./article.css": "./dist/article.css",
     "./presentations.css": "./dist/presentations.css",
+    "./deck.css": "./dist/deck.css",
     "./fonts/*": "./dist/fonts/*",
     "./package.json": "./package.json"
   },

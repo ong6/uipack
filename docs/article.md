@@ -55,7 +55,7 @@ const html = renderToStaticMarkup(
 );
 ```
 
-The playground renders every part on `/article`, inside a 40rem prose column with blog-like prose CSS; `?host=notes` maps the tokens to the notes site's palette. The example content is the Inference and Harness sections of [The AI stack, one constraint per layer](https://notes.junxiong.dev/ai-stack-roadmap), in [`examples/articleParts.tsx`](../examples/articleParts.tsx).
+The playground renders every part on `/article`, inside a 40rem prose column with blog-like prose CSS; `?host=notes` maps the tokens to the notes site's palette. The example content is the Inference and Harness sections of [The AI stack, one constraint per layer](https://notes.junxiong.dev/ai-stack-roadmap), in [`test/fixtures/articleParts.tsx`](../test/fixtures/articleParts.tsx).
 
 ```uipack-demo article-parts wide
 Every part inside a host article's 40rem prose column, with a switch to the notes site's palette.

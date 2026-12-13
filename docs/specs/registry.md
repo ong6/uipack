@@ -1,8 +1,7 @@
 # Site registry
 
 Every site UiPack designs for: where its spec lives, the component looks it picks, the uipack
-version it pins, and how that pin stands against the latest release (`package.json`'s version;
-how a release is cut and a site moves to it: [releases](../releases.md)). One spec per site; a site
+version it pins, and how that pin stands against the latest release (`package.json`'s version). One spec per site; a site
 that reuses another's look names that spec. The table is generated from `siteRegistry` in
 `playground/docs-manifest.ts` by `npm run docs:sync`; edit the registry there.
 

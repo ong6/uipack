@@ -1,6 +1,6 @@
 # Landing layout
 
-The `product-landing` archetype: a product, launch or announcement page built with `uipack/web`,
+The `product-landing` archetype: a product, launch or announcement page built with `uipack/styles.css` roles and site CSS,
 with its grid, section archetypes, order, and how product surfaces behave at a phone's width. A
 site's spec picks it for its `landing` page type (`layouts: { landing: product-landing }`) or
 extends it; every site keeps the [layout floors](README.md#floors-what-holds-on-every-site). The
@@ -13,7 +13,7 @@ are the [landing recipe](../../recipes/landing.md).
 - **Regions:** Nav, hero, sections, closing band, footer.
 - **Section order:** The author's; a style's `prefers` order only on opt-in.
 - **Hero:** Split: copy on 5 columns, the product's real output on 7, stacked below 1024px.
-- **Rendered by:** `WebPage`, `StarHero`, `Section` (`uipack/web`).
+- **Rendered by:** `WebPage`, `StarHero`, `Section` (site CSS primitives over `uipack/styles.css`).
 <!-- /generated -->
 
 **Extending it.** A spec may change the column's max width, the hero pattern (split or stacked, what
@@ -22,7 +22,7 @@ proof it shows), the section order and which section archetypes it uses, and say
 
 ## Grid and spacing
 
-From `GRID_COLUMNS`, `SPACE` and the type tokens in `uipack/web`:
+From `GRID_COLUMNS`, `SPACE` and the type tokens on `uipack/styles.css`:
 
 <!-- generated:web-grid -->
 - **Columns:** 12 at a container of 1024px and up, 8 from 640px, 4 below.

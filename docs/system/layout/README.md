@@ -24,8 +24,8 @@ slot names, never colours, faces or sentences.
 6. **The 8px base unit.** Spacing, gutters and section padding are multiples of 8 (4 for hairline
    offsets inside a part). Kept core, not per site, because the parts are built on it: the
    [Blueprint diagram look](../../components/diagrams.md), which every site shares, sits on an 8px
-   grid (below), and every part's internal padding comes from the same scale (`SPACE` in
-   `uipack/web`). A page on another base would misalign with every figure and part in it. A site
+   grid (below), and every part's internal padding comes from the same 8px scale (`SPACE` in
+   site tokens). A page on another base would misalign with every figure and part in it. A site
    still chooses which steps it uses, its columns, gutters and max width, and its vertical rhythm
    through density.
 7. **A style never moves a region.** The spec's palette, faces and ornaments paint the layout the

@@ -33,7 +33,7 @@ the figure a region; it never restyles it.
 2. **Pick the pattern.** The simplest that carries the claim: a preset from `uipack/presets`
    (agent loop, pipeline, RAG, service map, before/after, sync loop, skill lifecycle) before a
    hand-built `Figure`; `DrillFigure` (from `uipack`) when a node must open into its own figure
-   ([drill-down](../../docs/drill.md)); `SpanChart` or `LayerStack` for layers
+   (see [Figure API](../../docs/figure-api.md)); `SpanChart` or `LayerStack` for layers
    ([charts](../../docs/charts.md)); the user-flow parts (`Actor`, `Screen`, `Action`,
    `Decision`, `Outcome`, `LaneRule`) when people and screens are the point, the sequence parts
    (`Lifeline`, `Message`, `Lost`, `SelfLoop`, `Note`) when message order is. Never redraw these

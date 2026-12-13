@@ -14,6 +14,7 @@ UiPack (`uipack`) is Jun Xiong's design system for [junxiong.dev](https://junxio
 | `uipack/charts` | `uipack/charts.css` | HTML/CSS article charts (`SpanChart`, `LayerStack`, progressive enhancement helpers) | [Charts](docs/charts.md) |
 | `uipack/article` | `uipack/article.css` | Static article parts (`LayerHead`, `NoteCard`, `NoteCluster`, `TermList`, `Callout`, `ChangeNote`, `LinkList`, `Sorter`, `StepSlider`) | [Article parts](docs/article.md) |
 | `uipack/presentations` | `uipack/presentations.css` | Slide starters with speaker guides and SVG export (`SlideStarter`, `SpeakerGuide`, `renderSlideSvg`) | [Presentations](docs/presentations.md) |
+| `uipack/deck` | `uipack/deck.css` | Full slide deck player, presenter view, print/PDF export, bento/kinetic/consulting layouts, consulting charts (`BarChart`, `LineChart`, `StackedBar`, `Waterfall`, `Matrix2x2`, `HarveyTable`, `KpiTiles`), and `lintDeck` storyline checks | [Deck player](docs/deck.md), [Consulting slides](docs/deck-consulting.md), [Deck storytelling](docs/deck-storytelling.md) |
 
 Shared tokens and self-hosted IBM Plex Sans / Mono fonts ship as `uipack/styles.css` and `uipack/fonts/*`.
 

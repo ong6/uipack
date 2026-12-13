@@ -59,7 +59,7 @@ matches the claim.
 | --- | --- | --- |
 | What a thing is made of, and which part matters | An object taken apart: its layers on a leader each, the one that matters in the accent | Exploded layers |
 | A rule with a knob (reliability, a budget, a threshold) | The picture at one setting, with the knob under it | Explorable |
-| How one mechanism behaves (a check, a retry, a lock) | One machine whose working is the behaviour | [Mechanism](mechanism.md) |
+| How one mechanism behaves (a check, a retry, a lock) | One machine whose working is the behaviour | Explorable / Mechanism |
 | Where things move | Boxes and the flows between them | Pipeline, agent loop, service map |
 | Detail that only some readers want | A figure inside a node | Drill-down |
 
