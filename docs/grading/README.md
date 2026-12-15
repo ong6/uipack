@@ -44,6 +44,7 @@ judge prescribed, checked only by the agent that made them. Each rule above remo
 | --- | --- |
 | Tier 1 checks & thresholds | [Mechanical checks](tier-1.md) (run with your site's browser automation / Playwright script) |
 | Visual slide deck auditor | `npm run check:deck -- <deck.tsx>` (`scripts/check-deck.mjs` in `packages/uipack`) |
-| Tier 2 pairwise protocol & rubrics | [Pairwise judging](protocol.md), [Calibration anchors](calibration.md), and [`rubrics/`](rubrics/landing-v1.md) |
+| Tier 2 pairwise protocol & anchors | [Pairwise judging](protocol.md), [Calibration anchors](calibration.md) |
+| Tier 2 frozen rubrics | [Landing](rubrics/landing-v1.md) · [Docs & article](rubrics/docs-v1.md) · [Deck](rubrics/deck-slide-v1.md) · [Dashboard](rubrics/dashboard-v1.md) · [Diagram](rubrics/diagram-v1.md) · [Agent docs](rubrics/agent-docs-v1.md) |
 | Tier 3 briefs & fix ledger | [Regression set](regression.md) and [fix-ledger.example.jsonl](fix-ledger.example.jsonl) |
 | Agent docs grading | [Grading docs for agents](agent-docs.md) |
