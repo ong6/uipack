@@ -1,8 +1,9 @@
 # Recipes
 
-One recipe per page type: the section order, the parts to build it from (real exports), and the
-writing and layout files it relies on. Pick the recipe for your page, then follow the site's spec
-for the look ([Technical spec](../specs/technical.md) on this site; [one spec per site](../specs/README.md)).
+One recipe per page type: the section order, the parts to build it from (`uipack` entries and your
+site's own HTML/CSS primitives over `uipack/styles.css`), and the writing and layout files it relies
+on. Pick the recipe for your page, then follow the site's spec for the look ([Technical spec](../specs/technical.md)
+on this site; [one spec per site](../specs/README.md)).
 
 | Page type | Recipe | Example to compare against |
 | --- | --- | --- |
@@ -18,5 +19,4 @@ Every recipe works the same way:
 3. Paint it with the site's spec; a style never moves a section.
 4. Check it at 1440 and 390, light and dark, against the example.
 
-Section orders in these files are generated from the code that renders them where one exists
-(`npm run docs:sync`), so a recipe cannot drift from its example.
+Keep each recipe aligned with the site's spec and the example page it points to.

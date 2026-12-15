@@ -13,11 +13,13 @@ template, check it, register it, then build.
    `TODO:` lines naming what would decide them, never guesses. Stay inside
    [what a spec may set](../system/spec-settings.md). The full steps:
    [how to write a spec](../specs/README.md#writing-one); the `uipack-spec` skill walks them.
-3. **Check it.** `npx tsx node_modules/uipack/scripts/check-spec.ts STYLE.md` until it passes.
-4. **Register it.** Add the site to `siteRegistry` in uipack's `playground/docs-manifest.ts` and run
-   `npm run docs:sync` in uipack; the [site registry](../specs/registry.md) regenerates. If you are not
-   working in uipack, hand that row to whoever is.
-5. **Build.** Install uipack's release tarball ([install](../../README.md#install)), build the shared shell, then the pages, each from
+3. **Check it.** Verify `STYLE.md` against [the template](../specs/TEMPLATE.md) and
+   [what a spec may set](../system/spec-settings.md): every required frontmatter key is present,
+   every core role has light and dark values (or an explicit `TODO:`), every page type has a
+   layout, and the writing style is filled in.
+4. **Register it.** Add a row for the site to the [site registry](../specs/registry.md) in the
+   UiPack repo. If you are not working in UiPack, hand that row to whoever is.
+5. **Build.** Install UiPack ([install](../../README.md#install)), build the shared shell, then the pages, each from
    its recipe (the `uipack-page` skill). A multi-page build follows
    [multi-agent build](multi-agent-build.md).
 

@@ -32,7 +32,7 @@ file; the shell and the manifest are written only by the lead.
 
 ## The lead's steps
 
-1. **Spec.** Confirm the site has a checked spec (`scripts/check-spec.ts`) and a registry row. A
+1. **Spec.** Confirm the site has a complete spec matching [the template](../specs/TEMPLATE.md) and a [registry row](../specs/registry.md). A
    new site starts with [starting a new website](new-website.md).
 2. **Shell first.** Build and render the shared shell (nav with the one CTA, footer, theme, style
    boot) before any subagent starts, so every section lands inside the real frame.
@@ -47,8 +47,8 @@ file; the shell and the manifest are written only by the lead.
    nav and closing band; shared heights across a row; consistent section heads and eyebrows; no
    fact twice; the hero's proof is the product's real output.
 6. **Review pass.** Render the whole page at 1440 and 390, light and dark, reduced motion; run
-   tier 1 yourself on the delivered page (`npx uipack-grade check <url> --spec STYLE.md`; never
-   trust a pasted summary, see `docs/grading/README.md`); have two fresh judges grade it on tier 2
+   the [tier-1 mechanical checks](../grading/tier-1.md) yourself on the delivered page using your browser automation / Playwright script (never
+   trust a pasted summary; see [How to grade](../grading/README.md)); have two fresh judges grade it on tier 2
    if the round needs a score; then read it against the spec and core rules. Send a section back to its subagent with the
    finding and the rule, or fix shared issues yourself.
 

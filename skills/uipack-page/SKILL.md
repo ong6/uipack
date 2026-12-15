@@ -26,9 +26,8 @@ Paths are relative to the uipack root: `node_modules/uipack/` in a site, or a ui
      to it): that site's spec, from its repo's `STYLE.md` or its registry row. Never write a second
      spec for one page.
    - **A one-off with no site behind it** (a demo, a prototype, a brief that says "house style",
-     the uipack playground itself): Technical, [docs/specs/technical.md](../../docs/specs/technical.md),
-     and no new spec. Grade it with `--spec node_modules/uipack/docs/specs/technical.md` (inside
-     uipack: `--spec uipack`).
+     the docs site itself): Technical, [docs/specs/technical.md](../../docs/specs/technical.md),
+     and no new spec.
 
    A spec whose values are `TODO:` keeps those values out of your code; say which ones blocked you.
 2. **Fixed vs per site.** Core rules ([docs/system/](../../docs/system/README.md): the role
@@ -50,7 +49,7 @@ starts from.
 
 | Page type | Section order and parts | Start from |
 | --- | --- | --- |
-| Landing / product | [Build a landing page](../../docs/recipes/landing.md); the [product landing](../../docs/system/layout/landing.md) archetype; [web principles](../../docs/web-principles.md) | `examples/web-starter/` (every block wired with sample rows): copy it, replace words and rows |
+| Landing / product | [Build a landing page](../../docs/recipes/landing.md); the [product landing](../../docs/system/layout/landing.md) archetype; [web principles](../../docs/web-principles.md) | `uipack/styles.css` role tokens plus semantic HTML/CSS following the landing recipe |
 | Documentation / article | [Build a docs page](../../docs/recipes/documentation.md); [docs layout](../../docs/docs-layout.md) (`uipack/docs`), [article parts](../../docs/article.md) (`uipack/article`) | The docs shell and `DocsMarkdown` |
 | Deck / talk | [Build a deck](../../docs/recipes/deck-slide.md); [deck storytelling](../../docs/deck-storytelling.md) (storyline, roles), [deck player](../../docs/deck.md); dense readouts: [consulting slides](../../docs/deck-consulting.md) | `starterDeck(template)` from `uipack/deck`, then `lintDeck` |
 | Dashboard | [Build a dashboard](../../docs/recipes/dashboard.md), [layout](../../docs/system/layout/dashboard.md), [charts](../../docs/charts.md) | Ask before inventing a new section type |
@@ -78,7 +77,9 @@ starts from.
 ## Check
 
 Render at 1440 and 390, light and dark, reduced motion, with a headless browser you launch
-yourself (never a tab the user has open), then grade tier 1 with `npx uipack-grade check <url> --spec STYLE.md` (the spec you used in step 1; the repo's grade config, such as `uipack-grade.json`, when it has one; inside uipack: `npm run grade -- check <url> --spec uipack`) and finish with `uipack-review`. If you can't render, say so;
+yourself (never a tab the user has open), run the tier-1 checks ([docs/grading/tier-1.md](../../docs/grading/tier-1.md))
+with your site's browser test suite (for decks, also run `npm run check:deck` in uipack), and finish
+with `uipack-review`. If you can't render, say so;
 never report a look you didn't see.
 
 Per page type, before the grader:

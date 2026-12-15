@@ -23,13 +23,13 @@ relying on it, and record the new score here with the rubric version and judge c
 
 ## Capture an anchor
 
-1. Capture it with the same script as every candidate, so the comparison is fair:
-   `npm run grade -- packet …` captures a URL source itself; to keep a fixed copy, capture once into a
-   folder and pass the folder (`--anchor <dir>`) every round. A live page changes; a folder does not.
+1. Capture it with the same browser screenshot script and viewport/theme settings as every candidate,
+   so the comparison is fair. Save a fixed set of screenshots (`<view>.png`) into a folder and reuse
+   that folder across rounds: a live page changes; a saved folder does not.
 2. Store the folder outside the repo (screenshots of other sites are not ours to publish), under the
    run's evaluation folder, and note its path and date in the table.
-3. Run tier 1 on it too (no `--spec`, faces unchecked) and keep the report: it shows what a top page
-   fails mechanically, so tier-1 thresholds are not mistaken for taste.
+3. Run the [tier-1 checks](tier-1.md) on it too (with face checks turned off) and keep the report:
+   it shows what a top page fails mechanically, so tier-1 thresholds are not mistaken for taste.
 
 ## Tier 1 on the landing anchor (2026-11-06)
 

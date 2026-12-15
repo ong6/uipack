@@ -1,6 +1,16 @@
 # UiPack (v2.0.0)
 
-UiPack (`uipack`) is the design system I use across [junxiong.dev](https://junxiong.dev), [notes.junxiong.dev](https://notes.junxiong.dev), and [ui.junxiong.dev](https://ui.junxiong.dev). It bundles React and SVG engineering diagrams, ink line-art 3D scenes, static-first charts and article blocks, a docs layout, and presentation starters.
+UiPack (`uipack`) is the design system I use across [junxiong.dev](https://junxiong.dev), [notes.junxiong.dev](https://notes.junxiong.dev), and [ui.junxiong.dev](https://ui.junxiong.dev). It bundles React and SVG engineering diagrams, ink line-art 3D scenes, static-first charts and article blocks, a docs layout, presentation starters, and a full slide deck player (`uipack/deck`).
+
+## Install
+
+```sh
+npm install github:ong6/uipack
+# or inside a workspace / registry:
+# npm install uipack
+```
+
+Peer dependencies: `react >= 18` and `react-dom >= 18` (plus optional `three` for `uipack/objects`, and `react-markdown` + `remark-gfm` for `uipack/docs`).
 
 ## Entries
 
@@ -55,6 +65,7 @@ export function RequestFlow() {
 ```sh
 npm run build
 npm run verify
+npm run check:deck -- <deck.tsx>   # visual slide auditor for uipack/deck decks
 ```
 
 ## Docs & Agents

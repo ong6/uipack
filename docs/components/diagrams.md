@@ -6,8 +6,8 @@ canvas ground. This page says what a theme may change, how to define and apply o
 user-flow and sequence parts and the node strip.
 
 A site has a default theme and may give a large page its own (junxiong.dev's Compoze and Trading
-Engine); figures within one site, the blog included, share theirs. Members: figures and every part,
-drill-down figures and the HTML charts. A spec picks the look with
+Engine); figures within one site, the blog included, share theirs. Members: figures, presets and
+the HTML charts. A spec picks the look with
 `components: { diagrams: blueprint }` and declares its themes with `diagram-themes:`
 ([below](#declaring-themes-in-a-spec)).
 
@@ -77,14 +77,14 @@ diagram-themes: { default: site-paper, compoze: compoze, trading: trading }
 
 `default` is the site's theme; every other key is a page or page group with its own. A theme UiPack
 doesn't ship is described in the spec's `## Component looks` (its name in backticks with its
-values, or the file that defines it). `scripts/check-spec.ts` fails a map without `default`, a name
-that isn't kebab-case, and an undescribed theme. A spec without `diagram-themes` draws `blueprint`.
+values, or the file that defines it). Always include `default`, use kebab-case names, and describe
+every custom theme. A spec without `diagram-themes` draws `blueprint`.
 
 ## Tokens
 
 Each token a figure reads: its theme role, the role it reads outside every theme, and the
-`blueprint` theme's value. Generated from `src/theme.css` and `src/styles/technical.css` by
-`npm run docs:sync`. `blueprint` leaves faces to the page.
+`blueprint` theme's value (mirroring `src/theme.css` and `src/styles/technical.css`). `blueprint`
+leaves faces to the page.
 
 <!-- generated:diagram-family -->
 | Token | Theme role | Outside a theme, reads | Blueprint light | Blueprint dark |

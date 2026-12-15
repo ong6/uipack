@@ -13,8 +13,13 @@ function run(cmd: string, args: string[]) {
 
 function buildCss() {
   mkdirSync("dist", { recursive: true });
-  for (const { out, from } of cssBundles) {
-    writeFileSync(join("dist", out), Buffer.concat(from.map((file) => readFileSync(file))));
+  for (const { out, imports = [], from } of cssBundles) {
+    const header = imports.map((href) => `@import "${href}";\n`).join("");
+    const parts = [
+      ...(header ? [Buffer.from(header, "utf8")] : []),
+      ...from.map((file) => readFileSync(file)),
+    ];
+    writeFileSync(join("dist", out), Buffer.concat(parts));
   }
   mkdirSync(join("dist", fontFiles.out), { recursive: true });
   for (const file of readdirSync(fontFiles.dir).filter((f) => fontFiles.match.test(f))) {
@@ -25,7 +30,7 @@ function buildCss() {
 // Clean stale JS bundles (keep dist/types and dist/.tsbuildinfo for incremental tsc).
 if (existsSync("dist")) {
   for (const f of readdirSync("dist")) {
-    if (f.endsWith(".js") || f.endsWith(".d.ts")) rmSync(join("dist", f));
+    if (f.endsWith(".js") || f.endsWith(".d.ts") || f === "_split") rmSync(join("dist", f), { recursive: true, force: true });
   }
 }
 

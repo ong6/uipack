@@ -19,10 +19,10 @@ Today that is Technical (the default) and [Motion](../specs/motion.md) (the talk
 
 These are the roles every style must fill. They live in `src/styles/`: `roles.css` declares the
 cascade layers and resets the optional roles, and each style is one value set keyed by
-`data-ui-style` (today only `technical.css`, Technical, the default on `:root`). Every colour role is `light-dark(light, dark)`, so light and dark are two
+`data-ui-style` (`technical.css`, the default on `:root`, and `motion.css`). Every colour role is `light-dark(light, dark)`, so light and dark are two
 halves of one value set, resolved from the element's `color-scheme`. `test/style-roles.test.tsx`
-fails if a style leaves a core role out, and `scripts/check-spec.ts` fails a spec that gives one
-neither a value nor a `TODO:`.
+fails if a style leaves a core role out, and every site spec must give each core role a value or a
+`TODO:`.
 
 Every colour role below, live from this site's own value set in both halves: Technical's values in
 light, the docs site's charcoal ground and neutral inks in dark ([its spec](../specs/docs-site.md#role-values)):
@@ -48,10 +48,10 @@ The colour roles as swatches, light and dark side by side, each named by its cus
 | `--ui-data-pos` / `-neg` / `-context` | Signed values (with a sign or arrow) and the context grey | `--uipack-cx-good`, `-bad`, `-context` |
 | `--ui-data-1` … `-4`, `--ui-on-data-1` … `-4` | Categorical slots and the label on each | `--uipack-cx-s1` … |
 | `--ui-inv-paper` / `-surface` / `-ink` / `-ink-2` / `-line` / `-accent` | The invert variant inside the style (deck `invert`, `tone="ink"`) | `[data-tone="ink"]`, the web quote card |
-| `--ui-band-fill` / `-ink` / `-ink-2` / `-cta`, `--ui-on-band-cta`, `--ui-band-pattern` | The web closing band (`ClosingCta`): its ground, text, button and pattern | `--web-band-*` |
+| `--ui-band-fill` / `-ink` / `-ink-2` / `-cta`, `--ui-on-band-cta`, `--ui-band-pattern` | The closing CTA band: its ground, text, button and pattern | `--web-band-*` |
 | `--ui-spot`, `--ui-on-spot` | The accent as a large flat fill (a sticker, a marked row, a lens in a drawing) and type on it. A spec whose accent is too light for text sets `--ui-accent` to a darker text tone and keeps the bright one here (example, Technical: the accent) | treatments, product drawings |
-| `--ui-media-ground` / `-cold` / `-mid` / `-warm` / `-hot` / `-ink`, `--ui-media-ramp` | Product imagery: a four-stop tonal ramp for drawn pictures (a thermal frame, a heat map, a scan), its ground and the ink of marks over it (example, Technical: a cyanotype ramp) | `ProductShot`, bespoke product drawings |
-| `--ui-media-filter`, `--ui-media-tint`, `--ui-media-blend` | How a photo in a `ProductShot` is printed (example, Technical: a cyanotype print) | `ProductShot src` |
+| `--ui-media-ground` / `-cold` / `-mid` / `-warm` / `-hot` / `-ink`, `--ui-media-ramp` | Product imagery: a four-stop tonal ramp for drawn pictures (a thermal frame, a heat map, a scan), its ground and the ink of marks over it (example, Technical: a cyanotype ramp) | product shots, bespoke product drawings |
+| `--ui-media-filter`, `--ui-media-tint`, `--ui-media-blend` | How a photo in a product shot is printed (example, Technical: a cyanotype print) | product photography |
 
 **Type, shape, motion and scalars**
 
@@ -70,7 +70,7 @@ The colour roles as swatches, light and dark side by side, each named by its cus
 
 **Ornament slots.** A layout leaves named slots; a style paints them. They never take space or
 move a box, so a style changes how a page looks and never where anything sits
-(`src/web/web-styles.css`). Each spec gives a value for every slot; Technical's are in
+(in site CSS reading `uipack/styles.css`). Each spec gives a value for every slot; Technical's are in
 [its spec](../specs/technical.md#ornaments).
 
 ```uipack-demo ornament-slots wide
@@ -83,7 +83,7 @@ The same markup with its ornament slots painted by Technical: the hero backdrop,
 | `--ui-backdrop-narrow` | Behind the hero below 720px |
 | `--ui-canvas-pattern` | A figure's canvas (`Figure background="dots"`, the default) |
 | `--ui-marker-size` / `-shape` / `-rotate` / `-color` | Hung before each eyebrow (`-rotate: 45deg` turns a square into a diamond) |
-| `--ui-section-index` | `inline` or `none`: each `Section` eyebrow's number in page order (`WebPage` numbers its sections after the hero; a section outside a `WebPage` has none) |
+| `--ui-section-index` | `inline` or `none`: each section eyebrow's number in page order |
 | `--ui-slide-eyebrow-index`, `--ui-slide-eyebrow-accent` | A slide's eyebrow: `inline-flex` shows the slide number and a rule before it (a kicker), `none` hides them; the eyebrow's words in the accent (1) or the muted ink (0) |
 | `--ui-slide-progress` | `flex` or `none`: one footer segment per slide, the current one in the accent, in the gap between the footer's two ends |
 | `--ui-corner-marks` | Background layers on quiet cards, plans and the quote |
@@ -94,9 +94,9 @@ The same markup with its ornament slots painted by Technical: the hero backdrop,
 | `--ui-cta-shadow(-hover)` | The primary button |
 | `--ui-cta-fill`, `--ui-on-cta` | The primary button's fill and label |
 | `--ui-band-*` | The closing band |
-| `--ui-stamp-*` (fill, ink, accent, border, inner, radius, rotate, face, case, size, shadow, fit, label-width) | `StarHero stamp`: the page's one measured number, on the proof's corner (split) or in the copy. `fit` is the width the figure may take and `label-width` the label's measure: a round stamp keeps its text to its inscribed square, so it sets both smaller |
+| `--ui-stamp-*` (fill, ink, accent, border, inner, radius, rotate, face, case, size, shadow, fit, label-width) | Hero stamp: the page's one measured number, on the proof's corner (split) or in the copy. `fit` is the width the figure may take and `label-width` the label's measure: a round stamp keeps its text to its inscribed square, so it sets both smaller |
 
-**Treatment roles (web components).** Range comes from how a style draws the same parts, not from
+**Treatment roles (page parts).** Range comes from how a style draws the same parts, not from
 moving them: the layout is one, the treatment is the style's. Every style fills these.
 
 | Role | Painted where |
@@ -105,20 +105,20 @@ moving them: the layout is one, the treatment is the style's. Every style fills 
 | `--ui-perf` | Line style of internal divisions: table rows, card and window heads, feature lists, the step rail |
 | `--ui-column-rule`, `-gap` | Top of each section's column |
 | `--ui-card-fill`, `--ui-card-pad` | Step and feature cards |
-| `--ui-num-*` (font, size, weight, prefix, pad, rule, color, fill, ring, box, display, bleed, gap) | `FeatureGrid numbered` |
+| `--ui-num-*` (font, size, weight, prefix, pad, rule, color, fill, ring, box, display, bleed, gap) | Numbered step cards |
 | `--ui-stat-divider` | Between proof stats |
 | `--ui-quote-*` (fill, ink, ink-2, line, mark, face, weight, case, size, rule, shadow) | The proof quote |
 | `--ui-plan-featured-border`, `-ring`, `-fill` | The featured plan |
 | `--ui-cell-*` (fill, ink, line, peak, on-peak, off-ink, radius) | Product surfaces: table highlights, schedule cells, status chips, worked rules |
-| `--ui-window-dots`, `--ui-window-bar` | `ProductWindow` and `DemoPlayer` chrome |
+| `--ui-window-dots`, `--ui-window-bar` | Product window and demo frame chrome |
 | `--ui-web-flow-request` | The request token of a figure on a web page |
 
 **Component treatments (per-style CSS on the same markup).** Roles change values; some parts also
 change how they are drawn: pseudo content, which edges are ruled, inner padding, the face of a
-column. Those live in `src/web/web-styles.css` keyed on the page's style and never move a box,
-change a column count or reorder content. A nested `Section uiStyle` gets that style's roles but
-the page's treatment. The parts a spec may treat: `DataTable`, `WorkedExample`, `ItemList`,
-`Proof` stats, `StarHero facts`, `FAQ`, `ProductShot` and the bands (Technical's are in
+column. Site CSS keyed on `[data-ui-style]` can apply these treatments as long as they never move a
+box, change a column count or reorder content. A nested `[data-ui-style]` section gets that style's
+roles while keeping the page's layout. The parts a spec may treat: data tables, worked examples,
+item lists, proof stats, hero facts, FAQ, product shots and closing bands (Technical's are in
 [its spec](../specs/technical.md#ornaments)).
 
 **Every style fills every role.** A few roles have Technical values tuned for one medium
@@ -128,26 +128,26 @@ mostly by pointing at a core role.
 
 **Component tuning is not a role.** `--tune-*` values are Technical's hand-tuned colours for one
 component: the docs entry's warm palette (`--tune-docs-warm-*`), the slide rule (`--tune-slide-line`), print
-(`--tune-print-*`) and the full-screen letterbox. Mechanism tones (`--tune-mech-*`), the 3D
-stage (`--tune-object-*`) and the docs surfaces are optional hooks that Technical now leaves to the
-derivation. A component reads one as `var(--tune-x, <a mix of core roles>)`, so any
-other style gets the derivation, and every style host resets them so they never leak.
+(`--tune-print-*`) and the full-screen letterbox. The 3D stage (`--tune-object-*`) and the docs
+surfaces are optional hooks that Technical leaves to derivation. A component reads one as
+`var(--tune-x, <a mix of core roles>)`, so any other style gets the derivation, and every style host
+resets them so they never leak.
 
 A role keeps its meaning on every site. Whatever hue a spec gives `--ui-accent`, it marks the single
 thing that matters. A spec may not add a second accent.
 
 ## Specs and component looks
 
-Mechanism and the 3D ink line art are component looks: a spec picks them in `components:`, and each
+Diagrams and the 3D ink line art are component looks: a spec picks them in `components:`, and each
 is `fixed` or `flex` ([every look](../components/README.md)).
 
 | What | For | Values | Guide |
 | --- | --- | --- | --- |
 | **Site specs** | One per website: its palette, faces, ornaments, voice | `src/styles/<id>.css` once implemented | [Site registry](../specs/registry.md), [Technical spec](../specs/technical.md) |
-| **Mechanism** (`flex`) | One isometric machine whose working is the point | The site's roles mapped to four solid tones (derived; `--tune-mech-*` hooks), one lit part | — |
+| **Blueprint diagrams** (`flex`) | Architecture figures, presets, charts | One grammar; colours, faces and canvas from the site's diagram theme | [Diagram look](../components/diagrams.md) |
 | **3D ink line art** (`flex`) | Object scenes | The page's paper, ink and accent (`--object-*` on the stage; `--tune-object-*` hooks) | [3D looks](../components/3d.md), [3D object scenes](../objects.md) |
 
-The `uiStyle` prop (`Figure`, `DeckPlayer`, `SlideStarter`, `WebSurface`, `Section`) and
+The `uiStyle` prop (`Figure`, `DeckPlayer`, `SlideStarter`) and
 `data-ui-style` on any element set the style; the nearest one wins, and with nothing set it is
 Technical. `uiStyles` in `uipack` registers the implemented styles with their fonts and the face to
 preload.
@@ -155,14 +155,13 @@ preload.
 ### Type roles
 
 A spec names three faces (display, text, label) and how the display face is set. Fonts are
-self-hosted, latin-only woff2 in `uipack/fonts/*` (`src/web/fonts.css`, carried by every entry
+self-hosted, latin-only woff2 in `uipack/fonts/*` (`src/styles/fonts.css`, carried by every entry
 stylesheet), each with a metric-matched local fallback, and a browser fetches a face only when the
 active style uses it. Preload only the active style's display face (`uiStyles[].preload`). Static
 SVG export (`uipack/static`) cannot load web fonts and names the spec's faces before the system
 stacks. Mono captions and secondary text stay at 12px or more and 4.5:1 in both themes. Use the
 spec's own faces and never add a new one; a different face is a spec change, or a documented
-override hook (`--web-font-display`). A Mechanism drawing has no words in it; its card corners use
-mono caps of at least 11px. Technical's faces are in [its spec](../specs/technical.md#type).
+override hook (`--ui-font-display`). Technical's faces are in [its spec](../specs/technical.md#type).
 
 ### Shared finish rules (every style)
 
@@ -234,11 +233,11 @@ canvas px on the 1920×1080 canvas, so they scale with the slide.
 
 ## Web
 
-A site's spec paints its web pages from the same parts, words and layout every site shares: its
-ornament slots and treatment roles decide how the parts are drawn, never where they sit. The hero
-shows the product's real output (a filled rota, table or record through the product-surface parts),
-never a blank panel: a `DemoPlayer` in steps mode needs a `screen` on its last step. Example:
-Technical draws a web page as an engineering drawing ([its ornaments](../specs/technical.md#ornaments)).
+A site's spec paints its web pages from `uipack/styles.css` roles and its own HTML/CSS primitives:
+its ornament slots and treatment roles decide how the parts are drawn, never where they sit. The hero
+shows the product's real output (a filled rota, table or record), never a blank panel: a stepped
+product demo rests on its fullest finished screen. Example: Technical draws a web page as an
+engineering drawing ([its ornaments](../specs/technical.md#ornaments)).
 
 Every style keeps one accent, 4.5:1 small text in both themes and reduced motion. A figure on a web
 page takes the page's text and label faces, frame and radius, and its flows stay in the style's
@@ -276,7 +275,6 @@ is the style.
 | Look | Character |
 | --- | --- |
 | Ink line art | One physical object per subject floating on the page: unlit faces in the page's paper, a constant 2px ink silhouette and 1px creases, one accent part; light lines on a slightly lifted ground in dark |
-| Mechanism (SVG) | Isometric solids in four tones by facing, one lit part in the accent |
 
 Shared 3D rules: the scene's colours are the page's roles (`paper`, `ink`, `accent`; a part's
 `inkRole` picks among paper, shade, dark and accent, [src/objects/LOOK.md](../../src/objects/LOOK.md));
@@ -293,14 +291,12 @@ The contract is in place:
    stylesheet in `dist/` starts with the role layer; `uipack/styles.css` is the layer alone.
 2. Every entry aliases its private tokens to roles (`--deck-fg: var(--ui-ink)`). The aliases leave
    Technical's look unchanged in both themes at 1440 and 390, checked per route against screenshots.
-3. `Figure`, `DeckPlayer`, `SlideStarter`, `WebSurface` and `Section` take `uiStyle`.
+3. `Figure`, `DeckPlayer` and `SlideStarter` take `uiStyle` (and any host element can set `data-ui-style`).
 4. A new style is one value set in `src/styles/` plus a `uiStyles` entry, built from a site spec
    ([how](../specs/README.md#building-a-style-from-a-spec)). It adds a component only when it adds a part.
 
 Known gaps:
 
-- Hex literals remain in one file, listed with its reason in `test/no-hex.test.tsx`: the vendored
-  Mechanism kit. The 3D scenes read their colours from the roles.
 - Component tuning (`--tune-*`) exists for Technical only. A new style gets derivations of its core
-  roles for Mechanism tones, the 3D stage and docs.
-- Only the web reads the ornament slots. Figures and slides have no backdrop or marker slot yet.
+  roles for the 3D stage and docs.
+- Figures and slides do not yet read web-only backdrop or marker ornament slots.

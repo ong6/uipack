@@ -12,8 +12,14 @@ describe("style value sets", () => {
   it("lists the same styles in code, CSS and the bundle", () => {
     expect(uiStyles.map((s) => s.id).sort()).toEqual([...styles].sort());
     for (const id of styles) expect(styleFiles).toContain(STYLE_FILES[id]);
-    // Every entry stylesheet starts with the role layer, so `style` works on any entry alone.
-    for (const b of cssBundles) if (b.out !== "web-gutters.css") expect(b.from.slice(0, styleFiles.length)).toEqual(styleFiles);
+    // styles.css holds the role layer, and every entry stylesheet @imports it so any entry works alone
+    // while multi-entry consumers deduplicate the base layer once.
+    const base = cssBundles.find((b) => b.out === "styles.css");
+    expect(base?.from).toEqual(styleFiles);
+    for (const b of cssBundles) {
+      if (b.out === "styles.css" || b.out === "web-gutters.css") continue;
+      expect(b.imports, `${b.out} imports ./styles.css`).toContain("./styles.css");
+    }
   });
 
   it.each(styles)("%s is registered with self-hosted fonts, a preload among them and a section order", (id) => {

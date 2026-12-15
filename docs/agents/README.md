@@ -14,14 +14,14 @@ uipack clone.
    [site registry](../specs/registry.md): its look, the layout for your page type (`layouts:` and
    `## Layout`), its writing style and the component looks it picks. A deck reads its site's spec.
    No spec yet: a new site writes one first ([starting a new website](new-website.md)); a page
-   inside an existing UiPack site uses that site's spec; a one-off with no site behind it (and the
-   uipack playground) uses the [Technical spec](../specs/technical.md) (the
+   inside an existing UiPack site uses that site's spec; a one-off with no site behind it (or a
+   standalone example) uses the [Technical spec](../specs/technical.md) (the
    [page skill](../../skills/uipack-page/SKILL.md), step 1).
 3. **The core rules for your medium.** [docs/system/README.md](../system/README.md), then only your
    medium's section in [style](../system/style.md), [writing](../system/writing/README.md) and
    [layout](../system/layout/README.md) (the floors, and the archetype the spec picked). Jump by heading.
 4. **The component docs** for the parts you use (the site map in [docs/README.md](../README.md)),
-   and the entry's `dist/*.d.ts` before you use a prop.
+   and the entry's `dist/types/**/*.d.ts` before you use a prop.
 
 ## Six layers
 
@@ -30,7 +30,7 @@ uipack clone.
 | Core rules | The role contract, motion timings, accessibility, the layout floors, the core writing rules and slot ceilings, component behaviour | [docs/system/](../system/README.md) | uipack, for every site at once |
 | Layout archetypes | Named layouts per page type (grid, regions, section order, hero) a spec picks, extends or replaces | [Layout](../system/layout/README.md#archetype-library) | uipack |
 | Component looks | Each component's named looks, `fixed` or `flex` | [docs/components/](../components/README.md) | uipack |
-| Site spec | One site's look (palette, faces, radii, ornaments, density), its layout per page type, its writing style, the looks it picks | The site's `STYLE.md`, or [docs/specs/](../specs/README.md) | The site, through the [template](../specs/TEMPLATE.md) and `scripts/check-spec.ts` |
+| Site spec | One site's look (palette, faces, radii, ornaments, density), its layout per page type, its writing style, the looks it picks | The site's `STYLE.md`, or [docs/specs/](../specs/README.md) | The site, through the [template](../specs/TEMPLATE.md) |
 | Recipes | One per page type: the parts and the rules it relies on | [docs/recipes/](../recipes/README.md) | uipack |
 | Components | Parts that read roles, never values | `src/`, documented per entry | uipack |
 

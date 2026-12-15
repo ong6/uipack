@@ -4,10 +4,10 @@ site: uipack package defaults (the docs site extends it: docs-site.md)
 extends: core
 pages: [landing, documentation, article, deck, dashboard]
 layouts: { landing: product-landing, documentation: docs-shell, article: layer-article, deck: slide-canvas, dashboard: one-question-dashboard }
-components: { diagrams: blueprint, 3d: ink, mechanism: isometric }
+components: { diagrams: blueprint, 3d: ink }
 diagram-themes: { default: blueprint }
 status: implemented
-uipack: current
+uipack: v2.0.0
 values: src/styles/technical.css
 ---
 
@@ -15,8 +15,8 @@ values: src/styles/technical.css
 
 Technical is the package's default look: what a figure, deck or page renders in when nothing else
 is set. Its layout picks and writing style (the aims in `src/deck/budgets.ts` are its defaults)
-are its own choices, not rules for other sites. Its role values are generated from
-`src/styles/technical.css` by `npm run docs:sync`, so this page and the code cannot drift.
+are its own choices, not rules for other sites. Its role values mirror
+`src/styles/technical.css`.
 
 The docs site extends it with a dark palette, navigation hues and a location marker of its own
 ([its spec](docs-site.md)). It is written to the [template](TEMPLATE.md).
@@ -279,17 +279,17 @@ The container radius is 0 (square); inside a drawing, nodes keep the Blueprint l
 | `--ui-window-dots`, `--ui-window-bar` | No traffic lights, clear bar |
 | `--ui-web-flow-request` | The flow request (cyan, the main flow) |
 
-**Component treatments** (`src/web/web-styles.css`, keyed on the page's style; never move a box)
+**Page-part treatments** (for site CSS implementing Technical over `uipack/styles.css`; never move a box)
 
 | Part | Technical |
 | --- | --- |
-| `DataTable` | A drawing schedule: every cell ruled, ink frame, tinted head, item numbers `01`… |
-| `WorkedExample` | A dimensioned detail on drafting film: ruled callouts with numbered balloons, dimension-line arrows, results boxed, a `NOTE` title-block cell |
-| `ItemList` | Drawing notes: numbered `1.` in mono, values in a ruled cell |
-| `Proof` stats, `StarHero facts` | A title block: ruled cells in an ink frame, label first in mono caps |
-| `FAQ` | Each question numbered `01` |
-| `ProductShot` | A drawing sheet: an inner keyline, numbered balloon pins, Prussian tag notes, a title-block caption; photos printed as a cyanotype |
-| Bands | Plain |
+| Data table | A drawing schedule: every cell ruled, ink frame, tinted head, item numbers `01`… |
+| Worked example | A dimensioned detail on drafting film: ruled callouts with numbered balloons, dimension-line arrows, results boxed, a `NOTE` title-block cell |
+| Item list | Drawing notes: numbered `1.` in mono, values in a ruled cell |
+| Proof stats, hero facts | A title block: ruled cells in an ink frame, label first in mono caps |
+| FAQ | Each question numbered `01` |
+| Product shot | A drawing sheet: an inner keyline, numbered balloon pins, Prussian tag notes, a title-block caption; photos printed as a cyanotype |
+| Closing bands | Plain |
 
 ## Layout
 
@@ -298,9 +298,9 @@ drawn for this site first. Density 0.9 compacts vertical rhythm only.
 
 ### Landing
 
-`product-landing` as is: the 1120px column, the split hero with the product's real output (the
-`/web` sample), the author's section order. Its own opt-in order (`WebPage layout="style"`,
-`uiStyles[].prefers`) is listed in [landing layout, Order](../system/layout/landing.md#order).
+`product-landing` as is: the 1120px column, the split hero with the product's real output, and the
+author's section order. Its own opt-in order (`uiStyles[].prefers` via `sectionOrder`) is listed in
+[landing layout, Order](../system/layout/landing.md#order).
 
 ### Documentation
 
@@ -361,7 +361,6 @@ thing in the same words.
 | --- | --- | --- |
 | Diagrams | `blueprint`, theme `blueprint` on every page | The one diagram grammar, shared with every site; the built-in `blueprint` theme is Technical's values |
 | 3D object scenes | `ink` | The one 3D look: every scene is drawn in Technical's paper, Prussian ink and amber accent (gold in dark) |
-| Mechanism | `isometric` | Drawn in the Cyanotype roles: Prussian tones, the amber (gold in dark) lit part |
 
 ## Reuse
 

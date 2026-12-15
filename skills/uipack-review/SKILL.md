@@ -15,26 +15,23 @@ Paths are relative to the uipack root: `node_modules/uipack/` in a site, or a ui
 The grading method lives in `docs/grading/README.md` (tier 1 mechanical, tier 2 judged pairwise,
 tier 3 regression briefs and the fix ledger). Read it; it is the source for anything below.
 
-## Tier 1: the grader (mechanical, always first)
+## Tier 1: mechanical checks (always first)
 
-Serve the page, then run the grader on every page you changed with the site's spec:
+Serve the page locally and run the tier-1 checks ([docs/grading/tier-1.md](../../docs/grading/tier-1.md))
+at 1440 and 390 in light and dark modes using headless browser automation (e.g. Playwright). For
+slide decks, also run `npm run check:deck` inside uipack.
 
-```text
-npx uipack-grade check <url> --spec STYLE.md --out <run dir>     # in a site (needs playwright); its grade config (uipack-grade.json) when it has one
-npm run grade -- check <url> --spec uipack --out <run dir>        # in a uipack checkout
-```
+A page with a figure also runs the figure geometry check (lines through labels, labels over nodes,
+unlabelled connectors; the [diagram skill](../uipack-diagram/SKILL.md), step 6), which page-level
+tier-1 checks do not cover.
 
-A page with a figure also runs the figure check, `npx uipack-figure-check <url>`
-(lines through labels, labels over nodes, unlabelled connectors; the
-[diagram skill](../uipack-diagram/SKILL.md), step 6), which the grader does not cover.
+Fix every failing check and re-verify on the rendered views. Tier 1 is a floor, not a quality
+score: it must pass before a hand-off or a tier-2 review, and passing it says nothing about taste.
+If you cannot render in a browser, say so and do not claim a pass.
 
-Exit code 0 is a pass. On a failure open `summary.md` and each finding's crop, fix the page (or
-the check, with a test), and rerun. Tier 1 is a floor, not a quality score: it must pass before a
-hand-off or a tier-2 review, and passing it says nothing about taste. If the grader cannot run (no
-browser, no playwright), say so and do not claim a pass.
-
-Tier 2 (judged) is never self-scored: a lead runs `grade packet` and `grade tally` with two fresh
-judges ([protocol](../../docs/grading/protocol.md)). Say "tier 2 not run" when no judge has seen it.
+Tier 2 (judged) is never self-scored: a lead prepares blind A/B packets and tallies verdicts from
+two fresh judges ([protocol](../../docs/grading/protocol.md)). Say "tier 2 not run" when no judge
+has seen it.
 
 ## Reviewer read: against the spec and the rules
 
@@ -49,5 +46,5 @@ for each finding; the per-page-type rubrics are in `docs/grading/rubrics/`:
 | Parts | The entry's doc and `dist/*.d.ts` | Invented props, bespoke markup where a part exists |
 
 Report findings by severity with file and line, each with the rule it breaks and the fix. Say
-which checks ran and which could not (no browser, grader missing); never report a render you did
+which checks ran and which could not (no browser available); never report a render you did
 not see.

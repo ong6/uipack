@@ -135,7 +135,7 @@ long text is fixed in the words, never by shrinking the type.
 style as a prop (`<DeckPlayer uiStyle="technical">`; omitted, Technical). Content types are `DeckSlide`,
 `SlideStarterData` and the preset specs; notes are `notes { say, delivery, next }`. Budgets are
 `SLOT_BUDGETS`, checked by `lintDeck` as `slot-budget`. Each style's recommended order is
-`uiStyles[].prefers`, used only with `WebPage layout="style"`. The cascade layers are
+`uiStyles[].prefers`, opt-in via `sectionOrder(style, available, "style")`. The cascade layers are
 `uipack.tokens`, `uipack.base`, `uipack.layout` and `uipack.ornaments`; the head script is
 `styleBootScript({ aliases })` (with Vite, `styleBootPlugin({ aliases })` inlines it into
 index.html), which sets `data-ui-style` (from `?style=`, a style id or an alias, then the
@@ -190,7 +190,7 @@ values:
 
 ## Related docs
 
-- [Design direction](../design-direction.md): the playground shell, catalog taxonomy, interaction
+- [Design direction](../design-direction.md): the docs site shell, catalog taxonomy, interaction
   polish and acceptance checks.
 - Per-style guides: [web principles](../web-principles.md), [3D object scenes](../objects.md). Site specs: [how to write one](../specs/README.md),
   [Technical spec](../specs/technical.md) and the [site registry](../specs/registry.md); the

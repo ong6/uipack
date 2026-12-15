@@ -7,7 +7,7 @@ or `llms.txt`. The [docs rubric](rubrics/docs-v1.md) is a different job: it grad
 
 | Tier | What | Run | Gate |
 | --- | --- | --- | --- |
-| 1 Mechanical | Reach (at most 3 link hops from `README.md` or `AGENTS.md`), an opening paragraph in prose that says what the file is for (`OPENING_LIMIT`), no long stretch of prose without a heading (`SECTION_LIMIT`); the limits are constants in the script; plus the docs-site checks (every file indexed, links resolve, `llms.txt` and generated blocks current) | `npx tsx scripts/check-agent-docs.ts` and `npx vitest run test/agent-docs.test.tsx test/docs-manifest.test.tsx` | Exit code 0 |
+| 1 Mechanical | Link integrity and zero removed v1 entry mentions (`test/docs-links.test.tsx`), plus structural review: reach (at most 3 link hops from `README.md` or `AGENTS.md`), an opening paragraph in prose that says what the file is for, headings breaking up long stretches of prose, and every doc indexed in `apps/ui/src/docs-manifest.ts` | `npx vitest run test/docs-links.test.tsx` (in `packages/uipack`) + structural review | Exit code 0 and structural checks clean |
 | 2 Task-based | A fresh agent does the four frozen tasks from the entry files, logging what it opened and read, then scores the [agent-docs rubric](rubrics/agent-docs-v1.md) | One fresh subagent per round (below) | Every task correct; scores reported with the log |
 | 3 Regression | The same four [task briefs](regression/agent-docs/) every round, at a recorded commit | The lead | Compare rounds on the same briefs only |
 

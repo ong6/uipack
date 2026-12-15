@@ -26,17 +26,17 @@ yet, so there is no example page to compare against; check the draft against the
 
 | Region | Parts | From |
 | --- | --- | --- |
-| Frame and grid | `WebSurface`, `Grid`, `GridItem` | `uipack/styles.css` + site CSS |
-| Title row | `Eyebrow`, `Heading`, `Body` | `uipack/styles.css` + site CSS |
-| Headline numbers | `Proof` (`stats`, no `lead`) | `uipack/styles.css` + site CSS |
-| Chart | `LineChart`, `BarChart`, `StackedBar`, `Sparkline` | `uipack/deck` |
-| Records | `ProductWindow`, `DataTable`, `ItemList`, `RecordCard`, `FileTable` | `uipack/styles.css` + site CSS |
-| Time | `ScheduleGrid` | `uipack/styles.css` + site CSS |
+| Frame and grid | Container-responsive 12 / 8 / 4 column CSS Grid | `uipack/styles.css` + site CSS |
+| Title row | Eyebrow, heading, scope and data timestamp | `uipack/styles.css` + site CSS |
+| Headline numbers | 3–4 equal-weight KPI stat tiles (or `KpiTiles` on a slide) | `uipack/styles.css` + site CSS (`uipack/deck` for slides) |
+| Chart | `LineChart`, `BarChart`, `StackedBar`, `Sparkline`, `Figure`, `SpanChart` | `uipack/deck`, `uipack`, `uipack/charts` |
+| Records | Framed data table, item list, record cards or file table | `uipack/styles.css` + site CSS |
+| Time | Schedule / calendar grid styled with `--ui-cell-*` tokens | `uipack/styles.css` + site CSS |
 
 ## Steps
 
 1. Write the one question the screen answers; it becomes the title row.
 2. Pick the three or four numbers that answer it, each with its baseline and source.
 3. Choose the one chart that shows where the numbers come from.
-4. Mark the table's key column `priority: "key"` and the columns a phone can lose `"low"`.
+4. Keep the table's key column pinned or prominent at every width, and drop low-priority columns on narrow viewports before stacking rows into compact records.
 5. Check at 390: the numbers stay first, rows stack, nothing overflows.

@@ -1,89 +1,104 @@
 # Crawl files
 
-How `buildCrawlFiles` writes robots.txt (with a stance per AI crawler), sitemap.xml and llms.txt,
-how `rssFeed` writes a feed, and when to use `Section lazyRender`. The crawler table and why the
-default allows all are in [Web discoverability](../web-discoverability.md#ai-crawler-stance).
+How to generate `robots.txt` (with a stance per AI crawler), `sitemap.xml`, `llms.txt`, `llms-full.txt`
+and an RSS feed in your site's build script or route handlers, and when to apply `content-visibility: auto`.
+The crawler table and why the default allows all are in
+[Web discoverability](../web-discoverability.md#ai-crawler-stance).
 
-## Crawl files: `buildCrawlFiles`
+## Generating crawl files
 
-```ts
-import { buildCrawlFiles } from "./crawl"; // site-level helper
+Generate these static files at build time (or serve them from framework route handlers) from one
+manifest of your site's routes and real edit dates:
 
-const files = buildCrawlFiles({
-  site: "https://tidy.example",
-  aiCrawlers: "allow-all",                  // or "search-only", "block-all", or { preset, GPTBot: "disallow", … }
-  disallow: ["/app/", "/api/"],             // repeated in every group (see below)
-  pages: [
-    { path: "/", title: "Tidy", description: "What Tidy does and costs.", lastmod: "2026-10-22" },
-    { path: "/pricing", title: "Pricing", lastmod: new Date(), markdown: "/pricing.md" },
-    { path: "/changelog", title: "Changelog", optional: true },
-    { path: "/thanks", title: "Thanks", noindex: true },
-    { path: "https://github.com/tidy/tidy", title: "Source", section: "Docs" }, // llms.txt only
-  ],
-  llms: { title: "Tidy", summary: "Tidy is an inbox agent that …", details: "Optional paragraph." },
-});
-// files["robots.txt"], files["sitemap.xml"], files["llms.txt"]
-// Give pages `content: "<their Markdown>"` and files["llms-full.txt"] appears too.
+- **`robots.txt`**: emit a `*` group, then one explicit group per AI crawler with a comment saying
+  what it does and whether it is allowed, and finish with a `Sitemap:` line. A crawler obeys only
+  the most specific group that names it, and user-agent groups are not combined with `*`
+  ([robots.txt][g-robots]), so repeat private `Disallow:` paths (such as `/app/` or `/api/`) in
+  every allowed group.
+
+  ```txt
+  User-agent: *
+  Allow: /
+  Disallow: /app/
+  Disallow: /api/
+
+  # OpenAI search index (allowed)
+  User-agent: OAI-SearchBot
+  Allow: /
+  Disallow: /app/
+  Disallow: /api/
+
+  # OpenAI model training (disallowed on original writing; allow on marketing pages)
+  User-agent: GPTBot
+  Disallow: /
+
+  Sitemap: https://example.com/sitemap.xml
+  ```
+
+- **`sitemap.xml`**: emit `<loc>` and `<lastmod>` only, for this site's own indexable URLs (exclude
+  `noindex` pages and external links). Google ignores `<priority>` and `<changefreq>` and uses
+  `<lastmod>` only while it is "consistently and verifiably" accurate ([build a sitemap][g-sitemap]),
+  so populate `<lastmod>` from real content changes (frontmatter dates or `git log -1 --format=%cs`)
+  or omit it rather than stamping the build date. Validate dates as W3C/ISO 8601.
+
+- **`llms.txt`** per [llmstxt.org][llms]: an H1 site name, a blockquote summary, optional detail
+  paragraphs, H2 sections of Markdown list lines (`- [Title](url): notes`), and `## Optional` last
+  for links an agent may skip. Where a page has a Markdown twin, link the Markdown URL. Google
+  Search does not use `llms.txt` and it neither helps nor hurts there ([AI optimization guide][g-aio]);
+  it is a cheap courtesy to tools that read it.
+
+- **`llms-full.txt`** (optional, when pages have Markdown source): start with the `llms.txt` header
+  and a `Source:` line, then concatenate each page as `# Title`, `URL:`, `Updated:` (from `lastmod`)
+  and its body text, separated by `---`, in `llms.txt` order. Strip YAML frontmatter and any
+  leading H1 that repeats the title, then list `llms-full.txt` under `## Optional` in `llms.txt` as
+  "Full text".
+
+## RSS feed
+
+Publish an RSS 2.0 feed and link it from `<head>` with
+`<link rel="alternate" type="application/rss+xml" title="Site name" href="/feed.xml">`:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Site notes</title>
+    <link>https://example.com</link>
+    <description>What changed and why.</description>
+    <atom:link href="https://example.com/feed.xml" rel="self" type="application/rss+xml" />
+    <lastBuildDate>Tue, 20 Oct 2026 00:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Filters run before drafts</title>
+      <link>https://example.com/notes/filters</link>
+      <guid isPermaLink="true">https://example.com/notes/filters</guid>
+      <pubDate>Tue, 20 Oct 2026 00:00:00 GMT</pubDate>
+      <description>&lt;p&gt;HTML is XML-escaped.&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>
 ```
 
-- **robots.txt**: a `*` group, then one group per AI crawler with a comment saying what it does and
-  whether it is allowed, and a `Sitemap:` line. A crawler obeys only the most specific group that
-  names it, and user-agent groups are not combined with `*` ([robots.txt][g-robots]), so the
-  `disallow` paths are written into every allowed group. `robotsTxt`, `resolveAiCrawlers` and
-  `AI_CRAWLERS` (agent, operator, purpose, note, docs URL) are exported for custom files.
-- **sitemap.xml**: `<loc>` and `<lastmod>` only, for this site's own indexable URLs. Google ignores
-  `<priority>` and `<changefreq>` and uses `<lastmod>` only while it is "consistently and verifiably"
-  accurate ([build a sitemap][g-sitemap]), so set it from real content changes or leave it out.
-  `formatLastmod` accepts a `Date` or a W3C date and rejects anything else.
-- **llms.txt** per [llmstxt.org][llms]: an H1 name, a blockquote summary, optional details, H2
-  sections of list lines (a Markdown link to the page, then a colon and notes), and `## Optional` last for links an agent may skip. Pages with
-  `markdown` link their Markdown copy. Google Search does not use llms.txt and it neither helps nor
-  hurts there ([AI optimization guide][g-aio]); it is a cheap courtesy to tools that read it.
-- **llms-full.txt**, when any page has `content` (its Markdown): the llms.txt header and a
-  `Source:` line, then each page as `# Title`, `URL:`, `Updated:` (from `lastmod`) and its text,
-  separated by `---`, in llms.txt order. Frontmatter and a leading H1 that repeats the title are
-  dropped. llms.txt then lists it under `## Optional` as "Full text". `llmsFullTxt()` builds it alone.
+Rules to keep the feed valid:
 
-`scripts/build-crawl-files.ts` writes the files:
+- Order newest entry first; include `atom:link rel="self"`, which feed validators expect.
+- XML-escape text and HTML descriptions, and drop control characters XML 1.0 cannot carry.
+- Format `pubDate` and `lastBuildDate` as RFC 822 in GMT.
+- Default an item's `<guid>` to its absolute link (`isPermaLink="true"`); supply a stable non-URL
+  `guid` (`isPermaLink="false"`) if the URL may change.
+- Set `lastBuildDate` to the newest entry's date, not the deploy time, for the same reason as
+  `<lastmod>`: a timestamp that changes on every build says nothing.
+- Reject relative channel links or unreadable dates at build time.
 
-```sh
-npx tsx scripts/build-crawl-files.ts --out public                    # the /web demo's files
-npx tsx scripts/build-crawl-files.ts --config ./crawl.config.ts --out public
-```
+## Lazy-rendered sections (`content-visibility: auto`)
 
-A config module's default export is `BuildCrawlFilesOptions`, or a function of `--site` returning one.
-
-## Feed: `rssFeed`
-
-The feed `pageMeta`'s `rss` option links to. Serve the result at that path.
-
-```ts
-import { rssFeed } from "./crawl"; // site-level helper
-
-const xml = rssFeed({
-  title: "Tidy notes",
-  link: "https://tidy.example",            // absolute; item paths resolve against it
-  description: "What changed in Tidy and why.",
-  self: "/feed.xml",                        // optional: atom:link rel="self", which validators ask for
-  language: "en-gb",                        // optional
-  items: [
-    { title: "Filters run before drafts", link: "/notes/filters", pubDate: "2026-10-20", description: "<p>HTML is fine.</p>" },
-    { title: "Hello", link: "/notes/hello", guid: "tidy-note-1", pubDate: new Date("2026-09-01") },
-  ],
-});
-```
-
-RSS 2.0, newest entry first. Text is XML-escaped, so an HTML `description` reaches the reader as the HTML it was; characters XML cannot carry are dropped. `pubDate` takes a `Date` or ISO 8601 and is written as RFC 822 in GMT. An item's `guid` defaults to its absolute link (`isPermaLink="true"`); give one when the URL may change. `lastBuildDate` is the newest entry's date, not the build time, for the reason `lastmod` is: a date that moves on every deploy says nothing. Like `buildCrawlFiles`, it throws on a relative `link` or an unreadable date.
-
-## `Section lazyRender`
-
-`<Section lazyRender>` sets `content-visibility: auto` with `contain-intrinsic-size: auto 720px`:
-the browser skips layout and paint until the section nears the viewport and then remembers its
+Setting `content-visibility: auto` with `contain-intrinsic-size: auto 720px` on low-page sections
+lets the browser skip layout and paint until a section nears the viewport and then remember its
 real size ([web.dev, content-visibility][wd-cv]). The content stays in the DOM and the
-accessibility tree, so crawlers, find-in-page and screen readers still get it. Use it only below
-the last in-page link target: an anchor jump computes its position from the placeholder heights of
-unrendered sections above it. In the `/web` demo the FAQ sits above the Pricing anchor, so it
-stays off.
+accessibility tree, so crawlers, find-in-page and screen readers still get it.
+
+Use it only **below the last in-page link target**: an anchor jump computes its scroll position
+from the placeholder heights of unrendered sections above it. If an FAQ sits above a `#pricing`
+anchor, leave `content-visibility: auto` off on the FAQ.
 
 [g-aio]: https://developers.google.com/search/docs/fundamentals/ai-optimization-guide
 [g-robots]: https://developers.google.com/search/docs/crawling-indexing/robots/robots_txt

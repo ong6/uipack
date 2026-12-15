@@ -15,9 +15,9 @@ regression set is 3 briefs for each of 5 page types, with frozen facts, reused e
 | UiPack's own docs, read by an agent ([how](agent-docs.md)) | [1](regression/agent-docs/brief-1.v2.json) (v2 since 2026-11-13: Blueprint is `flex`, coloured by a diagram theme), [2](regression/agent-docs/brief-2.v1.json), [3](regression/agent-docs/brief-3.v1.json), [4](regression/agent-docs/brief-4.v2.json) (v2 since 2026-11-10: dist/ is no longer committed) |
 
 Each brief names its product, audience, task, rubric, the facts to use (and no others), what it
-must include and what is out of scope. The packet builder renders it to `brief.md`. A brief is
-frozen like a rubric (`FROZEN.json`); a fact that turns out wrong makes a `.v2.json`, and rounds
-on v1 and v2 are not compared.
+must include and what is out of scope. Render the brief JSON to `brief.md` when preparing a judge
+packet. Briefs are frozen once published: never edit a brief in place—a fact that turns out wrong
+makes a `.v2.json`, and rounds on v1 and v2 are not compared.
 
 ## A round
 
@@ -31,7 +31,9 @@ on v1 and v2 are not compared.
 
 One JSON object per line, in the run's evaluation folder (`fix-ledger.jsonl`). A fix counts only
 when it lives at a commit a producer reads, the next build is shown to have used it, and someone
-other than the improver checked that. `npm run grade -- ledger fix-ledger.jsonl` validates it.
+other than the improver checked that. Verify that every entry fills all required fields below,
+points to a real commit hash, and lists a `checkedBy` distinct from `improver` before marking it
+`verified`.
 
 | Field | Meaning |
 | --- | --- |

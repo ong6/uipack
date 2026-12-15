@@ -26,8 +26,8 @@ and the paired difference, read against a calibration anchor.
 | Diagram | [diagram-v1.md](rubrics/diagram-v1.md) |
 
 Each criterion has a definition, what a 3, a 6 and a 9 look like, and a concrete check the judge
-performs. A rubric is frozen: `docs/grading/FROZEN.json` holds its hash and a unit test fails if it
-changes. A new criterion is a new version file; compare rounds only within one version.
+performs. A rubric is frozen once published: never edit an existing version file mid-climb.
+A new criterion is a new version file; compare rounds only within one version.
 
 ## What A and B are
 
@@ -36,20 +36,16 @@ change help?), or against an independent build from the same brief (is it better
 without the system?). Run the first every round; the second when the question is the system's
 worth. Never compare a long-lived showcase against a page built fresh for the brief.
 
-## Build the packet
+## Prepare the packet
 
-```sh
-npm run grade -- packet --brief docs/grading/regression/landing/brief-1.v1.json \
-  --rubric docs/grading/rubrics/landing-v1.md --a <url or dir> --b <url or dir> \
-  --anchor <anchor shots dir> --out <run>/packets --key <run>/key/key.json
-```
+The lead prepares the judge packets using one consistent browser capture script for every side (`A`, `B`, and anchor `R`: full page, reduced motion, settled, 1440 and 390 at 2x, light and dark). Create three packet folders and keep the mapping key outside them:
 
-A source is a URL (captured now with the packet capture) or a folder of `<view>.png` files from the
-same capture. The builder writes `judge-1/`, `judge-2/` (the same pair in the opposite order) and
-`judge-3/` (a fresh random order for a tie-break). Each holds `A-<view>.png`, `B-<view>.png`,
-`R-<view>.png` (the anchor), `brief.md`, `rubric.md` and `judge-prompt.md`; nothing else. It
-refuses a key inside the packet folder, an unversioned rubric, and judge material that names a
-side or the system under test (`findHints`).
+- `<run>/packets/judge-1/` — candidate pair in order `(A, B)`
+- `<run>/packets/judge-2/` — the same pair in the opposite order `(B, A)`
+- `<run>/packets/judge-3/` — a fresh random order for a tie-break
+- `<run>/key/key.json` — kept outside `packets/`, mapping each packet's `A`/`B` labels back to the real candidate builds
+
+Each packet folder holds `A-<view>.png`, `B-<view>.png`, `R-<view>.png` (the anchor), `brief.md` (rendered from the frozen brief JSON), `rubric.md` (a versioned rubric from `docs/grading/rubrics/`), and `judge-prompt.md`; nothing else. Before handing packets to judges, check that `key.json` is not inside the packet folder, the rubric is versioned, and no filename, URL, or prompt text names which side is new or which system built it.
 
 ## Brief the judge
 
@@ -64,14 +60,12 @@ The judge returns `{packet, rubric, rubricVersion, criteria: [{id, A, B, R, evid
 
 ## Tally
 
-```sh
-npm run grade -- tally --key <run>/key/key.json judge-1.json judge-2.json [judge-3.json]
-```
+The lead tallies `judge-1.json`, `judge-2.json` (and `judge-3.json` if needed) against `<run>/key/key.json`:
 
-It maps labels back through the key and prints the win rate, paired deltas, scores relative to the
-anchor, and how many judges preferred the side they saw first. Exit code 1 asks for a third judge,
-or, when the output starts "NOT A RESULT", says a verdict matched no packet in the key (every
-dropped verdict is listed) and nothing it printed is a result.
+1. Verify every verdict's `packet` matches an entry in `key.json`. Any verdict naming an unknown packet is dropped and invalidates the tally ("NOT A RESULT") until fixed.
+2. Map each judge's `A`/`B` scores and preference back to the real candidate builds through `key.json`.
+3. Check for disagreement: if the two judges' overall paired deltas differ by 2 or more, or they prefer opposite sides, run a third fresh judge on `judge-3/` and tally all three.
+4. Compute and report the win rate of the new build over the comparison, mean paired deltas (overall and per criterion), scores minus the anchor `R`, and how many judges preferred the side they saw first.
 
 ## Defects are input, not rules
 

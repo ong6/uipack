@@ -1,19 +1,16 @@
 # Site registry
 
 Every site UiPack designs for: where its spec lives, the component looks it picks, the uipack
-version it pins, and how that pin stands against the latest release (`package.json`'s version). One spec per site; a site
-that reuses another's look names that spec. The table is generated from `siteRegistry` in
-`playground/docs-manifest.ts` by `npm run docs:sync`; edit the registry there.
+version it pins, and how that pin stands against the latest release (`package.json`'s version, `v2.0.0`).
+One spec per site; a site that reuses another's look names that spec.
 
-<!-- generated:site-registry -->
-| Site | Repo | Spec | Component looks | Pins uipack | Against `v1.3.0` | Notes |
+| Site | Repo / app | Spec | Component looks | Pins uipack | Against `v2.0.0` | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| uipack package defaults | ong6/uipack | [docs/specs/technical.md](technical.md) | diagrams: blueprint (theme: blueprint), 3d: all six, mechanism: isometric | `current` | the release source | Technical, the implemented style (src/styles/technical.css): what every part renders in when a site sets nothing |
-| ui.junxiong.dev (the uipack docs site) | ong6/uipack | [docs/specs/docs-site.md](docs-site.md) | diagrams: blueprint (theme: docs-night), 3d: all six, mechanism: isometric | `current` | the release source | Extends Technical with its own dark palette, navigation hues and location marker (playground/site-palette.css, playground/site-settings.tsx); light is Technical's |
-| the Motion style (talk decks) | ong6/uipack | [docs/specs/motion.md](motion.md) | diagrams: blueprint (theme: blueprint), 3d: ink, mechanism: isometric | `current` | the release source | Motion, the talk-deck style (src/styles/motion.css, uiStyle="motion"): warm grey paper, heavy tight headlines, one vermilion-orange accent, mono kickers; its decks use the whole-slide transitions and the Polyhedra backdrop (/deck?deck=motion) |
-| junxiong.dev | ong6/junxiong-homepage | `junxiong-homepage:STYLE.md` (written) | diagrams: blueprint (theme: site-paper), 3d: ink | `v1.1.0` | behind: move to `v1.3.0` | STYLE.md on the site's main (passes check-spec). Since 2026-11-14 figures draw the site's `site-paper` diagram theme (diagramThemeCss on :root, declared in STYLE.md) and the user-flow figure imports uipack's parts; one theme site-wide, no per-page themes. Still site-local: sequence.js |
-| notes.junxiong.dev | ong6/junxiong-notes | `junxiong-notes:STYLE.md` (written) | diagrams: blueprint (theme: notes, one for every post) | `v1.3.0` | up to date | STYLE.md on the site's main (passes check-spec). Since 2026-11-19 every figure draws one `notes` diagram theme (defineDiagramTheme, rendered by renderStatic with { theme, mode } at 960 and 350) on uipack's parts; labels in the blog's sans; system serif stacks. |
-<!-- /generated -->
+| uipack package defaults | `ong6/junxiong-web` (`packages/uipack`) | [docs/specs/technical.md](technical.md) | diagrams: blueprint (theme: blueprint), 3d: ink | `v2.0.0` | the release source | Technical Cyanotype, the default implemented style (`src/styles/technical.css`): what every part renders in when a site sets nothing |
+| ui.junxiong.dev (the uipack docs site) | `ong6/junxiong-web` (`apps/ui`) | [docs/specs/docs-site.md](docs-site.md) | diagrams: blueprint (theme: docs-night), 3d: ink | `workspace:*` (`v2.0.0`) | up to date | Extends Technical Cyanotype with charcoal dark ground, navigation hues and location marker (`apps/ui/src/site-palette.css`, `apps/ui/src/site-settings.tsx`); light is Technical's; `noindex` for search engines |
+| the Motion style (talk decks) | `ong6/junxiong-web` (`packages/uipack`) | [docs/specs/motion.md](motion.md) | diagrams: blueprint (theme: blueprint), 3d: ink | `v2.0.0` | the release source | Motion, the talk-deck style (`src/styles/motion.css`, `uiStyle="motion"`): warm grey paper, heavy tight headlines, one vermilion-orange accent, mono kickers; its decks use whole-slide transitions and the `Polyhedra` backdrop |
+| junxiong.dev | `ong6/junxiong-web` (`apps/homepage`) | `apps/homepage/STYLE.md` | diagrams: blueprint (theme: site-paper), 3d: ink | `workspace:*` (`v2.0.0`) | up to date | Warm paper + cobalt palette; site-wide `site-paper` diagram theme (`diagramThemeCss` on `:root`) and `ink` 3D objects |
+| notes.junxiong.dev | `ong6/junxiong-web` (`apps/notes`) | `apps/notes/STYLE.md` | diagrams: blueprint (theme: notes) | `workspace:*` (`v2.0.0`) | up to date | Warm paper notes theme; site-wide `notes` diagram theme (`defineDiagramTheme`, rendered statically by `uipack/static` at wide and narrow sizes) |
 
-A spec that lives in a site's own repo is that repo's `STYLE.md`, written from the
-[template](TEMPLATE.md) and checked with `scripts/check-spec.ts` ([how](README.md#writing-one)).
+A spec that lives in a site's own app or repo is that site's `STYLE.md`, written from the
+[template](TEMPLATE.md) ([how](README.md#writing-one)).

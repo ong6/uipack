@@ -1,11 +1,9 @@
-// The CSS files the package ships: each dist file is its sources concatenated in order.
-// One list for the build (scripts/build-css.ts) and the test that checks package.json
-// exports every one of them (test/package.test.tsx). A new entry with styles adds a line here
-// and a "./<name>.css" export in package.json.
+// The CSS files the package ships: styles.css holds the shared role/style/motion/font layer, and
+// every entry stylesheet @imports "./styles.css" before its own rules so importing any entry alone
+// works while multi-entry consumers (Next.js, Vite, PostCSS) deduplicate the shared base once.
+// One list for the build (scripts/build.ts) and the test that checks package.json exports every
+// one of them (test/package.test.tsx).
 
-/** The role layer, the style's value set (src/styles) and the faces it names. Every entry's
- * stylesheet starts with it, so an entry works on its own; importing two entries repeats identical
- * declarations, which is harmless. `uipack/styles.css` is the layer alone. */
 export const styleFiles = [
   "src/styles/roles.css",
   "src/styles/technical.css",
@@ -15,20 +13,29 @@ export const styleFiles = [
   "src/styles/fonts.css",
 ];
 
-const withRoles = (...files: string[]) => [...styleFiles, ...files];
+export interface CssBundle {
+  out: string;
+  imports?: string[];
+  from: string[];
+}
 
-export const cssBundles: { out: string; from: string[] }[] = [
+const withStyles = (...files: string[]): Omit<CssBundle, "out"> => ({
+  imports: ["./styles.css"],
+  from: files,
+});
+
+export const cssBundles: CssBundle[] = [
   { out: "styles.css", from: styleFiles },
   // The canvas workspace styles ride along with every entry that opens a canvas.
-  { out: "theme.css", from: withRoles("src/theme.css", "src/canvas.css") },
-  { out: "objects.css", from: withRoles("src/objects/objects.css", "src/canvas.css") },
-  { out: "docs.css", from: withRoles("src/docs/docs.css") },
-  { out: "charts.css", from: withRoles("src/charts/charts.css") },
-  { out: "article.css", from: withRoles("src/article/article.css") },
-  { out: "presentations.css", from: withRoles("src/presentations/presentations.css") },
+  { out: "theme.css", ...withStyles("src/theme.css", "src/canvas.css") },
+  { out: "objects.css", ...withStyles("src/objects/objects.css", "src/canvas.css") },
+  { out: "docs.css", ...withStyles("src/docs/docs.css") },
+  { out: "charts.css", ...withStyles("src/charts/charts.css") },
+  { out: "article.css", ...withStyles("src/article/article.css") },
+  { out: "presentations.css", ...withStyles("src/presentations/presentations.css") },
   {
     out: "deck.css",
-    from: withRoles("src/deck/deck.css", "src/deck/bento.css", "src/deck/consulting/consulting.css"),
+    ...withStyles("src/deck/deck.css", "src/deck/bento.css", "src/deck/consulting/consulting.css"),
   },
 ];
 

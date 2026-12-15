@@ -4,10 +4,10 @@ site: the Motion style (talk decks and the pages that go with them)
 extends: core
 pages: [deck, landing, article]
 layouts: { deck: slide-canvas, landing: product-landing, article: layer-article }
-components: { diagrams: blueprint, 3d: ink, mechanism: isometric }
+components: { diagrams: blueprint, 3d: ink }
 diagram-themes: { default: blueprint }
 status: implemented
-uipack: current
+uipack: v2.0.0
 values: src/styles/motion.css
 ---
 
@@ -16,7 +16,7 @@ values: src/styles/motion.css
 Motion is the spec of the talk-deck style: slides that move with the story. It was drawn from a
 conference talk's slides (Brandon Thomas, "How I cloned Adobe with AI", AI Engineer Code Summit,
 2026-11-12) that the owner asked to emulate (2026-11-20); its light values are sampled from that
-talk's frames. Its role values are generated from `src/styles/motion.css` by `npm run docs:sync`.
+talk's frames. Its role values mirror `src/styles/motion.css`.
 
 Its motion parts (six whole-slide transitions, a count-up number, a letter reveal and a drifting
 wireframe backdrop) are deck parts every style can use, in [the deck guide](../deck.md#transitions).
@@ -319,7 +319,6 @@ cards.
 | --- | --- | --- |
 | Diagrams | `blueprint`, theme `blueprint` | The one diagram grammar; Motion has no diagram theme of its own yet |
 | 3D object scenes | `ink` | The one 3D look, drawn in Motion's paper, ink and orange |
-| Mechanism | `isometric` | Drawn in Motion's roles |
 
 ## Reuse
 

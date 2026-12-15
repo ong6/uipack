@@ -3,7 +3,7 @@ name: uipack-spec
 description: >-
   Write, update or check a website's UiPack site spec (its STYLE.md): palette, faces, radii,
   ornaments, density, a layout per page type, writing style and component looks, from the
-  template, checked by check-spec and listed in the registry. Use for "start a new site", "write
+  template and listed in the registry. Use for "start a new site", "write
   the style spec", "make site B look like site A", "change our accent", "our own layout", "our
   voice", "a spec for this talk series", "add a site to the registry". Not for building pages
   (uipack-page), changing a component look itself (docs/components/), or core rules every site shares.
@@ -50,12 +50,12 @@ layout archetypes and component looks → site spec → components) and every st
      (timings, the layout floors, contrast, the core writing rules and slot ceilings). Settings it puts in a spec's hands (density, type
      ratio, measure, easing, radii, ornaments) are the site's choice: `TODO:` until chosen.
    A request that needs a fixed value changed is a core-rule change for every site: say so.
-7. **Check.** `npx tsx node_modules/uipack/scripts/check-spec.ts STYLE.md` (in uipack:
-   `npx tsx scripts/check-spec.ts docs/specs/<id>.md`). Fix until it passes.
-8. **Register.** Add the site to `siteRegistry` in uipack's `playground/docs-manifest.ts` (site,
-   repo, spec path as `<repo>:STYLE.md`, component looks, pinned commit) and run `npm run docs:sync`, which
-   regenerates [the registry](../../docs/specs/registry.md). From a site repo without a uipack
-   clone, report the row to add instead of claiming it was added.
+7. **Check.** Review `STYLE.md` against [docs/specs/TEMPLATE.md](../../docs/specs/TEMPLATE.md) and
+   [docs/system/spec-settings.md](../../docs/system/spec-settings.md): every heading present, no
+   unrequested defaults where `TODO:` belongs, and no fixed core rules overridden.
+8. **Register.** Add the site's row to [docs/specs/registry.md](../../docs/specs/registry.md) (site,
+   repo, spec path as `<repo>:STYLE.md`, component looks, pinned version/commit). From a site repo
+   without a uipack clone, report the row to add instead of claiming it was added.
 
 A spec becomes a live style only when the owner or a brief asks for uipack to render it; that is
 [Building a style from a spec](../../docs/specs/README.md#building-a-style-from-a-spec), a uipack change.

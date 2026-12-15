@@ -17,8 +17,7 @@ slot names, never colours, faces or sentences.
    type floor to fit.
 3. **No page-wide horizontal overflow** at any width from 320px up. A wide table or drawing scrolls
    inside its own frame.
-4. **Tap targets** of at least 44px on touch and 24px with a fine pointer (tier 1 grades both:
-   `tapTargetPx` in `src/grade/spec.ts`).
+4. **Tap targets** of at least 44px on touch and 24px with a fine pointer (verify both in browser checks).
 5. **Visible focus** on everything that takes it, in reading order; modal focus is contained and
    returns where it came from.
 6. **The 8px base unit.** Spacing, gutters and section padding are multiples of 8 (4 for hairline
@@ -51,8 +50,8 @@ layouts: { landing: product-landing, documentation: docs-shell, deck: custom }
 Then one `### <Page type>` under the spec's `## Layout`: for a picked archetype, what the site
 changes when it extends it (a wider column, another hero pattern, a section order); for `custom`, a
 table with a **Grid** row (columns, gutters, max width), **Regions**, **Section order** and **Hero**.
-`scripts/check-spec.ts` fails a page type with no layout, an archetype that doesn't exist or belongs
-to another page type, and a custom layout missing a row.
+Every page type in `pages:` needs a matching layout, each picked archetype must belong to that page
+type, and every `custom` layout needs all four rows.
 
 The page types:
 
@@ -68,9 +67,8 @@ The page types:
 
 ## Archetype library
 
-Generated from `LAYOUT_ARCHETYPES` in `scripts/site-model.ts` by `npm run docs:sync`. Each archetype's
-file opens with its card (grid, regions, section order, hero, what renders it), then its rules and
-narrow form; extend one rather than copy it.
+Each archetype's file opens with its card (grid, regions, section order, hero, what renders it),
+then its rules and narrow form; extend one rather than copy it.
 
 <!-- generated:layout-archetypes -->
 | Archetype | Page type | Regions | Hero |
@@ -82,10 +80,10 @@ narrow form; extend one rather than copy it.
 | [`one-question-dashboard`](dashboard.md) | dashboard | Title row, headline numbers, the chart, records, time, source | Three or four headline numbers of equal weight |
 <!-- /generated -->
 
-Add an archetype when a real site needs a layout none of these give: its doc in this folder (an
-archetype card at the top, then regions, order and narrow form), its entry in `LAYOUT_ARCHETYPES`,
-and the parts that render it. Each page type also has a [recipe](../../recipes/README.md) with the
-parts to build it from.
+Add an archetype when a real site needs a layout none of these give: add its doc in this folder (an
+archetype card at the top, then regions, order and narrow form), list it in the table above, and
+document the parts that render it. Each page type also has a [recipe](../../recipes/README.md) with
+the parts to build it from.
 
 The same title at three widths: the words and the order hold, and the line breaks follow the
 measure, which is why a heading may change height and a region may not.
@@ -96,25 +94,16 @@ One title in one style at a wide, a medium and a narrow column: the line breaks 
 
 ## Where code still fixes a layout
 
-The archetypes are rendered by parts that hard-code some of their numbers, so a spec that changes
-them gets the change by overriding CSS, not by a prop, until these are lifted (no refactor now):
+Landing and dashboard grids live in each site's own CSS over `uipack/styles.css`, so a site sets
+its own column widths, container breakpoints and hero split directly. Inside UiPack's own packages,
+these layout numbers live in component CSS and code:
 
-- TODO: the 1120px section column is literal in `src/web/web.css`, `src/web/web-styles.css` and
-  `src/web/gutters.css` (`--gutters-content` is the only hook): a site with another max width
-  overrides each.
-- TODO: the 12 / 8 / 4 column counts (`GRID_COLUMNS`), their 1024 / 640 container breakpoints and
-  the 32 / 24px gutters (`.uipack-web-grid`) are constants in `src/web/tokens.ts` and the
-  `@container web` queries in `src/web/web.css`.
-- TODO: the split hero's 5 / 7 columns and its 1024px switch are in `src/web/web.css` (`StarHero`).
-- TODO: the 720 / 520 / 340px narrow switches of the nav, hero and product parts are literal
-  container queries in `src/web/web.css`.
-- TODO: the docs shell's 900px switch is `@media (max-width: 899px)` in `src/docs/docs.css`.
-- TODO: the slide canvas (1920×1080) and safe area (`padding: 112px 144px 88px`) are in
+- The docs shell's 900px switch is `@media (max-width: 899px)` in `src/docs/docs.css`.
+- The slide canvas (1920×1080) and safe area (`padding: 112px 144px 88px`) are in
   `src/deck/transitions.ts` and `src/deck/deck.css`.
-- TODO: a site's own section order is keyed by style, not by spec: `uiStyles[].prefers` and
-  `.layout` in `src/style.ts`, used by `sectionOrder` and `WebPage layout="style"`. Until a spec's
-  layout is data the page reads, a site passes its order as the page's `sections`.
-- TODO: the figure grid (`FIGURE_GRID` in `src/geometry.ts`) and its 720px narrow switch
+- Opt-in style section orders live in `uiStyles[].prefers` and `.layout` in `src/style.ts`, read by
+  `sectionOrder`.
+- The figure grid (`FIGURE_GRID` in `src/geometry.ts`) and its 720px narrow switch
   (`src/theme.css`) belong to the Blueprint look and stay fixed by design.
 
 ## Figures
@@ -160,8 +149,6 @@ a `viewBox` much wider than its column shrinks every label below the type floor.
 | Where every item ends up | Flow volumes |
 | One trend and the points that matter | Annotated curve |
 | A rule with a knob the reader drags | Explorable |
-| A figure inside a node | Drill-down |
-| Many agents, when each one finishes | Simulation grid |
 <!-- /generated -->
 
 Span charts and layer stacks are in [Charts](../../charts.md).
@@ -177,10 +164,9 @@ A pipeline preset that swaps to its authored stacked drawing below 720px instead
 **Arrow labels.** A `Label` is placed by hand, so its position is part of the layout: put it on
 its own connector (along a horizontal run, or centred on a vertical one), in a gap at least as wide
 as the label plus 8, clear of every other line, node, replica outline and label. The narrow drawing
-places its labels again; a label copied from the wide coordinates lands on the spine. The site's
-check for both drawings is `npx uipack-figure-check <url>` (needs
-Playwright): it fails a line drawn through a label or a label over a node, and lists the
-connectors with no label beside them for you to check one by one.
+places its labels again; a label copied from the wide coordinates lands on the spine. Verify both
+drawings in a real browser at desktop and 390px: no line should pass through a label, no label
+should overlap a node, and every connector that needs a label should carry one clearly beside it.
 
 ## Motion
 

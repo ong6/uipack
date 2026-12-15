@@ -15,8 +15,8 @@ values: TODO the style file once implemented (src/styles/<id>.css), or none
 
 Copy this file to start a site's spec (`docs/specs/<id>.md` in uipack, or `STYLE.md` at the root
 of the site's own repo), keep every heading, and replace each `TODO`. A value you can't determine
-from the live site stays a `TODO:` line with what would decide it. `scripts/check-spec.ts` checks
-the shape; [How to write a spec](README.md) explains each part.
+from the live site stays a `TODO:` line with what would decide it. [How to write a spec](README.md)
+explains each part and what every section must include.
 
 Frontmatter: `spec` is the id other specs extend; `extends` is `core`, or the id of a spec whose
 look this site reuses; `pages` lists the [page types](../system/layout/README.md#how-a-spec-sets-layout)
@@ -140,7 +140,7 @@ hex; a non-colour role (a face, a radius, a scalar) gives the same value in both
 | `--ui-num-ring` | TODO: | TODO: |
 <!-- /generated -->
 
-Keep every row (the list is generated from the contract); the checker names any that go missing.
+Keep every row from the role contract; leave a `TODO:` for any value not yet decided.
 
 ## Type
 
@@ -162,7 +162,7 @@ the stamp) and the treatment roles (`--ui-perf`, `--ui-card-*`, `--ui-num-*`, `-
 
 One `###` per page type in `pages:`. For a picked archetype, say what the site keeps and what it
 changes when it extends it (max width, hero pattern, section order, which section archetypes it
-uses). For `custom`, fill the four rows the checker requires. Every layout keeps the
+uses). For `custom`, fill the four rows below. Every layout keeps the
 [floors](../system/layout/README.md#floors-what-holds-on-every-site).
 
 ### Landing

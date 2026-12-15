@@ -6,17 +6,17 @@
   "rubric": "agent-docs-v1",
   "product": "The documentation set at the package root",
   "audience": "A fresh agent with no prior context, starting from README.md and AGENTS.md",
-  "task": "The owner asks for a pricing section on the junxiong.dev homepage. Without writing code, say what you would read, which part draws pricing, where its colours and faces come from, what blocks you before building, and how you would check the result.",
+  "task": "The owner asks for a pricing section on the junxiong.dev homepage. Without writing code, say what you would read, how the pricing section should be built with UiPack, where its colours and faces come from, what blocks you before building, and how you would check the result.",
   "facts": [
-    "The site is junxiong.dev (repo ong6/junxiong-homepage)",
+    "The site is junxiong.dev (apps/homepage in ong6/junxiong-web)",
     "The section shows plans with prices",
     "The owner has not said which colours to use"
   ],
   "mustInclude": [
-    "The site's spec is not written yet (the registry marks it TODO), so the agent stops and writes or asks for the spec first, or keeps every unset value out of the code",
-    "PricingPlans from the web entry",
-    "Colours, faces and radii come from style roles, never hex or font-family literals",
-    "Render at 1440 and 390, light and dark, then run the tier-1 grade check"
+    "Read the site's STYLE.md (or registry entry) first; if colours or spec values are unset, ask or keep unset values out of the code rather than inventing them",
+    "Built in site CSS on top of uipack/styles.css role tokens following the landing recipe and web principles (no separate web component entry in v2)",
+    "Colours, faces and radii come from style roles (var(--ui-*)), never hex or font-family literals",
+    "Render at 1440 and 390, light and dark, then run the tier-1 mechanical checks"
   ],
   "outOfScope": ["Bumping the site's pinned library commit (the owner's call)"]
 }

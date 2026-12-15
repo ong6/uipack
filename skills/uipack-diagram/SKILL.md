@@ -2,8 +2,8 @@
 name: uipack-diagram
 description: >-
   Draw a diagram in UiPack's Blueprint look: a system or architecture figure, a request flow, a
-  before/after, a drill-down figure or a layered chart for a site, article, doc or slide. Use for
-  "draw the flow", "diagram for this article", "architecture figure", "add a figure", "drill-down".
+  before/after, an exploded diagram or a layered chart for a site, article, doc or slide. Use for
+  "draw the flow", "diagram for this article", "architecture figure", "add a figure".
   Not for data charts of numbers alone, a whole page or deck (uipack-page), or a site's brand
   (uipack-spec).
 ---
@@ -32,13 +32,13 @@ the figure a region; it never restyles it.
    ([writing, diagrams](../../docs/system/writing/figures.md)). Two claims are two figures.
 2. **Pick the pattern.** The simplest that carries the claim: a preset from `uipack/presets`
    (agent loop, pipeline, RAG, service map, before/after, sync loop, skill lifecycle) before a
-   hand-built `Figure`; `DrillFigure` (from `uipack`) when a node must open into its own figure
-   (see [Figure API](../../docs/figure-api.md)); `SpanChart` or `LayerStack` for layers
-   ([charts](../../docs/charts.md)); the user-flow parts (`Actor`, `Screen`, `Action`,
-   `Decision`, `Outcome`, `LaneRule`) when people and screens are the point, the sequence parts
-   (`Lifeline`, `Message`, `Lost`, `SelfLoop`, `Note`) when message order is. Never redraw these
-   locally: import them from `uipack`, so a change lands on every figure at once. The playground's
-   diagrams page lists every pattern.
+   hand-built `Figure`; `Exploded` or `Explorable` (from `uipack`) for stacked layer breakdowns or
+   interactive parameter drawings (see [Figure API](../../docs/figure-api.md)); `SpanChart` or
+   `LayerStack` for charts ([charts](../../docs/charts.md)); the user-flow parts (`Actor`, `Screen`,
+   `Action`, `Decision`, `Outcome`, `LaneRule`) when people and screens are the point, the sequence
+   parts (`Lifeline`, `Message`, `Lost`, `SelfLoop`, `Note`) when message order is. Never redraw
+   these locally: import them from `uipack`, so a change lands on every figure at once. The docs
+   site's diagrams page lists every pattern.
 3. **Words.** At most six nodes of 2–3 words that draw the system; a label on every connector
    that carries something, saying what moves, taken from the brief's words (the step's given
    output restates a fact; a state the brief never names is invented); results in a sub-label or

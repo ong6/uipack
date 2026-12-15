@@ -1,33 +1,30 @@
-An example landing page built with `uipack/styles.css`, `uipack/presets`, and site CSS in Technical: Tidy, an illustrative inbox agent,
-with one goal, the product's real output in the hero, and the head and crawl files it publishes.
-Read it beside the [landing recipe](../recipes/landing.md), which it follows step by step.
+# Example landing page
 
-```uipack-demo web-sample wide
-The Tidy sample page: nav, hero with the product's output, steps, mechanism figure, demo, proof, FAQ, pricing, closing band and footer, then its generated head and crawl files.
-```
+A reference landing-page blueprint built with `uipack/styles.css`, `uipack/presets`, and site CSS in
+Technical: **Tidy**, an illustrative inbox agent, with one goal, the product's real output in the
+hero, and the head and crawl files it publishes. Read it beside the
+[landing recipe](../recipes/landing.md), which it follows step by step.
 
-## How it is built
+## How it is structured
 
-The sections in the order the page renders them, with the exports each uses (generated from
-`playground/tidyFacts.ts`, which a test checks against the page):
+The sections in reading order, pairing your site's own HTML/CSS sections (styled via
+`uipack/styles.css` roles) with `uipack/presets` where a working figure is needed:
 
-<!-- generated:web-section-order -->
-- Above the sections, the nav: `GlassNav`, `CtaButton`, `JsonLd`.
+- **Header nav**: sticky bar with brand wordmark, section anchors (`#how`, `#demo`, `#proof`, `#pricing`), the primary CTA (`<a href>`), and JSON-LD `<script type="application/ld+json">`.
 
-1. **Hero** (`hero`): `StarHero`, `CtaButton`, `ProductWindow`, `ItemList`
-2. **Steps** (`how`): `Section`, `FeatureGrid`
-3. **Mechanism** (`mechanism`): `Section`, `pipeline`
-4. **Demo** (`demo`): `Section`, `DemoPlayer`
-5. **Proof** (`proof`): `Section`, `Proof`, `RevealText`, `NumberTicker`
-6. **FAQ** (`faq`): `FAQ`
-7. **Pricing** (`pricing`): `Section`, `PricingPlans`
-8. **Closing** (`closing`): `ClosingCta`
+1. **Hero** (`hero`): split 5/7 grid — eyebrow, `h1` claim ("Forty emails in, three that need you"), subhead, primary CTA ("Start free") on 5 columns; a framed inbox output showing real triaged rows on 7 columns
+2. **Steps** (`how`): three numbered step cards (`--ui-num-*`, `--ui-card-*`)
+3. **Mechanism** (`mechanism`): a working diagram (`pipeline` from `uipack/presets` or a custom `Figure` from `uipack`) showing how incoming mail is filtered, drafted and held for review
+4. **Demo** (`demo`): stepped interactive product walkthrough with real screens, resting on the finished frame with a full HTML transcript
+5. **Proof** (`proof`): measured facts with baselines, a caveat line, and a named quote
+6. **FAQ** (`faq`): two-column Q&A (sticky heading + contact aside beside `h3` questions or `<details>`), generating `FAQPage` JSON-LD from the same data array
+7. **Pricing** (`pricing`): one to three plan cards with one featured plan carrying the page's goal
+8. **Closing** (`closing`): full-bleed inverted band (`--ui-band-*`) repeating the claim, primary CTA and reassurance line
 
-- Below them, the footer: `SiteFooter`, `Brand`.
-<!-- /generated -->
+- **Footer**: brand wordmark, links, fine print aligned to the content column's edges.
 
-Every number on the page is a fact in `tidyFacts`; a test fails on any other, so the sample can
-never claim something its product facts don't support.
+Keep every number on the page backed by a single product-facts module so copy, proof stats, pricing
+offers and JSON-LD never drift or invent unsupported claims.
 
 ## What to notice
 
@@ -38,13 +35,11 @@ never claim something its product facts don't support.
 - **Plain section heads,** each naming what the reader gets
   ([web copy, sections](../system/writing/web.md#sections)).
 - **A head that answers engines:** title, description, canonical, Open Graph, JSON-LD for the
-  product, its offer and the FAQ ([web discoverability](../web-discoverability.md)).
+  product, its offer and the FAQ, plus `robots.txt`, `sitemap.xml` and `llms.txt`
+  ([web discoverability](../web-discoverability.md)).
 
-## The parts it is made of
+## Related rules
 
-Each part the page uses, shown alone, plus the motion pieces and backgrounds a page may add. The
-numbered web rules behind them are in [Web principles](../web-principles.md).
-
-```uipack-demo web-parts wide
-The type specimen, the flashy pieces (demo player, star hero, spotlight card, reveal text), the low-key defaults, motion and backgrounds.
-```
+- [Landing recipe](../recipes/landing.md): step-by-step build checklist.
+- [Landing layout](../system/layout/landing.md): grid, section archetypes and 390px narrow rules.
+- [Web principles](../web-principles.md): the 30 numbered rules behind every section and surface.

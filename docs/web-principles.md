@@ -1,19 +1,22 @@
 # Web principles
 
-The rules behind web pages built on `uipack/styles.css` and site CSS. Each has the rule, the number to hold it to, and where it came from.
-The site components enforce what they can; the rest is on the page author.
+The rules behind web pages built on `uipack/styles.css` and site CSS. Each has the rule, the number
+to hold it to, and where it came from. UiPack supplies the role tokens (`uipack/styles.css`),
+self-hosted fonts (`uipack/fonts/*`), figures (`uipack`, `uipack/presets`), charts (`uipack/charts`),
+and 3D objects (`uipack/objects`); each site builds its own HTML/CSS page components over those roles.
 
 ## Web style
 
 ### Which style
 
 Site web pages render in Technical, the default style (its values in `src/styles/technical.css`,
-its roles in [docs/system/style.md](system/style.md)); [Motion](specs/motion.md) is the other implemented style. Each other website has its own
-[spec](specs/README.md) that fills the same role contract; UiPack renders one by adding one value
-set in `src/styles`, registering it in `uiStyles`, and testing it. `<WebSurface uiStyle="…">`, `<WebPage uiStyle="…" sections={…}>` and `data-ui-style` on
-any ancestor (set before paint by `styleBootScript()`) select a registered style; omitted, it is
-Technical. A style changes tokens and ornament slots only: the same sections in the page's own
-order, the same hero, boxes and reading order.
+its roles in [docs/system/style.md](system/style.md)); [Motion](specs/motion.md) is the other
+implemented style. Each other website has its own [spec](specs/README.md) that fills the same role
+contract; UiPack renders one by adding one value set in `src/styles`, registering it in `uiStyles`,
+and testing it. Setting `data-ui-style="…"` on `<html>` or any ancestor (set before paint by
+`styleBootScript()` and read by `readStyle()` from `uipack`) selects a registered style; omitted,
+it is Technical. A style changes tokens and ornament slots only: the same sections in the page's
+own order, the same hero, boxes and reading order.
 
 | Style | Use it for | Palette | Faces | Ornaments | Own order (opt-in only) |
 | --- | --- | --- | --- | --- | --- |
@@ -24,70 +27,66 @@ Technical.
 
 ### Section order: the author's layout
 
-`WebPage` renders `sections` in the order the page lists them
-and sets `data-ui-layout="shared"`: the page's own order, hero proof and start-edge alignment,
-whatever the style. Section render functions receive `{ uiStyle, layout, defaults }`; by default
-`defaults` is `{ hero: "demo", align: "start", steps: "cards" }`. `layout="style"` opts into the
-style's own order and defaults (`uiStyles[].prefers` and `.layout`, `data-ui-layout="style"`):
-Technical then puts the figure in the hero and draws steps as numbered rows. Ids a style doesn't
-name are kept, after the ones it does.
+Render sections in the order the page lists them: the page's own order, hero proof and start-edge
+alignment hold in every style. Opting into a style's own sequence and defaults is explicit via
+`sectionOrder(style, available, "style")` and `uiStyles[].layout` from `uipack`: Technical then
+puts the figure in the hero and draws steps as numbered rows. Ids a style doesn't name are kept
+after the ones it does.
 
 ### Figures on a web page
 
-`WebSurface` (and so `WebPage`) gives figures quiet chrome: no Open
-canvas and no legend with fewer than two entries, which belong to articles and docs. `Figure
-chrome="full"` (or `WebSurface figureChrome="full"`) brings them back. A figure takes the page's
-text and label faces, its frame and its radius, and the flow colours stay in the style's palette.
+On a marketing page, keep `Figure` (`uipack`) chrome quiet: omit Open canvas and omit a legend with
+fewer than two entries (those belong to articles and docs). A figure takes the page's text and
+label faces, its frame and its radius, and its flow colours stay in the style's palette.
 
 ### Closing parts
 
-`Proof`, `PricingPlans`, `ClosingCta`, `SiteFooter`, `Brand` and `FeatureGrid
-numbered` are one layout, painted through roles. Use them rather than page CSS, so a style
-built later from a spec paints them without moving them.
+Proof stats, pricing plans, the closing CTA band, footer, wordmark and numbered step cards should
+share one structural layout painted through `--ui-*` role tokens so a style swap changes how they
+look without moving boxes.
 
 ### The nav at phone width
 
-Below 720px `GlassNav` folds its links into a menu, with the brand on
-the start edge and Menu on the end edge. The page's goal stays in the bar as a compact button beside
-Menu (44px touch target, 0.875rem type); only below 340px does it move into the open menu. Keep the CTA label to
-about 20 characters ("Start a free trial") so brand, button and Menu share a 390px bar.
+Below 720px a sticky header folds its links into a menu, with the brand on the start edge and Menu
+on the end edge. Keep the page's goal in the bar as a compact button beside Menu (44px touch target,
+0.875rem type); only below 340px move it into the open menu. Keep the CTA label to about 20
+characters ("Start a free trial") so brand, button and Menu share a 390px bar.
 
 ### Show the product's real output
 
-The largest object above the fold is the product doing its
-job with real-looking rows: never an empty demo panel, a chat box for a product that is not a chat,
-or an icon-in-a-box flow. The parts for it, one layout painted by the treatment roles:
+The largest object above the fold is the product doing its job with real-looking rows: never an
+empty demo panel, a chat box for a product that is not a chat, or an icon-in-a-box flow. Build
+these product-surface patterns in your site's markup, painted with `uipack/styles.css` treatment
+roles:
 
-| Part | Shows |
+| Surface pattern | Shows |
 | --- | --- |
-| `ProductWindow` | A framed product view: window bar, title and status, the output, a footer fact |
-| `DataTable` | Rows with mono heads, rules across every cell, inline bars (`barMax`), one marked row and a worked note |
-| `ScheduleGrid` | People by days (a rota, a calendar): day-off cells, marked cells with a legend; all seven days fit at 390px |
-| `FileTable` | A file's rows as the product reads them (a CSV or export) |
-| `ItemList`, `RecordCard` | Records with a state (needs you, waiting, done); one record's fields |
-| `WorkedExample` | The mechanism as one calculation: input, each rule with its arithmetic, each result (84 covers ÷ 14 = 6 servers) |
-| `BeforeAfter` (or `Proof compare`) | A measured change as two bars to scale |
-| `DemoPlayer` steps mode | No prompt on any step: no composer, the steps as a checklist, a wide result pane holding each step's `screen` (put the parts above in it). The pane is never empty; the last screen is what a still capture shows, so make it the fullest |
+| Framed product window | A framed product view: window bar (`--ui-window-bar`), title and status, the output, a data-source tag on the title row |
+| Data table | Rows with mono heads, rules across every cell (`--ui-perf`), inline bars, one marked row (`--ui-cell-peak`) and a worked note |
+| Schedule grid | People by days (a rota, a calendar): day-off cells, marked cells with a legend; all seven days fit at 390px |
+| File table | A file's rows as the product reads them (a CSV or export) |
+| Item list / record card | Records with an explicit state (needs you, waiting, done — word or shape plus colour); one record's fields |
+| Worked example | The mechanism as one calculation: input, each rule with its arithmetic, each result (84 covers ÷ 14 = 6 servers) |
+| Before / after comparison | A measured change as two bars to scale |
+| Stepped product demo | No fake chat composer when the product isn't chat: steps as a checklist or compact tabs, a wide result pane holding each step's screen. The pane is never empty; the last screen is what a still capture shows, so make it the fullest |
 
-On a marketing page, show the mechanism with `WorkedExample` and real numbers rather than a
-`pipeline` figure; when you do use a preset, boxes widen to fit their labels, `legend` takes your
-own entries or `false`, and icons include `person`, `calendar`, `file`, `table`, `receipt`,
-`phone` and `clock`. In a site starter (`examples/web-starter/App.tsx`), every block is wired with sample rows that you copy and replace with your own words and rows.
+On a marketing page, prefer showing the mechanism with a worked calculation and real numbers or a
+purpose-built `Figure` (`uipack` / `uipack/presets`); when you use a preset, let boxes widen to fit
+their labels, keep legends concise, and use `icons` from `uipack`.
 
 ### Finish rules for every style
 
 Shared finish rules hold in every style: one accent, glow only for selection (no style has an
-ambient glow; `GrainOverlay` and `Aurora` are opt-in components), contrast of 4.5:1 for
-small text in both themes (`test/style-roles.test.tsx`), the finished state under reduced motion,
-and none of the generic-AI tropes: no purple, no gradient blobs, no glass, no emoji icons, no
-rounded-everything.
+ambient glow; grain and aurora layers are opt-in site effects), contrast of 4.5:1 for small text in
+both themes (`test/style-roles.test.tsx`), the finished state under reduced motion, and none of the
+generic-AI tropes: no purple, no gradient blobs, no glass, no emoji icons, no rounded-everything.
 
 ### Performance
 
-(Lighthouse 13.5 mobile, built playground, median of 3, 2026-11-04, `/web`):
-Technical LCP 2.27 s, 101 KB of fonts in 5 files (the same IBM Plex files it ships now; measured
-before the Cyanotype colours), CLS 0. `/web` preloads only the display weight, IBM Plex Sans 600, at
-720px and wider.
+(Lighthouse 13.5 mobile, built Technical reference landing page, median of 3, 2026-11-04):
+Technical LCP 2.27 s, 101 KB of fonts in 5 files (the same IBM Plex files `uipack/fonts/*` ships
+now; measured before the Cyanotype colours), CLS 0. Preload only the display weight, IBM Plex Sans
+600, at 720px and wider.
 
 ### Rule source codes
 
@@ -109,31 +108,30 @@ takes the spec's.
 ## Purpose
 
 1. **One goal per page.** One primary CTA, placed in the hero, in the nav, and again at the end: three
-   placements, one action, one accent colour. Add social proof between them. `CtaButton`
-   `variant="primary"` is the only thing that uses the accent fill. The goal is the reader's next
-   step; an internal approval behind the launch stays in the deck, off the page. (SMWD-5)
+   placements, one action, one accent colour. Add social proof between them. Only the primary CTA
+   uses the filled `--ui-cta-fill` treatment. The goal is the reader's next step; an internal
+   approval behind the launch stays in the deck, off the page. (SMWD-5)
 2. **Show the product working.** A demo-first hero beats decoration. Flashy effects impress other
    developers; customers need proof of value. He is “not trying to impress other designers or win
    awards” (SMWD-6, 4:44), and “most designers design for looks, pro designers design for action”:
-   his prettier redesign made sales drop (SMWD-5, ~12:05). `DemoPlayer` exists for this: prompt,
-   visible actions, result, in under 15 seconds.
+   his prettier redesign made sales drop (SMWD-5, ~12:05). A stepped product walkthrough should show
+   input, visible actions, and real result in under 15 seconds.
 
 ## Visual
 
 3. **One star of the show,** derived from the product story, not stock decoration. Mask it so it never
-   competes with the headline. `StarHero` fades its visual in below the copy and out towards its low start, where the proof's steps and controls sit (those also sit on an opaque surface); `StarChart` takes
-   `values` from your story (the example plots messages handled, 0 → 37). (SMWD-6) For a heavyweight
-   star, use a `uipack/objects` 3D scene: design image concepts first, reuse the hero asset down the
-   page, pause rendering off-screen, and ship a still image on mobile. (CA) The star is the page's
-   one standout moment, the thing a reader remembers: every other section stays quiet around it. A
-   second showpiece (another demo, a second 3D object) competes with the first; move it to its own
-   page or calm it down.
-4. **Visual rhyming.** Repeat one shape motif from the star down the page. `RhymeIcon` draws feature
-   icons from the hero's own curve. (SMWD-6)
+   competes with the headline: fade any hero backdrop in below the copy and out behind controls so
+   interactive steps sit on an opaque surface. (SMWD-6) For a heavyweight star, use a `uipack/objects`
+   3D scene: design image concepts first, reuse the hero asset down the page, pause rendering
+   off-screen, and ship a still image on mobile. (CA) The star is the page's one standout moment, the
+   thing a reader remembers: every other section stays quiet around it. A second showpiece (another
+   demo, a second 3D object) competes with the first; move it to its own page or calm it down.
+4. **Visual rhyming.** Repeat one shape motif from the star down the page (for example, drawing
+   feature icons from the hero's curve or geometry). (SMWD-6)
 5. **Quiet depth.** Noise at 6–8% opacity and glass (backdrop blur 14px, 1px hairline at 12% ink),
    when a page asks for them. Noise is inline SVG `feTurbulence`: no image file, no request.
    Technical's own depth is flat: no grain, a paper nav at 94%, hairlines instead of shadows; grain
-   and glass stay opt-in components. (SMWD-6)
+   and glass stay opt-in site effects. (SMWD-6)
 6. **Hierarchy by opacity, not more colours.** Text at 100% / 87% / 66% of one ink colour
    (Material's high, medium, and low emphasis). (SMWD-6)
 
@@ -143,54 +141,56 @@ takes the spec's.
    2.441, 3.052, 3.815rem. Large headings tighten their leading (1.02 at step 6); tracking follows
    the face (rule 20). Body line-height is 1.5. (SMWD-5)
 8. **12 / 8 / 4 column grid, 8-pt spacing.** Twelve columns at ≥1024px, eight at ≥640px, four below.
-   Every gap and padding is a multiple of 8. `Grid` and `GridItem span={[w, m, n]}` respond to their
-   container, not the viewport. (SMWD-5)
-9. **60 / 30 / 10 colour, 2–3 colours in total.** Neutral 60% (`--web-bg`), secondary 30%
-   (`--web-secondary`), one accent 10% (`--web-accent`) reserved for CTAs and the star. In
+   Every gap and padding is a multiple of 8. Use container queries (`@container`) so grids respond to
+   their container rather than the viewport. (SMWD-5)
+9. **60 / 30 / 10 colour, 2–3 colours in total.** Neutral 60% (`--ui-paper`), secondary 30%
+   (`--ui-surface-2`), one accent 10% (`--ui-accent`) reserved for CTAs and the star. In
    Technical: the cool white sheet, its blue-grey surface-2 and amber. (SMWD-5)
-10. **Contrast of at least 4.5:1 for small text and 3:1 for large text,** in both themes. The unit tests compute this
-    from `web.css` for 66% and 87% text on every surface. (SMWD-5)
+10. **Contrast of at least 4.5:1 for small text and 3:1 for large text,** in both themes. Verify
+    contrast for muted ink (`--ui-ink-2`, `--ui-ink-3`) on every surface (`test/style-roles.test.tsx`
+    checks UiPack's built-in styles). (SMWD-5)
 
 ## Process
 
 11. **Choose the headline font first, then pair it.** Browse Fontshare, uncut.wtf and Fonts In Use; pick the
     display face that carries the brand, then a quiet text face. Technical ships one tested pairing
     in three roles (see [Type roles](#type-roles)); a different pairing belongs to another site's
-    [spec](specs/README.md), or the documented override: set `--web-font-display`
-    (and `--web-display-weight` / `--web-display-tracking`) on `.uipack-web`. (SMWD-6, RN)
+    [spec](specs/README.md), or a site-level override of `--ui-font-display` (and
+    `--ui-display-weight` / `--ui-display-tracking`). (SMWD-6, RN)
 12. **Make a radically different version before refining.** Two or three divergent directions first,
     then polish the winner. (SMWD-6)
 13. **Start from an 80% snippet, then tune it.** 21st.dev, React Bits, Magic UI, Aceternity and Canvas UI give a working
     start; set the design system first, then adjust it with prompts. Prefer SVG over raster. Audit the result (RN's
-    Impeccable pass) before shipping. Widgets (toasts, the command menu, dialogs, sheets, menus) are built from native HTML (`<dialog>`, `<details>`) or site primitives styled with `uipack/styles.css` tokens rather than ad-hoc one-offs. (SMWD-5, RN)
+    Impeccable pass) before shipping. Build UI widgets (toasts, command menus, dialogs, sheets,
+    menus) from native HTML (`<dialog>`, `<details>`) or site primitives styled with
+    `uipack/styles.css` tokens rather than ad-hoc one-offs. (SMWD-5, RN)
 14. **Motion explains change.** Each flashy piece earns its motion: typing shows input, ticks show
     work, the metric falls as it happens, the star draws once. Under `prefers-reduced-motion`, every
-    piece renders its final, complete state (`DemoPlayer` lists all steps and keeps its step tabs, each showing its step's finished frame with nothing moving). The resting state is the
-    finished one in every case: `DemoPlayer` paints its result first and rewinds to play only as it
-    comes into view, and a figure is drawn before its entrance plays, so a capture or a reader who
-    jumps past never sees an empty frame (`static` on either holds the rest). Pointer effects stay off
-    on touch. Scroll reveals use IntersectionObserver and CSS; no GSAP needed. Animate only
-    transform, opacity and filter, and reserve final sizes (`TextScramble` and `NumberTicker` lay the
-    final text under the live one), so nothing shifts. Moving content that runs longer than 5 s
-    gets a Pause control (`Marquee`). (RN, CA)
+    piece renders its final, complete state (a stepped demo keeps its step tabs, each showing its
+    step's finished frame with nothing moving). The resting state is the finished one in every case:
+    a stepped demo paints its result first and rewinds to play only as it comes into view, and a
+    figure is drawn before its entrance plays, so a capture or a reader who jumps past never sees an
+    empty frame (`static` on a `Figure` holds the rest). Pointer effects stay off on touch. Scroll
+    reveals use `IntersectionObserver` and CSS; no GSAP needed. Animate only `transform`, `opacity`
+    and `filter`, and reserve final sizes (for example, laying final text underneath a live scramble
+    or counter), so nothing shifts. Moving content that runs longer than 5 s gets a Pause control. (RN, CA)
 
 ## Ambient motion and backgrounds
 
 15. **One ambient effect per viewport.** Pick one of grain, grid, aurora, masked star or beams per
     screen and let it support the star; two moving backgrounds compete with each other and with the
-    demo. Everything ambient pauses off screen (IntersectionObserver) and holds still under reduced
+    demo. Everything ambient pauses off screen (`IntersectionObserver`) and holds still under reduced
     motion. (SMWD-6, CA)
-16. **Backgrounds sit at low contrast.** Grain 4–8% opacity, grid lines 8% ink, dots 20% ink, and the
-    aurora layer capped at 28% (light) or 34% (dark) through one `--web-aurora-opacity`, so blobs
-    never add up. Text above keeps 4.5:1: the unit tests blend the accent at that cap over the page
-    and check 66% text on it. (SMWD-5, SMWD-6)
+16. **Backgrounds sit at low contrast.** Grain 4–8% opacity, grid lines 8% ink, dots 20% ink, and any
+    aurora layer capped at 28% (light) or 34% (dark) so overlapping blobs never add up. Text above
+    keeps 4.5:1: check blended muted text on the capped layer in both themes. (SMWD-5, SMWD-6)
 17. **Reuse the hero asset down the page.** Carry the star into later sections and let scroll drive a
-    small transform (`ScrollTransform`, `useScrollProgress`), rather than adding new decoration. Beams
-    ride grid lines the way UiPack packets ride connectors: the same idea, rhymed. Keep listeners
-    off while the element is off screen; on mobile a still image is fine. (CA, SMWD-6)
+    small transform, rather than adding new decoration. Beams ride grid lines the way UiPack packets
+    ride connectors: the same idea, rhymed. Keep scroll listeners off while the element is off screen;
+    on mobile a still image is fine. (CA, SMWD-6)
 18. **Hover effects are an enhancement, never the message.** Tilt at most 5°, a magnetic pull of at most 6px,
-    mouse and pen only. Touch and keyboard get an equivalent still state (focus lift, static
-    highlight). In the Technical style, glow stays a selection signal. (RN)
+    mouse and pen only (`@media (hover: hover)`). Touch and keyboard get an equivalent still state
+    (focus lift, static highlight). In the Technical style, glow stays a selection signal. (RN)
 
 ## Type roles
 
@@ -201,56 +201,56 @@ takes the spec's.
 
     | Role | Token | Face | Weights | Jobs |
     | --- | --- | --- | --- | --- |
-    | Display | `--web-font-display` | IBM Plex Sans | 600 (24 KB) | Headings at steps 4–6, the hero, big numbers (`NumberTicker`, the DemoPlayer metric, prices), the stamp; the same face and weight as slide and figure titles |
-    | Text | `--web-font-text` (alias `--web-font-sans`) | IBM Plex Sans | 400 / 500 / 600 (22 + 24 + 24 KB) | Body, subheads, buttons, nav, headings at steps 0–3 |
-    | Mono | `--web-font-mono` | IBM Plex Mono | 400 / 600 (15 + 16 KB) | Eyebrows, labels, step numbers, addresses, data, code, metadata; a 0.6em advance, the width diagrams and controls are authored for |
+    | Display | `--ui-font-display` | IBM Plex Sans | 600 (24 KB) | Headings at steps 4–6, the hero, big numbers (hero metrics, prices, the stamp); the same face and weight as slide and figure titles |
+    | Text | `--ui-font-text` | IBM Plex Sans | 400 / 500 / 600 (22 + 24 + 24 KB) | Body, subheads, buttons, nav, headings at steps 0–3 |
+    | Mono | `--ui-font-label` | IBM Plex Mono | 400 / 600 (15 + 16 KB) | Eyebrows, labels, step numbers, addresses, data, code, metadata; a 0.6em advance, the width diagrams and controls are authored for |
 
     Why this pairing: one grotesk family for headings and copy keeps page, slide and figure titles
     in one voice, and the mono's fixed advance keeps labels, IDs and controls on the widths the
     figures are drawn for. Plex Sans and Plex Mono are already the owner's site faces.
 
-20. **The face role is decided by size.** `Heading` steps 4–6 (39, 49, 61px; one step smaller in
-    narrow containers) use the display role at its one weight (`--web-display-weight: 600`, faux
-    bold off) with `--web-display-tracking: -0.01em` and leading 1.1 / 1.05 / 1.02. Steps 0–3 use
+20. **The face role is decided by size.** Headings at steps 4–6 (39, 49, 61px; one step smaller in
+    narrow containers) use the display role at its one weight (`--ui-display-weight: 600`, faux
+    bold off) with `--ui-display-tracking: -0.01em` and leading 1.1 / 1.05 / 1.02. Steps 0–3 use
     the text role at 600, except step 3 at 500; their tracking runs −0.015em (step 3) to 0. In
     narrow containers steps 6 and 5 drop one step, and the hero scales between 39 and 49px with its
-    container (`11.5cqi`). `typeRole(step)` and `typeMetrics(step)` return the same rule in code.
-    Use `<em>` in a display headline for the one phrase that matters: Technical sets it in ink over
-    an amber underline (gold in dark), never a synthesised italic.
+    container (`11.5cqi`). Use `<em>` in a display headline for the one phrase that matters:
+    Technical sets it in ink over an amber underline (gold in dark), never a synthesised italic.
 
 21. **Swap without a jump.** Each face has a local fallback (`IBM Plex Sans Fallback` on Arial,
     `IBM Plex Mono Fallback` on Courier New, with Liberation equivalents) scaled with `size-adjust`
     to the web font's average character width, with its ascent and descent overridden, so lines
-    wrap in the same places before and after the swap. `NumberTicker` lays its count over the final
-    value, so a changing number never shifts its line. Pass `face="inherit"` for a number inside a
-    sentence. The match is by average width, not per string, so wide layouts also preload the
-    display face (rule 30).
+    wrap in the same places before and after the swap. Animated number counters lay their live count
+    over the final value so a changing number never shifts its line; inherit the surrounding face for
+    a number inside a sentence. The match is by average width, not per string, so wide layouts also
+    preload the display face (rule 30).
 
 ## Smooth scrolling
 
-22. **Ease the wheel, keep the real scroll.** `SmoothScroll` is opt-in and eases only a fine
-    pointer's wheel, moving the page's real scroll position, so sticky elements, scroll events and
-    anchors keep working; touch, keyboard and reduced motion stay native. When it is on, what stays
-    native, delta units, anchors and the API: [Smooth scrolling](web-smooth-scroll.md).
+22. **Ease the wheel, keep the real scroll.** Any site-level smooth-scroll helper must be opt-in and
+    ease only a fine pointer's wheel, moving the page's real scroll position so sticky elements,
+    scroll events and anchors keep working; touch, keyboard and reduced motion stay native. When it
+    is on, what stays native, delta units, anchors and the controller contract:
+    [Smooth scrolling](web-smooth-scroll.md).
 
 ## Discoverability
 
-How the page is found, read and quoted by search and answer engines. The helpers and the measured
+How the page is found, read and quoted by search and answer engines. The patterns and measured
 numbers are in [web discoverability](web-discoverability.md).
 
 23. **The words are in the HTML.** Every headline, demo step, stat and answer is text in the
     server-rendered HTML, once; animation decorates it after mount. Google renders JavaScript but
-    recommends server-side or pre-rendering because not all bots run it. `TextScramble` and
-    `NumberTicker` render their final text once until mounted, `DemoPlayer` always carries a
-    transcript of every step and its result, `Marquee` adds its loop copy after mount, and nothing
+    recommends server-side or pre-rendering because not all bots run it. Text scrambles and number
+    counters render their final text once until mounted, a stepped demo always carries a transcript
+    of every step and its result in the HTML, marquees add their loop copy after mount, and nothing
     that matters lives in canvas or `::before`. (GS)
 24. **One h1, real headings, real links.** The hero title is the page's only `h1`; sections are
-    `h2`, cards and questions `h3`, with no skipped level (`Heading level` 1–6, `size` separate).
-    Anything that navigates is an `<a href>`. (GS)
+    `h2`, cards and questions `h3`, with no skipped level (keep visual size independent from semantic
+    heading level). Anything that navigates is an `<a href>`. (GS)
 25. **A real head.** A unique title (specific first, brand last, under about 60 characters), a
     one- or two-sentence description, an absolute canonical without view-state parameters, and
-    Open Graph and Twitter tags: `pageMeta`. Put it in the server HTML; a canonical set by
-    JavaScript must match the HTML one. (GS)
+    Open Graph and Twitter tags. Put them in the server HTML; a canonical set by JavaScript must
+    match the HTML one. (GS)
 26. **Markup says only what the page shows.** JSON-LD describes visible content: the offer carries
     the Pricing section's price, the FAQ markup is built from the visible questions, and ratings
     appear only if real ones are on the page. Structured data is not required for AI features, and
@@ -259,7 +259,7 @@ numbers are in [web discoverability](web-discoverability.md).
 27. **Answers stand alone.** Each FAQ answer's first sentence answers the question and names the
     product instead of "it", so it reads correctly when quoted on its own. Write for people: Google
     says chunking or rewriting pages for AI is unnecessary. (GS)
-28. **State a stance for every AI crawler.** robots.txt names each search, user-triggered and
+28. **State a stance for every AI crawler.** `robots.txt` names each search, user-triggered and
     training crawler in its own group with a comment; default allow-all for marketing pages,
     search-only for original writing. A crawler obeys only the most specific group that names it,
     so private paths repeat in every group. Google-Extended does not affect Google Search or AI
@@ -268,37 +268,37 @@ numbers are in [web discoverability](web-discoverability.md).
     indexable URLs with `lastmod` from real changes (Google ignores priority and changefreq).
     `llms.txt` follows llmstxt.org; Google Search does not read it, other tools may. (GS, LLMS)
 30. **Fast by default: LCP ≤ 2.5 s, CLS ≤ 0.1, INP ≤ 200 ms.** Preload only the hero's display
-    face, and only where the swap moves something (`fontPreloads({ media })`): every preload
-    competes with the page's own first requests. Motion waits until it is in view. Mark sections
-    below the last in-page anchor `lazyRender` (content-visibility: auto); the content stays in the
-    DOM. (WD)
+    face, and only where the swap moves something (`media="(min-width: 720px)"`): every preload
+    competes with the page's own first requests. Motion waits until it is in view. Apply
+    `content-visibility: auto` only to sections below the last in-page anchor; the content stays in
+    the DOM. (WD)
 
-## Components against the rules
+## Site patterns against the rules
 
-| Component | Rules |
+Checklist mapping each site-level web pattern to the numbered rules above:
+
+| Pattern | Rules & constraints |
 | --- | --- |
-| `DemoPlayer` | 2, 14, 23; Pause/Replay/step tabs at 44px; rests on the result, autoplays from the start only in view and settles back on the result if scrolled away mid-play; under reduced motion the step tabs stay (each shows its finished frame) and Pause/Replay go; `static` holds the result with no controls; transcript of every step in the HTML |
-| `StarHero`, `StarChart`, `NoiseLayer` | 3, 5, 6 |
-| `SpotlightCard` | 14; off for `hover: none` and reduced motion; keyboard focus shows it |
-| `RevealText` | 14, 23; text stays in the DOM, visible without JavaScript; units keep their spaces |
-| `Eyebrow`, `Heading`, `Subhead`, `Body` | 6, 7, 19, 20, 24; `Heading` levels 1–6 |
-| `CtaButton`, `GlassNav` | 1, 5, 9; GlassNav keeps a compact CTA beside Menu on a phone (into the menu only below 340px) |
-| `Proof` | 6, 23, 24; the lead number with its denominator and meter, ruled stats, a named quote with drawn marks |
-| `PricingPlans` | 1, 8, 26; two or three plans fill the column, a single plan keeps a card's 36rem measure; features and an optional button per card (leave it off when the closing band holds the page's one action), the featured plan gets the accent |
-| `ClosingCta` | 1, 9, 24; the third CTA on the style's band roles |
-| `SiteFooter`, `Brand` | 24; the page ends on a footer; the wordmark is set in the display face |
-| `Section`, `FeatureGrid`, `Grid`, `RhymeIcon` | 4, 8, 24, 30 (`Section lazyRender`); `FeatureGrid numbered` for steps |
-| `Reveal`, `TextScramble`, `NumberTicker` | 14, 21, 23; final text reserves the space; screen readers get the final value; server HTML has it once |
-| `SmoothScroll`, `useSmoothScroll`, `createSmoothScroll`, `smoothScrollTo` | 14, 22; off on touch and under reduced motion |
-| `Marquee` | 14, 15, 23; Pause button, pauses on hover, focus and off screen; inert duplicate added after mount; static row under reduced motion |
-| `TiltCard`, `MagneticButton` | 18 |
-| `ScrollTransform`, `useScrollProgress`, `useInView` | 17; midpoint under reduced motion |
-| `withViewTransition` | 14; falls back to an instant update without the API or under reduced motion |
-| `withPaintTransition` | 14; same fallback; its keyframe `<style>` and the `theme-switching` class on `<html>` are removed when the transition finishes |
-| `GrainOverlay`, `DotGrid`, `LineGrid`, `Aurora`, `MaskedStar`, `BeamLines`, `BackgroundFrame` | 5, 15, 16, 17 |
-| `DriftingGutters` | 15, 16; fixed and page-level, hidden below `minViewport` (1280), still under reduced motion, absent in print |
-| `FAQ` | 24, 26, 27; `h3` questions, FAQPage JSON-LD from the same items |
-| `pageMeta`, `HeadTags`, `useHead`, `headTagsToHtml` | 25 |
-| `JsonLd`, `jsonLd`, `organization`, `webSite`, `offer`, `softwareApplication`, `product`, `faqPage`, `breadcrumbList`, `article` | 26; safe serialisation |
-| `buildCrawlFiles`, `robotsTxt`, `sitemapXml`, `llmsTxt`, `AI_CRAWLERS`, `rssFeed` | 28, 29 |
-| `fontPreloads` | 21, 30 |
+| Stepped product demo | 2, 14, 23; Pause/Replay/step tabs at 44px; rests on the result, autoplays from the start only in view and settles back on the result if scrolled away mid-play; under reduced motion keep the step tabs (each showing its finished frame) and drop Pause/Replay; hold the result statically with no controls when static; include a transcript of every step in the HTML |
+| Split hero & visual star | 3, 5, 6; mask backdrops below copy, keep controls on opaque surfaces |
+| Spotlight / hover cards | 14; off for `hover: none` and reduced motion; keyboard focus shows an equivalent highlight |
+| Animated text reveals | 14, 23; text stays in the DOM, visible without JavaScript; line units keep whitespace between them |
+| Headings & body copy | 6, 7, 19, 20, 24; semantic `h1`–`h6` decoupled from visual size |
+| Primary CTA & sticky nav | 1, 5, 9; keep a compact CTA beside Menu on a phone (into the menu only below 340px) |
+| Proof & stat blocks | 6, 23, 24; lead number with denominator and meter, ruled stats, named quote with drawn marks |
+| Pricing cards | 1, 8, 26; two or three plans fill the column, a single plan keeps a 36rem measure; optional per-card button (leave off when the closing band holds the page's one action); featured plan gets the accent |
+| Closing CTA band | 1, 9, 24; the third CTA on the style's `--ui-band-*` roles |
+| Site footer & wordmark | 24; ends the page on a footer aligned to the content column; wordmark set in the display face |
+| Container grid & sections | 4, 8, 24, 30 (`content-visibility: auto` only below the last anchor); numbered step cards |
+| Text scramble & number ticker | 14, 21, 23; final text reserves the space; screen readers get the final value; server HTML holds it once |
+| Smooth wheel scroll helper | 14, 22; opt-in, fine pointer only, off on touch and under reduced motion |
+| Marquee | 14, 15, 23; Pause button, pauses on hover, focus and off screen; inert duplicate added after mount; static row under reduced motion |
+| Tilt card & magnetic pull | 18; mouse/pen only, ≤5° tilt, ≤6px pull, still focus fallback |
+| Scroll-driven transforms | 17; listeners off when off screen; resting midpoint under reduced motion |
+| View & theme transitions | 14; fall back to instant updates without the View Transitions API or under reduced motion; clean up temporary `<style>` / switching classes on finish |
+| Ambient backgrounds (grain, grids, aurora, beams) | 5, 15, 16, 17; one per viewport, low contrast, paused off screen |
+| Drifting gutters | 15, 16; fixed and page-level, hidden below 1280px, still under reduced motion, absent in print |
+| FAQ | 24, 26, 27; `h3` questions (or native `<details>`), `FAQPage` JSON-LD generated from the same items |
+| Head tags & font preloads | 21, 25, 30; server-rendered meta, absolute canonical, preload display face only |
+| Structured data (`application/ld+json`) | 26; safe script escaping (`<`, `>`, `&`, U+2028, U+2029), visible facts only |
+| Crawl files (`robots.txt`, `sitemap.xml`, `llms.txt`, RSS) | 28, 29; explicit per-crawler groups, honest `lastmod` / `lastBuildDate` |

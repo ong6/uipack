@@ -24,6 +24,6 @@ Not settable anywhere: keyboard and touch support for every interaction, persist
 selection that does not rely on colour alone, links that stay links, and the component behaviour
 each part documents.
 
-`scripts/check-spec.ts` holds a spec to this table where it can: every page type in `pages:` has a
-layout, every picked look exists and is offered, the Writing style table has its rows, and a spec
-never sets a value a fixed look it picks owns.
+Review every spec against this table: every page type in `pages:` must have a layout, every picked
+look must exist, the Writing style table must have all five rows, and a spec must never override a
+value owned by a fixed look.

@@ -2,15 +2,15 @@
 
 How a page built with `uipack/styles.css` and site primitives gets found, read and quoted: by search engines, by answer
 engines (ChatGPT search, Perplexity, Claude, Google AI Overviews and AI Mode), and by people on a
-slow phone. The components handle what they can; this page lists what is left to the page author,
-the helpers for it, and the numbers measured on the `/web` demo.
+slow phone. This page lists the checks every site should hold itself to, the server-HTML patterns
+that prevent crawler blind spots, and the crawler policy defaults.
 
 What the sources agree on: answer engines retrieve from an index and quote pages they can fetch,
 so the basics decide visibility. Google says AI Overviews and AI Mode have "no additional
 technical requirements" beyond being indexed and eligible for a snippet, and that llms.txt files,
 "chunking" and AI-only rewrites are not needed for Google Search ([AI features][g-ai],
-[AI optimization guide][g-aio]). The kit therefore spends its effort on real text in the HTML, a
-correct head, honest structured data, an explicit crawler policy and a fast first view.
+[AI optimization guide][g-aio]). Spend effort on real text in the HTML, a correct head, honest
+structured data, an explicit crawler policy and a fast first view.
 
 The detail is split by topic:
 
@@ -26,40 +26,39 @@ A site page is ready to be found and quoted when:
 
 | # | Check | How |
 | --- | --- | --- |
-| 1 | Every headline, demo step, stat and answer is **text in the server HTML**, not only in animation frames, canvas or `::before`. | Server-render or pre-render the page. The animated components already put their final text in the HTML (see [the audit](#component-audit)). |
-| 2 | **One `h1`** (the hero title), then `h2` per section and `h3` per card or question, with no skipped levels. | `StarHero` renders the `h1`; `Section` titles are `h2`; `FeatureGrid` and `FAQ` items are `h3`. `Heading level` goes to 6; `size` is separate from level. |
-| 3 | **Links are links.** Navigation and CTAs that go somewhere are `<a href>`. | `CtaButton href`, `GlassNav links`, `FeatureGrid` `href`. |
-| 4 | **A real head**: unique title, description, absolute canonical without view-state parameters, Open Graph and Twitter tags; links to the Markdown twin, `llms.txt` and the feed where the site has them. | `pageMeta()` → `HeadTags` (server) or `useHead` (client) or `headTagsToHtml` (static). |
-| 5 | **JSON-LD for what the page shows**: the organisation, the site, the product with the Pricing section's offer, the FAQ. Nothing invisible, no invented ratings. | `organization` (or `person` for a personal site), `webSite`, `softwareApplication` / `product` + `offer`, `faqPage`, `breadcrumbList`, `article`, `jsonLd`, `<JsonLd>`. |
-| 6 | **Answers that stand alone**: each FAQ answer's first sentence answers the question and names the product instead of "it". | `<FAQ items>`; visible text and FAQPage JSON-LD come from the same array. |
-| 7 | **robots.txt with a stance per AI crawler**, `sitemap.xml` with accurate `lastmod`, and (optionally) `llms.txt` and an RSS feed. | `buildCrawlFiles()`, or `scripts/build-crawl-files.ts`; `rssFeed()` ([crawl files](web-discoverability/crawl-files.md)). |
-| 8 | **Fast first view**: LCP ≤ 2.5 s, CLS ≤ 0.1, INP ≤ 200 ms at the 75th percentile ([web.dev][wd-cwv]). | Preload only the hero's display face (`fontPreloads`), keep motion idle until in view (it is), use `Section lazyRender` low on the page. |
+| 1 | Every headline, demo step, stat and answer is **text in the server HTML**, not only in animation frames, canvas or `::before`. | Server-render or pre-render the page. Ensure animated UI pieces output their final text once in SSR HTML (see [the HTML audit](#server-html-audit)). |
+| 2 | **One `h1`** (the hero title), then `h2` per section and `h3` per card or question, with no skipped levels. | Keep visual font size independent from semantic heading level (`h1`–`h6`). |
+| 3 | **Links are links.** Navigation and CTAs that go somewhere are `<a href>`. | Never fake navigation with `<div onClick>` or `<button>`. |
+| 4 | **A real head**: unique title, description, absolute canonical without view-state parameters, Open Graph and Twitter tags; links to the Markdown twin, `llms.txt` and the feed where the site has them. | Emit in server HTML (framework metadata API or static `<head>` template); see [Head and structured data](web-discoverability/head-and-structured-data.md). |
+| 5 | **JSON-LD for what the page shows**: the organisation or person, the site, the product with the Pricing section's offer, the FAQ. Nothing invisible, no invented ratings. | Emit a safely escaped `<script type="application/ld+json">` graph from visible page data. |
+| 6 | **Answers that stand alone**: each FAQ answer's first sentence answers the question and names the product instead of "it". | Generate visible FAQ markup (`h3` or native `<details>`) and `FAQPage` JSON-LD from the same array. |
+| 7 | **robots.txt with a stance per AI crawler**, `sitemap.xml` with accurate `lastmod`, and (optionally) `llms.txt` and an RSS feed. | Generate in your site's build script or route handlers ([crawl files](web-discoverability/crawl-files.md)). |
+| 8 | **Fast first view**: LCP ≤ 2.5 s, CLS ≤ 0.1, INP ≤ 200 ms at the 75th percentile ([web.dev][wd-cwv]). | Preload only the hero's display face (`uipack/fonts/*`), keep motion idle until in view, and apply `content-visibility: auto` only to sections below the last in-page anchor. |
 
-## Component audit
+## Server-HTML audit
 
 Crawlers that do not run JavaScript read the HTML as served; Google renders JavaScript but still
 recommends server-side or pre-rendering because "not all bots can run JavaScript"
-([JavaScript SEO basics][g-js]). Each animated component was rendered with `renderToString` and
-checked for its final text (`test/web-seo.test.tsx`).
+([JavaScript SEO basics][g-js]). Verify animated site components with `renderToString` (or an SSR
+snapshot) to avoid these common failure modes:
 
-| Component | Before | After |
+| Pattern | Failure mode | Fix |
 | --- | --- | --- |
-| `TextScramble` | Server HTML held the text twice: a transparent ghost plus the live layer. Text extraction read "Forty in. Three left. Forty in. Three left." | Server HTML and the first client render hold the text once, visible. The live (aria-hidden) layer is added after mount, over the ghost, which stays the accessible text. |
-| `NumberTicker` | Same duplication ("37 37"). | Final value once, visible, until mounted; then counts as before. |
-| `DemoPlayer` | Server HTML was frame 0 only: the first prompt and the starting metric (40). Later steps, the actions and the result (3) existed only after playback. | A transcript of every step, prompt and action and the final result is always in the HTML: visible under reduced motion ("Demo steps"), visually hidden otherwise ("Demo transcript"), so screen readers get the whole demo too. |
-| `RevealText` (`lines`) | Line units had no whitespace between them, so extracted text ran lines together ("…coffee.It leaves…"). | A space between every unit; block lines collapse it visually. Words were already fine, and the text was already visible without JavaScript. |
-| `Marquee` | Server HTML listed every item twice (the loop copy is aria-hidden and inert, but still text). | The loop copy is added after mount; server HTML lists each item once. |
-| `Heading` | Levels 1–4 only. | Levels 1–6. |
-| `StarHero`, `Section`, `FeatureGrid`, `GlassNav`, `CtaButton` | Already correct: one `h1`, `h2`/`h3`, real `<a href>`, decorative SVG `aria-hidden`. | Unchanged; covered by a test. |
-| Backgrounds, `StarChart`, `RhymeIcon` | Decorative only (`aria-hidden`), sized by `viewBox` and CSS or explicit `width`/`height`; `::before`/`::after` hold only `content: ""` decoration. | Unchanged. |
+| Text scramble | Server HTML holds the text twice: a transparent ghost plus the live layer. Text extraction reads "Forty in. Three left. Forty in. Three left." | Server HTML and the first client render hold the text once, visible. Mount the live (`aria-hidden`) layer after hydration over the ghost, which stays the accessible text. |
+| Number ticker | Same duplication ("37 37"). | Render the final value once, visible, until mounted; then count up. |
+| Stepped product demo | Server HTML only contains frame 0: the first step and starting metric. Later steps, actions and the final result exist only after playback. | Keep a transcript of every step, action and the final result in the HTML: visible under reduced motion, visually hidden otherwise, so crawlers and screen readers get the whole demo. |
+| Line-by-line reveal | Line spans have no whitespace between them, so extracted text runs lines together ("…coffee.It leaves…"). | Keep a real space between every wrapped line unit; block layout collapses it visually while text extraction preserves spaces. |
+| Marquee | Server HTML lists every item twice (the loop copy is `aria-hidden` and `inert`, but still in raw text). | Add the loop duplicate only after client mount; server HTML lists each item once. |
+| Headings & links | Skipped heading levels or `<button>` used for page navigation. | One `h1`, sequential `h2`/`h3`, real `<a href>`, and decorative SVGs marked `aria-hidden="true"`. |
+| Decorative visuals | Unsized canvases or text hidden in CSS `::before`/`::after`. | Size SVGs by `viewBox` and CSS or explicit `width`/`height`; keep `::before`/`::after` purely decorative (`content: ""`). |
 
-UiPack's components render SVG or plain HTML rather than raster images, so there is no `<img>` to size; give your own images
+UiPack's figure components render SVG or plain HTML rather than raster images, so there is no `<img>` to size; give your own images
 `width` and `height` (or `aspect-ratio`) so they reserve their box.
 
 ## AI crawler stance
 
-`buildCrawlFiles` names each crawler explicitly, whatever the policy, so the file documents the
-decision. The default is **allow-all**.
+Name each crawler explicitly in `robots.txt`, whatever the policy, so the file documents the
+decision. The default for marketing pages is **allow-all**.
 
 | Agent | Operator | Purpose | allow-all | search-only | What blocking it changes |
 | --- | --- | --- | --- | --- | --- |
@@ -86,19 +85,14 @@ control, and user-triggered agents may not follow it.
 
 ## Limits
 
-- The playground is a client-rendered SPA, so its raw HTML has none of this; the e2e tests read the
-  rendered DOM. A real page must be server-rendered or pre-rendered for checks 1, 4 and 5
-  to reach crawlers that do not run JavaScript.
-- The playground's `index.html` carries `<meta name="robots" content="noindex">`. The deployed
-  docs site (`npm run build:site`, `playground/site.ts`) writes one file per route: docs pages drop
-  it and get a canonical, while the Tidy page (`/web`, an illustrative product) and 404.html keep
-  it, so the demo never gets indexed. The site's root robots.txt, sitemap.xml and llms.txt describe
-  the docs; this page shows Tidy's own under "View generated". A real page sets `robots` through
-  `pageMeta` only for previews.
-- The demo page has no `og:image`. Social previews fall back to a summary card.
+- Client-only SPAs do not expose raw HTML to non-JS crawlers; a public site should server-render or
+  pre-render every indexable route so checks 1, 4 and 5 arrive in the initial HTML.
+- Staging previews and non-public docs (such as `ui.junxiong.dev`, which sends `X-Robots-Tag:
+  noindex`) should explicitly block indexing rather than relying on `robots.txt` alone.
+- Social previews fall back to a summary card unless you publish an explicit `og:image` (1200×630).
 - The FAQ JSON-LD no longer earns a Google rich result; it is kept for other consumers.
-- `DemoPlayer`'s transcript holds step text, prompts, actions and the final metric, not the
-  `screen` React nodes (the rich result rows), which still appear only after playback.
+- In a stepped product demo, make sure rich result rows or key numbers appear in the HTML
+  transcript as well as the interactive screen.
 
 ## Sources
 

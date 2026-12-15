@@ -15,42 +15,45 @@ with the [example landing page](../examples/landing-page.md).
 
 ## Section order
 
-The order the example renders (`WebPage sections`, generated from `playground/tidyFacts.ts`), with
-the site primitives each section is built from (`pipeline` is from `uipack/presets`):
+The default section sequence for a product landing page, built with `uipack/styles.css` role tokens,
+your site's own HTML/CSS primitives, and `uipack` / `uipack/presets` where a working figure is shown:
 
-<!-- generated:web-section-order -->
-- Above the sections, the nav: `GlassNav`, `CtaButton`, `JsonLd`.
+- Above the sections, the nav: sticky header with brand mark, section links, the primary CTA (`<a href>`), and JSON-LD `<script type="application/ld+json">`.
 
-1. **Hero** (`hero`): `StarHero`, `CtaButton`, `ProductWindow`, `ItemList`
-2. **Steps** (`how`): `Section`, `FeatureGrid`
-3. **Mechanism** (`mechanism`): `Section`, `pipeline`
-4. **Demo** (`demo`): `Section`, `DemoPlayer`
-5. **Proof** (`proof`): `Section`, `Proof`, `RevealText`, `NumberTicker`
-6. **FAQ** (`faq`): `FAQ`
-7. **Pricing** (`pricing`): `Section`, `PricingPlans`
-8. **Closing** (`closing`): `ClosingCta`
+1. **Hero** (`hero`): split 5/7 layout with eyebrow, `h1` claim, subhead, primary CTA, and a framed preview of the product's real output (item rows, data table, or product shot)
+2. **Steps** (`how`): three numbered step cards or rows
+3. **Mechanism** (`mechanism`): a working diagram (`pipeline` from `uipack/presets` or a custom `Figure` from `uipack`) or worked calculation
+4. **Demo** (`demo`): stepped product walkthrough showing real screens (resting on the finished state, with a full HTML transcript)
+5. **Proof** (`proof`): measured facts with baselines, a caveat line, and a named quote
+6. **FAQ** (`faq`): visible question/answer list (`h3` questions or native `<details>`) sharing one data source with `FAQPage` JSON-LD
+7. **Pricing** (`pricing`): one to three plan cards with one featured plan carrying the page's goal
+8. **Closing** (`closing`): full-bleed inverted band repeating the claim, primary CTA, and reassurance line
 
-- Below them, the footer: `SiteFooter`, `Brand`.
-<!-- /generated -->
+- Below them, the footer: brand mark, links, fine print.
 
 Keep the order unless the content needs another; a deviation never drops the hero's real product
-output. A style's own order is opt-in ([landing layout, Order](../system/layout/landing.md#order)).
+output. A style's own order is opt-in via `sectionOrder` ([landing layout, Order](../system/layout/landing.md#order)).
 
 ## Steps
 
 1. **Write the goal.** One primary action, the reader's own next step. Its label goes on every
-   primary `CtaButton`: the hero, the nav and `ClosingCta`.
+   primary CTA button: the hero, the nav and the closing band.
 2. **Write the hero.** What changed for the reader, with scope; the subhead says how. Put the
-   product's real output in the hero (`ProductWindow` with an `ItemList` or `DataTable`, or a
-   `ProductShot` for a physical product).
+   product's real output in the hero (a framed item list or data table, or a product shot for a
+   physical product).
 3. **Write each section head** in plain words naming what the reader gets; the supporting line
    carries the number, once.
-4. **Show the mechanism** with a working figure (a preset such as `pipeline`), and the product's
-   screens with `DemoPlayer` steps.
-5. **Prove it** with `Proof`: measured facts with their baselines, a `caveat` line, a named quote.
-6. **Answer objections** with `FAQ`; its text and structured data share one source.
-7. **Price it** with `PricingPlans`: one plan `featured`, each button saying what its click does.
-8. **Publish a head**: `pageMeta`, the JSON-LD builders and `buildCrawlFiles`.
+4. **Show the mechanism** with a working figure (a preset such as `pipeline` from `uipack/presets`,
+   or a worked calculation with real numbers), and walk through the product's screens in a stepped
+   demo that rests on its fullest frame.
+5. **Prove it** with measured facts and their baselines, a caveat line, and a named quote.
+6. **Answer objections** in the FAQ; keep the visible copy and `FAQPage` JSON-LD generated from the
+   same array of questions and answers.
+7. **Price it** with one to three plan cards: mark one plan as featured, and make each button label
+   state what clicking it does.
+8. **Publish a head and crawl files**: unique title, description, canonical, Open Graph tags,
+   honest JSON-LD, `robots.txt`, `sitemap.xml` and optional `llms.txt` from your site's build or
+   route handlers ([web discoverability](../web-discoverability.md)).
 
 ## Before you ship
 
