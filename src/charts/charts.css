@@ -2038,7 +2038,8 @@
 }
 
 .uipack-series__stage {
-  padding: 10px 8px 4px;
+  position: relative;
+  padding: 10px 8px 6px;
   background: var(--lc-surface);
 }
 
@@ -2049,6 +2050,11 @@
   touch-action: pan-y;
   user-select: none;
   cursor: crosshair;
+}
+
+.uipack-series--compact .uipack-series__ytick,
+.uipack-series--compact .uipack-series__xtick {
+  font-size: 13.5px;
 }
 
 .uipack-series__svg:focus-visible {
@@ -2071,7 +2077,7 @@
 .uipack-series__xtick {
   fill: var(--lc-subtle);
   font-family: var(--lc-mono);
-  font-size: 11px;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -2083,6 +2089,25 @@
 .uipack-series__xtick-mark {
   stroke: var(--lc-line);
   stroke-width: 1;
+}
+
+.uipack-series__path--dim,
+.uipack-series__area--dim,
+.uipack-series__dot--dim {
+  opacity: 0.22;
+}
+
+.uipack-series__datum--dim {
+  opacity: 0.45;
+}
+
+.uipack-series__datum--focus {
+  color: var(--lc-fg);
+}
+
+.uipack-series__datum--focus .uipack-series__datum-name {
+  color: var(--lc-fg);
+  font-weight: 600;
 }
 
 .uipack-series__crosshair {
@@ -2116,7 +2141,7 @@
   align-items: center;
   gap: 7px;
   padding: 5px 10px;
-  min-height: 30px;
+  min-height: 32px;
   border: 1px solid var(--lc-line);
   border-radius: var(--lc-radius);
   background: var(--lc-surface);
@@ -2124,23 +2149,28 @@
   font-family: var(--lc-mono);
   font-size: 12px;
   line-height: 1.2;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
-  transition: opacity 120ms ease, border-color 120ms ease, background-color 120ms ease;
 }
 
 .uipack-series__pill--static {
   cursor: default;
 }
 
-.uipack-series__pill:hover:not(.uipack-series__pill--static) {
-  border-color: var(--lc-fg);
-  background: var(--lc-surface-2);
-}
-
 .uipack-series__pill[aria-pressed="false"] {
-  opacity: 0.44;
   background: transparent;
   border-style: dashed;
+  color: var(--lc-muted);
+}
+
+.uipack-series__pill[aria-pressed="false"] .uipack-series__swatch {
+  opacity: 0.45;
+}
+
+.uipack-series__pill[data-focused="true"] {
+  border-color: var(--lc-fg);
+  background: var(--lc-surface-2);
 }
 
 .uipack-series__pill:focus-visible,
@@ -2152,19 +2182,71 @@
 .uipack-series__reset {
   margin-left: auto;
   padding: 5px 10px;
-  min-height: 30px;
+  min-height: 32px;
   border: 1px solid var(--lc-line);
   border-radius: var(--lc-radius);
   background: transparent;
   color: var(--lc-muted);
   font-family: var(--lc-mono);
-  font-size: 11px;
+  font-size: 12px;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
 }
 
-.uipack-series__reset:hover {
-  color: var(--lc-fg);
-  border-color: var(--lc-fg);
+@media (hover: hover) and (pointer: fine) {
+  .uipack-series__pill:hover:not(.uipack-series__pill--static) {
+    border-color: var(--lc-fg);
+    background: var(--lc-surface-2);
+  }
+  .uipack-series__reset:hover {
+    color: var(--lc-fg);
+    border-color: var(--lc-fg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .uipack-series__path,
+  .uipack-series__area,
+  .uipack-series__dot,
+  .uipack-series__datum {
+    transition: opacity 160ms ease, stroke-width 160ms ease;
+  }
+  .uipack-series__pill,
+  .uipack-series__reset {
+    transition: color 140ms ease, border-color 140ms ease, background-color 140ms ease, transform 140ms ease;
+  }
+  .uipack-series__pill:active:not(.uipack-series__pill--static),
+  .uipack-series__reset:active {
+    transform: scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uipack-series,
+  .uipack-series * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .uipack-series__pill,
+  .uipack-series__reset {
+    min-height: 44px;
+    padding: 8px 12px;
+  }
+}
+
+@media (max-width: 640px) {
+  .uipack-series__legend {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 10px 28px 10px 12px;
+    mask-image: linear-gradient(to right, currentColor 88%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, currentColor 88%, transparent 100%);
+  }
 }
 
 .uipack-series__footer {

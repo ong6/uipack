@@ -1,6 +1,8 @@
 import {
+	useEffect,
 	useId,
 	useMemo,
+	useRef,
 	useState,
 	type KeyboardEvent,
 	type PointerEvent,
@@ -52,6 +54,8 @@ export interface SeriesChartProps {
 	height?: number;
 	/** Enable clicking legend chips to toggle individual series (default true). */
 	interactiveLegend?: boolean;
+	/** Optional externally highlighted series ID (e.g. hovered row in an adjacent table). */
+	highlightedId?: string | null;
 	/** Accessible label for the SVG plot. */
 	ariaLabel?: string;
 	className?: string;
@@ -66,11 +70,11 @@ const DEFAULT_PALETTE = [
 	"var(--ui-data-4)",
 ] as const;
 
-const VIEW_WIDTH = 820;
-const PAD_LEFT = 12;
-const PAD_RIGHT = 64;
-const PAD_TOP = 14;
-const PAD_BOTTOM = 30;
+const DESKTOP_VIEW_WIDTH = 820;
+const COMPACT_VIEW_WIDTH = 380;
+const COMPACT_BREAKPOINT = 520;
+const PAD_TOP = 16;
+const PAD_BOTTOM = 32;
 
 function defaultFormatValue(v: number): string {
 	return v.toFixed(1);
@@ -130,14 +134,43 @@ export function SeriesChart({
 	signedValues = false,
 	height = 276,
 	interactiveLegend = true,
+	highlightedId = null,
 	ariaLabel,
 	className,
 }: SeriesChartProps) {
 	const uid = useId();
-	const [hiddenIds, setHiddenIds] = useState<Set<string>>(
-		() => new Set(series.filter((s) => s.hiddenByDefault).map((s) => s.id)),
-	);
+	const stageRef = useRef<HTMLDivElement | null>(null);
+	const [compact, setCompact] = useState(false);
+	const [userOverrides, setUserOverrides] = useState<Map<string, boolean>>(() => new Map());
 	const [hoverIndex, setHoverIndex] = useState<number | null>(null);
+	const [focusedId, setFocusedId] = useState<string | null>(null);
+
+	useEffect(() => {
+		const el = stageRef.current;
+		if (!el) return;
+		const update = (width: number) => {
+			if (width > 0) setCompact(width < COMPACT_BREAKPOINT);
+		};
+		update(el.getBoundingClientRect().width);
+		if (typeof ResizeObserver === "undefined") return;
+		const observer = new ResizeObserver((entries) => {
+			for (const entry of entries) {
+				update(entry.contentRect.width);
+			}
+		});
+		observer.observe(el);
+		return () => observer.disconnect();
+	}, []);
+
+	const hiddenIds = useMemo(() => {
+		const set = new Set<string>();
+		for (const s of series) {
+			const override = userOverrides.get(s.id);
+			const isHidden = override !== undefined ? !override : Boolean(s.hiddenByDefault);
+			if (isHidden) set.add(s.id);
+		}
+		return set;
+	}, [series, userOverrides]);
 
 	const resolvedSeries = useMemo(() => {
 		let paletteIdx = 0;
@@ -178,8 +211,12 @@ export function SeriesChart({
 			: Math.max(0, xDomain.length - 1);
 	const activeX = xDomain[activeIndex] ?? "";
 
-	const plotW = VIEW_WIDTH - PAD_LEFT - PAD_RIGHT;
-	const plotH = Math.max(80, height - PAD_TOP - PAD_BOTTOM);
+	const viewWidth = compact ? COMPACT_VIEW_WIDTH : DESKTOP_VIEW_WIDTH;
+	const svgHeight = compact ? Math.max(210, Math.round(height * 0.8)) : height;
+	const padLeft = compact ? 6 : 12;
+	const padRight = compact ? 62 : 72;
+	const plotW = viewWidth - padLeft - padRight;
+	const plotH = Math.max(80, svgHeight - PAD_TOP - PAD_BOTTOM);
 
 	const { yTicks, yMin, yMax } = useMemo(() => {
 		let min = Number.POSITIVE_INFINITY;
@@ -210,8 +247,8 @@ export function SeriesChart({
 	}, [visibleSeries, baseline]);
 
 	const toX = (idx: number) => {
-		if (xDomain.length <= 1) return PAD_LEFT + plotW / 2;
-		return PAD_LEFT + (idx / (xDomain.length - 1)) * plotW;
+		if (xDomain.length <= 1) return padLeft + plotW / 2;
+		return padLeft + (idx / (xDomain.length - 1)) * plotW;
 	};
 
 	const toY = (val: number) => {
@@ -224,12 +261,15 @@ export function SeriesChart({
 			? Math.max(PAD_TOP, Math.min(PAD_TOP + plotH, toY(baseline)))
 			: PAD_TOP + plotH;
 
-	const xTickIndices = useMemo(() => pickXTicks(xDomain, 6), [xDomain]);
+	const xTickIndices = useMemo(
+		() => pickXTicks(xDomain, compact ? 4 : 6),
+		[xDomain, compact],
+	);
 
 	const seriesGeometry = useMemo(() => {
 		const span = yMax - yMin || 1;
 		const mapX = (idx: number) =>
-			xDomain.length <= 1 ? PAD_LEFT + plotW / 2 : PAD_LEFT + (idx / (xDomain.length - 1)) * plotW;
+			xDomain.length <= 1 ? padLeft + plotW / 2 : padLeft + (idx / (xDomain.length - 1)) * plotW;
 		const mapY = (val: number) => PAD_TOP + ((yMax - val) / span) * plotH;
 
 		return visibleSeries.map((s) => {
@@ -279,7 +319,7 @@ export function SeriesChart({
 					activeVal !== null ? { x: mapX(activeIndex), y: mapY(activeVal) } : null,
 			};
 		});
-	}, [visibleSeries, xDomain, activeIndex, activeX, yMin, yMax, plotW, plotH, baseY]);
+	}, [visibleSeries, xDomain, activeIndex, activeX, yMin, yMax, padLeft, plotW, plotH, baseY]);
 
 	const readoutRows = useMemo(() => {
 		return [...seriesGeometry].sort((a, b) => {
@@ -292,30 +332,25 @@ export function SeriesChart({
 
 	function toggleSeries(id: string) {
 		if (!interactiveLegend) return;
-		setHiddenIds((prev) => {
-			const next = new Set(prev);
-			if (next.has(id)) {
-				next.delete(id);
-			} else {
-				const currentlyVisible = resolvedSeries.filter((s) => !prev.has(s.id)).length;
-				if (currentlyVisible > 1) {
-					next.add(id);
-				}
-			}
+		const currentlyHidden = hiddenIds.has(id);
+		if (!currentlyHidden && visibleSeries.length <= 1) return;
+		setUserOverrides((prev) => {
+			const next = new Map(prev);
+			next.set(id, currentlyHidden);
 			return next;
 		});
 	}
 
 	function resetLegend() {
-		setHiddenIds(new Set(series.filter((s) => s.hiddenByDefault).map((s) => s.id)));
+		setUserOverrides(new Map());
 	}
 
 	function handlePointerMove(e: PointerEvent<SVGSVGElement>) {
 		if (xDomain.length === 0) return;
 		const rect = e.currentTarget.getBoundingClientRect();
 		if (rect.width <= 0) return;
-		const relX = ((e.clientX - rect.left) / rect.width) * VIEW_WIDTH;
-		const frac = Math.max(0, Math.min(1, (relX - PAD_LEFT) / plotW));
+		const relX = ((e.clientX - rect.left) / rect.width) * viewWidth;
+		const frac = Math.max(0, Math.min(1, (relX - padLeft) / plotW));
 		const idx = Math.round(frac * (xDomain.length - 1));
 		setHoverIndex(idx);
 	}
@@ -343,7 +378,28 @@ export function SeriesChart({
 		series.some((s) => Boolean(s.hiddenByDefault) !== hiddenIds.has(s.id));
 
 	const activeLabel = activeX ? (formatTooltipX ?? formatX)(activeX) : "—";
-	const rootClass = ["uipack-series", className].filter(Boolean).join(" ");
+	const rootClass = [
+		"uipack-series",
+		compact ? "uipack-series--compact" : "",
+		className,
+	]
+		.filter(Boolean)
+		.join(" ");
+	const activeHighlightId =
+		focusedId && visibleSeries.some((s) => s.id === focusedId)
+			? focusedId
+			: highlightedId && visibleSeries.some((s) => s.id === highlightedId)
+				? highlightedId
+				: null;
+
+	const layeredGeometry = useMemo(() => {
+		if (!activeHighlightId) return seriesGeometry;
+		return [...seriesGeometry].sort((a, b) => {
+			if (a.series.id === activeHighlightId) return 1;
+			if (b.series.id === activeHighlightId) return -1;
+			return 0;
+		});
+	}, [seriesGeometry, activeHighlightId]);
 
 	return (
 		<div className={rootClass}>
@@ -372,8 +428,15 @@ export function SeriesChart({
 										? "uipack-series__val--neg"
 										: ""
 								: "";
+						const datumClass = [
+							"uipack-series__datum",
+							activeHighlightId && activeHighlightId === s.id ? "uipack-series__datum--focus" : "",
+							activeHighlightId && activeHighlightId !== s.id ? "uipack-series__datum--dim" : "",
+						]
+							.filter(Boolean)
+							.join(" ");
 						return (
-							<span key={s.id} className="uipack-series__datum">
+							<span key={s.id} className={datumClass}>
 								<span
 									className={`uipack-series__swatch ${s.dashed ? "uipack-series__swatch--dashed" : ""}`}
 									style={{ color: s.color }}
@@ -389,10 +452,10 @@ export function SeriesChart({
 				</div>
 			</div>
 
-			<div className="uipack-series__stage">
+			<div className="uipack-series__stage" ref={stageRef}>
 				<svg
 					className="uipack-series__svg"
-					viewBox={`0 0 ${VIEW_WIDTH} ${height}`}
+					viewBox={`0 0 ${viewWidth} ${svgHeight}`}
 					role="img"
 					aria-label={ariaLabel ?? title ?? "Series chart"}
 					tabIndex={0}
@@ -426,8 +489,8 @@ export function SeriesChart({
 							<g key={tick}>
 								<line
 									className={isBaseline ? "uipack-series__baseline" : "uipack-series__grid"}
-									x1={PAD_LEFT}
-									x2={VIEW_WIDTH - PAD_RIGHT}
+									x1={padLeft}
+									x2={viewWidth - padRight}
 									y1={Number(y.toFixed(2))}
 									y2={Number(y.toFixed(2))}
 								/>
@@ -437,7 +500,7 @@ export function SeriesChart({
 											? "uipack-series__ytick uipack-series__ytick--base"
 											: "uipack-series__ytick"
 									}
-									x={VIEW_WIDTH - PAD_RIGHT + 8}
+									x={viewWidth - padRight + 6}
 									y={Number((y + 4).toFixed(2))}
 									textAnchor="start"
 								>
@@ -454,8 +517,8 @@ export function SeriesChart({
 					!yTicks.some((t) => Math.abs(t - baseline) < 1e-6) ? (
 						<line
 							className="uipack-series__baseline"
-							x1={PAD_LEFT}
-							x2={VIEW_WIDTH - PAD_RIGHT}
+							x1={padLeft}
+							x2={viewWidth - padRight}
 							y1={Number(toY(baseline).toFixed(2))}
 							y2={Number(toY(baseline).toFixed(2))}
 						/>
@@ -486,31 +549,45 @@ export function SeriesChart({
 						);
 					})}
 
-					{seriesGeometry.map((g) =>
-						g.areaPath ? (
+					{layeredGeometry.map((g) => {
+						if (!g.areaPath) return null;
+						const dimmed = Boolean(activeHighlightId && activeHighlightId !== g.series.id);
+						return (
 							<path
 								key={`${g.series.id}-area`}
+								className={dimmed ? "uipack-series__area uipack-series__area--dim" : "uipack-series__area"}
 								d={g.areaPath}
 								fill={`url(#${uid}-area-${g.series.id})`}
 							/>
-						) : null,
-					)}
+						);
+					})}
 
-					{seriesGeometry.map((g) =>
-						g.linePath ? (
+					{layeredGeometry.map((g) => {
+						if (!g.linePath) return null;
+						const focused = activeHighlightId === g.series.id;
+						const dimmed = Boolean(activeHighlightId && !focused);
+						const baseStroke = g.series.strokeWidth ?? (g.series.dashed ? 1.6 : 2);
+						const pathClass = [
+							"uipack-series__path",
+							focused ? "uipack-series__path--focus" : "",
+							dimmed ? "uipack-series__path--dim" : "",
+						]
+							.filter(Boolean)
+							.join(" ");
+						return (
 							<path
 								key={g.series.id}
-								className="uipack-series__path"
+								className={pathClass}
 								d={g.linePath}
 								fill="none"
 								stroke={g.series.color}
-								strokeWidth={g.series.strokeWidth ?? (g.series.dashed ? 1.6 : 2)}
+								strokeWidth={focused ? baseStroke + 0.9 : baseStroke}
 								strokeDasharray={g.series.dashed ? "5 4" : undefined}
 								strokeLinecap="round"
 								strokeLinejoin="round"
 							/>
-						) : null,
-					)}
+						);
+					})}
 
 					{xDomain.length > 0 ? (
 						<line
@@ -526,18 +603,22 @@ export function SeriesChart({
 						/>
 					) : null}
 
-					{seriesGeometry.map((g) =>
-						g.activePoint ? (
+					{layeredGeometry.map((g) => {
+						if (!g.activePoint) return null;
+						const focused = activeHighlightId === g.series.id;
+						const dimmed = Boolean(activeHighlightId && !focused);
+						const baseR = hoverIndex !== null ? 4 : 3;
+						return (
 							<circle
 								key={`${g.series.id}-dot`}
-								className="uipack-series__dot"
+								className={dimmed ? "uipack-series__dot uipack-series__dot--dim" : "uipack-series__dot"}
 								cx={Number(g.activePoint.x.toFixed(2))}
 								cy={Number(g.activePoint.y.toFixed(2))}
-								r={hoverIndex !== null ? 4 : 3}
+								r={focused ? baseR + 1.2 : baseR}
 								fill={g.series.color}
 							/>
-						) : null,
-					)}
+						);
+					})}
 				</svg>
 			</div>
 
@@ -563,7 +644,16 @@ export function SeriesChart({
 								type="button"
 								className="uipack-series__pill"
 								aria-pressed={visible}
+								data-focused={activeHighlightId === s.id ? "true" : undefined}
 								onClick={() => toggleSeries(s.id)}
+								onMouseEnter={() => {
+									if (visible) setFocusedId(s.id);
+								}}
+								onMouseLeave={() => setFocusedId((cur) => (cur === s.id ? null : cur))}
+								onFocus={() => {
+									if (visible) setFocusedId(s.id);
+								}}
+								onBlur={() => setFocusedId((cur) => (cur === s.id ? null : cur))}
 							>
 								<span
 									className={`uipack-series__swatch ${s.dashed ? "uipack-series__swatch--dashed" : ""}`}

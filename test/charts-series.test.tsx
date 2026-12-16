@@ -92,6 +92,46 @@ describe("uipack/charts SeriesChart & TrendSparkline", () => {
 		expect(container.querySelectorAll("linearGradient").length).toBeGreaterThan(0);
 	});
 
+	it("preserves user legend toggles when new series are added and paints highlighted path last", () => {
+		const { container, rerender } = render(
+			<SeriesChart title="Dynamic" series={sampleSeries} highlightedId="alpha" />,
+		);
+
+		const benchBtn = screen.getByRole("button", { name: "Benchmark" });
+		fireEvent.click(benchBtn);
+		expect(benchBtn).toHaveAttribute("aria-pressed", "false");
+
+		rerender(
+			<SeriesChart
+				title="Dynamic"
+				highlightedId="alpha"
+				series={[
+					...sampleSeries,
+					{
+						id: "extra",
+						label: "Extra Series",
+						points: [
+							{ x: "2026-10-16", y: 0 },
+							{ x: "2026-10-19", y: 0.5 },
+							{ x: "2026-10-20", y: 1.1 },
+						],
+					},
+				]}
+			/>,
+		);
+
+		expect(screen.getByRole("button", { name: "Benchmark" })).toHaveAttribute(
+			"aria-pressed",
+			"false",
+		);
+		expect(screen.getByRole("button", { name: "Extra Series" })).toHaveAttribute(
+			"aria-pressed",
+			"true",
+		);
+		const paths = [...container.querySelectorAll("path.uipack-series__path")];
+		expect(paths.at(-1)).toHaveClass("uipack-series__path--focus");
+	});
+
 	it("renders TrendSparkline with auto positive/negative tone and baseline", () => {
 		const { container: posContainer } = render(
 			<TrendSparkline values={[0, 1.2, 2.4]} baseline={0} label="Positive trend" />,
