@@ -823,7 +823,7 @@ describe("charts.css", () => {
           !/^(from|to|[\d.]+%)$/.test(s),
       );
     expect(selectors.length).toBeGreaterThan(100);
-    for (const s of selectors) expect(s).toMatch(/uipack-(span|stack)/);
+    for (const s of selectors) expect(s).toMatch(/uipack-(span|stack|series|spark)/);
   });
 
   it("outranks host prose rules whichever stylesheet loads last", () => {

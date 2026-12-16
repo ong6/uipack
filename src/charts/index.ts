@@ -1,5 +1,16 @@
 export { SpanChart, type SpanChartProps, type ChartHeadingLevel } from "./SpanChart";
 export {
+  SeriesChart,
+  type SeriesChartProps,
+  type SeriesChartSeries,
+  type SeriesChartPoint,
+} from "./SeriesChart";
+export {
+  TrendSparkline,
+  type TrendSparklineProps,
+  type TrendSparklineTone,
+} from "./TrendSparkline";
+export {
   LayerStack,
   type LayerStackProps,
   type LayerStackLabels,
