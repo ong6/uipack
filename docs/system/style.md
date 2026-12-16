@@ -268,8 +268,7 @@ Hover changes stroke, fill and opacity only, never layout. A 3D style may add ph
 
 ## 3D
 
-Every 3D object is drawn in one style, ink line art (the owner, 2026-11-15: "one style that we
-stick to and refine"). The scene's subject and its camera stops are writing and layout; the drawing
+Every 3D object is drawn in one style, ink line art, refined over time rather than branching into multiple looks. The scene's subject and its camera stops are writing and layout; the drawing
 is the style.
 
 | Look | Character |

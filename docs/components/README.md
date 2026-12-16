@@ -47,9 +47,8 @@ When reviewing a spec, verify every named component and look exists in the table
 1. Build it in the component (its directions or presets), keeping the component's API.
 2. Document its mode, what stays fixed and what it takes from the site in the table above and in
    its component doc. A `fixed` look that owns tokens lists them explicitly in its component doc.
-3. Only when the owner or a brief asks: a look is a design decision, like a new style. 3D keeps one
-   look, ink line art, by the owner's decision of 2026-11-15 ("one style that we stick to and
-   refine"); refine it rather than adding another.
+3. Only when a site spec or brief asks: a look is a design decision, like a new style. 3D keeps one
+   look, ink line art; refine it rather than adding another.
 
 ## Related
 

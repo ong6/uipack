@@ -115,7 +115,7 @@ These run as small cards, in slides, on phones and on CI's software WebGL (Mesa 
 100,000 triangles and 10 shader programs at rest, and the heaviest subject (server) over 15 paints a
 second at 390 (13 on CI) under its 30 cap.
 
-Measured on an M3 Pro (Chrome, ANGLE Metal) at 573 × 558 with a cold shader cache, against the
+Measured on an Apple Silicon laptop (Chrome, ANGLE Metal) at 573 × 558 with a cold shader cache, against the
 photographic Studio the style replaced:
 
 | Subject | Cold first paint | Programs | Draw calls | Triangles | Photographic Studio (paint, programs, draws) |

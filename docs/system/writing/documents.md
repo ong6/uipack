@@ -70,8 +70,7 @@ A deck that goes out without you keeps the slide shape but writes it out:
 ## Articles and blog posts
 
 Blog-style prose follows the blog's own writing style: its spec's `## Writing style` sets the tone
-and house words (the owner's blog voice lives in the private `write-a-blog` skill,
-`references/house-voice.md`, which that spec points to); these public rules stay generic. Before writing, choose one finding,
+and house words; these public rules stay generic. Before writing, choose one finding,
 the three to five numbers that carry it and an order that lands. Prefer paragraphs to bullets, add
 headings only past about 1,500 words, and stop at the last fact.
 

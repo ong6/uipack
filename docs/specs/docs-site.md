@@ -27,8 +27,7 @@ mirrors Technical's file with the site's dark overrides laid over it.
 
 Technical's blueprint, read at night. Light is Technical exactly: Prussian ink on a cool white
 sheet, one amber mark. Dark is the site's own: a near-black neutral ground, charcoal rather than
-Technical's Prussian blue (the owner, 2026-11-11: "make it darker", "consider new colors for dark
-mode"), with neutral surfaces a small step lighter each, a neutral ink ramp, and Technical's gold
+Technical's Prussian blue, with neutral surfaces a small step lighter each, a neutral ink ramp, and Technical's gold
 and flow hues re-tuned to sit on charcoal. Nothing large reads as blue in dark: the live demos and
 previews sit on the same charcoal ([Demos and fixed looks](#demos-and-fixed-looks)). The sidebar is how a reader finds their way: five
 sections, each with an icon and a hue, and the UiPack mark, which hops to where the reader is.
@@ -247,7 +246,7 @@ or more as a mark on every ground. Defined in `apps/ui/src/site-palette.css`:
 
 **The location marker.** One shape for both places it shows: the sidebar (beside the current page)
 and "On this page" (on the heading being read). The site's is `mark`, the UiPack logo's square mark,
-hopping like a game piece (owner, 2026-11-12: "it can also be our logo hopping around"); `plane` is
+hopping like a game piece; `plane` is
 the package's paper plane, which flies a dotted path. The setting is `SITE_MARKER` in
 `apps/ui/src/site-settings.tsx`; `?marker=plane` or `?marker=mark` overrides it for the rest of a
 visit. The marker shows the page's state, as the header's mark does (below): three squares in the
@@ -414,9 +413,7 @@ location marker and the section hues are navigation, not ornaments: they are set
 
 ## Layout
 
-**One site width, fluid** (owner, 2026-11-13: "one site width"; the header had a different width on
-each view. Then: "it should depend on the width of the viewer's screen ... what I want is consistency
-across pages"). Every view's content and the header's content sit in one centred column, the site column:
+**One site width, fluid.** Every view's content and the header's content sit in one centred column, the site column, scaled smoothly to the viewport width so alignment stays consistent across pages:
 the landing page's sections, the Assets title, filters and grid, a not-found page, and a docs page's
 whole layout (sidebar, page and "On this page" as one block). So the logo, the tabs, search and the
 theme toggle are at the same x on every view, and on each view the header's edges are the content's
@@ -488,9 +485,7 @@ stops at each demo (`.showcase-demo`) and preview, which reset to Technical, exc
 ### Demos and fixed looks
 
 In dark, every demo, Assets preview and figure canvas dialog, and every 3D scene's card, sits on the
-site's charcoal ground instead of Technical's Prussian navy (the owner, 2026-11-12: "the dark mode is
-still blue, i dont want it to be blue"; "the rules in the first place should be per site and flexible
-to changes if needed"). The site sets only the ground a part sits on, the allowance
+site's charcoal ground instead of Technical's Prussian navy. The site sets only the ground a part sits on, the allowance
 [a spec has for a fixed look](../system/spec-settings.md): the paper, the surfaces, node fills,
 solid lines and the closing band, the values below (the same as the page's). A part's ink, accent,
 flow, data and slide hues stay Technical's, so a figure, slide or chart reads as it does on every
