@@ -1,6 +1,7 @@
 export { SpanChart, type SpanChartProps, type ChartHeadingLevel } from "./SpanChart";
 export {
   SeriesChart,
+  type SeriesChartMarker,
   type SeriesChartProps,
   type SeriesChartSeries,
   type SeriesChartPoint,

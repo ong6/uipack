@@ -132,6 +132,18 @@ describe("uipack/charts SeriesChart & TrendSparkline", () => {
 		expect(paths.at(-1)).toHaveClass("uipack-series__path--focus");
 	});
 
+	it("renders vertical event markers when marker x lies inside the domain", () => {
+		const { container } = render(
+			<SeriesChart
+				title="With marker"
+				series={sampleSeries}
+				markers={[{ x: "2026-10-19", label: "Fees on" }]}
+			/>,
+		);
+		expect(container.querySelector(".uipack-series__marker-line")).toBeInTheDocument();
+		expect(container.querySelector(".uipack-series__marker-label")?.textContent).toBe("Fees on");
+	});
+
 	it("renders TrendSparkline with auto positive/negative tone and baseline", () => {
 		const { container: posContainer } = render(
 			<TrendSparkline values={[0, 1.2, 2.4]} baseline={0} label="Positive trend" />,

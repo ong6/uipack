@@ -2110,6 +2110,24 @@
   font-weight: 600;
 }
 
+.uipack-series__marker-line {
+  stroke: var(--lc-accent);
+  stroke-width: 1.1;
+  stroke-dasharray: 4 3;
+  opacity: 0.72;
+}
+
+.uipack-series__marker-label {
+  fill: var(--lc-accent);
+  font-family: var(--lc-mono);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.uipack-series--compact .uipack-series__marker-label {
+  font-size: 13px;
+}
+
 .uipack-series__crosshair {
   stroke: color-mix(in srgb, var(--lc-fg) 18%, transparent);
   stroke-width: 1;
@@ -2239,13 +2257,30 @@
 }
 
 @media (max-width: 640px) {
+  .uipack-series__readout {
+    padding: 8px 12px;
+    gap: 5px 10px;
+  }
+  .uipack-series__values {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    gap: 4px 12px;
+  }
+  .uipack-series__datum {
+    min-width: 0;
+  }
   .uipack-series__legend {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    padding: 10px 28px 10px 12px;
-    mask-image: linear-gradient(to right, currentColor 88%, transparent 100%);
-    -webkit-mask-image: linear-gradient(to right, currentColor 88%, transparent 100%);
+    flex-wrap: wrap;
+    overflow: visible;
+    padding: 8px 12px;
+    gap: 6px;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+  .uipack-series__pill,
+  .uipack-series__reset {
+    padding: 6px 10px;
   }
 }
 

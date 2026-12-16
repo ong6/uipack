@@ -32,6 +32,13 @@ export interface SeriesChartSeries {
 	hiddenByDefault?: boolean;
 }
 
+export interface SeriesChartMarker {
+	/** X-axis key matching points[].x where a vertical annotation line should sit. */
+	x: string;
+	/** Short label placed at the top of the marker line. */
+	label: string;
+}
+
 export interface SeriesChartProps {
 	series: SeriesChartSeries[];
 	title?: string;
@@ -40,6 +47,8 @@ export interface SeriesChartProps {
 	controls?: ReactNode;
 	/** Optional slot along the bottom edge of the chart frame (e.g. summary strip). */
 	footer?: ReactNode;
+	/** Optional vertical event markers anchored to X keys (e.g. regime or fee-model change). */
+	markers?: SeriesChartMarker[];
 	/** Reference baseline value (default 0). Pass null to omit baseline emphasis. */
 	baseline?: number | null;
 	/** Format values for the Y-axis and live readout. */
@@ -56,6 +65,8 @@ export interface SeriesChartProps {
 	interactiveLegend?: boolean;
 	/** Optional externally highlighted series ID (e.g. hovered row in an adjacent table). */
 	highlightedId?: string | null;
+	/** Optional callback notified whenever the set of visible series IDs changes. */
+	onVisibleIdsChange?: (visibleIds: string[]) => void;
 	/** Accessible label for the SVG plot. */
 	ariaLabel?: string;
 	className?: string;
@@ -127,6 +138,7 @@ export function SeriesChart({
 	subtitle,
 	controls,
 	footer,
+	markers,
 	baseline = 0,
 	formatValue = defaultFormatValue,
 	formatX = (x) => x,
@@ -135,6 +147,7 @@ export function SeriesChart({
 	height = 276,
 	interactiveLegend = true,
 	highlightedId = null,
+	onVisibleIdsChange,
 	ariaLabel,
 	className,
 }: SeriesChartProps) {
@@ -196,6 +209,16 @@ export function SeriesChart({
 		const active = resolvedSeries.filter((s) => !hiddenIds.has(s.id));
 		return active.length > 0 ? active : resolvedSeries.slice(0, 1);
 	}, [resolvedSeries, hiddenIds]);
+
+	const onVisibleIdsChangeRef = useRef(onVisibleIdsChange);
+	useEffect(() => {
+		onVisibleIdsChangeRef.current = onVisibleIdsChange;
+	}, [onVisibleIdsChange]);
+
+	const visibleIdKey = visibleSeries.map((s) => s.id).join(",");
+	useEffect(() => {
+		onVisibleIdsChangeRef.current?.(visibleIdKey ? visibleIdKey.split(",") : []);
+	}, [visibleIdKey]);
 
 	const xDomain = useMemo(() => {
 		const set = new Set<string>();
@@ -265,6 +288,17 @@ export function SeriesChart({
 		() => pickXTicks(xDomain, compact ? 4 : 6),
 		[xDomain, compact],
 	);
+
+	const resolvedMarkers = useMemo(() => {
+		if (!markers || markers.length === 0 || xDomain.length < 2) return [];
+		return markers
+			.map((m) => {
+				const idx = xDomain.findIndex((x) => x >= m.x);
+				if (idx <= 0 || idx >= xDomain.length - 1) return null;
+				return { ...m, idx };
+			})
+			.filter((m): m is SeriesChartMarker & { idx: number } => m !== null);
+	}, [markers, xDomain]);
 
 	const seriesGeometry = useMemo(() => {
 		const span = yMax - yMin || 1;
@@ -544,6 +578,30 @@ export function SeriesChart({
 									textAnchor={anchor}
 								>
 									{formatX(xDomain[idx])}
+								</text>
+							</g>
+						);
+					})}
+
+					{resolvedMarkers.map((marker) => {
+						const mx = Number(toX(marker.idx).toFixed(2));
+						const nearRight = marker.idx > xDomain.length * 0.72;
+						return (
+							<g key={`${marker.x}-${marker.label}`} className="uipack-series__marker">
+								<line
+									className="uipack-series__marker-line"
+									x1={mx}
+									x2={mx}
+									y1={PAD_TOP}
+									y2={PAD_TOP + plotH}
+								/>
+								<text
+									className="uipack-series__marker-label"
+									x={nearRight ? mx - 5 : mx + 5}
+									y={PAD_TOP + 11}
+									textAnchor={nearRight ? "end" : "start"}
+								>
+									{marker.label}
 								</text>
 							</g>
 						);
