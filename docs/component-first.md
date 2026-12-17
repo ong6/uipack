@@ -19,4 +19,4 @@ Register the exported scene in the library catalog before adding it to a consume
 
 The object scenes (`uipack/objects`) no longer use this path: every subject is built in code and drawn in the one style, ink line art ([src/objects/LOOK.md](../src/objects/LOOK.md)), so a new subject is a builder file, not a model. Keep asset authoring and browser playback as separate responsibilities wherever a model is still needed.
 
-A 3D object has one look (ink line art, by the owner's decision of 2026-11-15); refine it rather than adding variants. A theme change recolours a scene in place and never rebuilds it.
+A 3D object has one look (ink line art); refine it rather than adding variants. A theme change recolours a scene in place and never rebuilds it.

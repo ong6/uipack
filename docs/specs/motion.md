@@ -13,9 +13,9 @@ values: src/styles/motion.css
 
 # Motion spec
 
-Motion is the spec of the talk-deck style: slides that move with the story. It was drawn from a
+Motion is the spec of the talk-deck style: slides that move with the story. It draws from a
 conference talk's slides (Brandon Thomas, "How I cloned Adobe with AI", AI Engineer Code Summit,
-2026-11-12) that the owner asked to emulate (2026-11-20); its light values are sampled from that
+2026-11-12); its light values are sampled from that
 talk's frames. Its role values mirror `src/styles/motion.css`.
 
 Its motion parts (six whole-slide transitions, a count-up number, a letter reveal and a drifting
@@ -33,7 +33,7 @@ of them bolder with accent vertices, the far edges dashed. The slide itself move
 turns as a cube, opens like a shutter or blinds, or rises from a blur.
 
 It is not a SaaS gradient, has no glow, and keeps one accent per slide. The talk's accent was red;
-here it is moved to orange so that red stays a data colour (owner, 2026-11-20), and the talk's
+here it is moved to orange so that red stays a data colour, and the talk's
 second hue (a green column head) is dropped for the one-accent rule.
 
 **One accent per theme.** Light `#e0560f` (hue 21°) for large type, fills and marks: 3.2:1 on
@@ -328,4 +328,4 @@ Extends `core` only. A site whose talks should look like this says `extends: mot
 
 - TODO: a diagram theme of Motion's own (its faces and orange on the paper); figures use the
   built-in `blueprint` theme until one is asked for.
-- TODO: the talk's faces are matched by eye; if the owner learns the talk's real faces, compare.
+- TODO: the talk's faces are matched by eye; update if the original font stack is identified.

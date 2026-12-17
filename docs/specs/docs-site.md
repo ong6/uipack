@@ -264,7 +264,7 @@ marker is never the only cue.
 ### The mark
 
 The header's UiPack mark is the one mark (three outlined squares and one filled dot)
-with its dot on the page's section (owner, 2026-11-12): its four cells in reading order are Start
+with its dot on the page's section: its four cells in reading order are Start
 (top left), Rules (top right), Build (bottom left) and Check (bottom right), and on a page in one of
 them that cell is the dot, filled in the section's hue; the other three are squares in the ink, and
 the name stays in the ink. Reference has no cell: its pages, the Assets tab, the landing page at
@@ -511,8 +511,7 @@ the Style contract page show the site's own values whole, in both halves. Define
 ## Search engines
 
 Search engines leave the site out: every response carries `X-Robots-Tag: noindex` (`apps/ui/vercel.json`),
-decided 2026-11-19 because the site is for the owner and
-their agents, not for search traffic. `robots.txt` still allows every agent, so a fetch an agent or
+since the docs site is intended as a direct reference rather than for search traffic. `robots.txt` still allows every agent, so a fetch an agent or
 a reader's assistant makes still reads the pages, `llms.txt` and the Markdown files; the canonical
 and Open Graph tags stay for link previews.
 
@@ -523,11 +522,10 @@ dark palette and navigation included, says `extends: docs-site`.
 
 ## Open TODOs
 
-- No dark still on the site has a blue ground (the owner, 2026-11-12: no blue ground on this site,
-  the specimen included): the three canvas-background tiles are drawn by the site on its charcoal,
+- No dark still on the site has a blue ground (the specimen included): the three canvas-background tiles are drawn by the site on its charcoal,
   the diagram themes demo shows Blueprint on it, and every other dark still the Assets tab and
   Icons & marks show (icons, marks, motion tokens) has no ground of its own. The files themselves
   (`docs/assets/dark/`, the manifest's `previewDark`) are the package's and stay Technical's navy
   for every other site.
 - TODO: static SVG export (`uipack/static`) has no site palette: a figure exported from this site
-  in dark is Technical's. Whether it should take a site's ground is open (the owner decides).
+  in dark is Technical's. Whether it should take a site's ground is open.

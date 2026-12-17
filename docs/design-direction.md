@@ -17,7 +17,7 @@ The Technical spec page (`/specs/technical`) shows Technical with the 3D ink lin
 
 ## Technical style
 
-Technical is "Cyanotype" (chosen blind on 2026-11-05 over four alternatives, including the earlier warm-paper, forest-green, IBM Plex set, which read as a generic AI default): every page is a blueprint.
+Technical is "Cyanotype" (chosen blind over four alternatives, including the earlier warm-paper, forest-green, IBM Plex set, which read as a generic AI default): every page is a blueprint.
 
 - Light: cool white sheet (`#f3f6f9`), near-white figure surfaces (`#fcfdfe`), Prussian-blue ink (`#0b2748`, not near-black), one amber accent (`#9c5700`, the same value for fills, strokes and text; it leans orange so it never reads olive).
 - Dark: the cyanotype itself, deep Prussian blue (`#0a2342`, surfaces `#0d2a4f`, `#12345f`), pale ink (`#edf3fb`), gold accent (`#f0c45a`). Never a near-black dark half.
@@ -43,7 +43,7 @@ Canvas is an inspection workspace, distinct from the presentation layout. It use
 
 ## Interaction polish (the standard for every new part, figure and page)
 
-Small touches are part of the finish, not extras (owner, 2026-11-04). Every new visual ships with them, and a review asks for them:
+Small touches are part of the finish, not extras. Every new visual ships with them, and a review asks for them:
 
 - **Hover on what a reader points at.** Anything that names a flow, a file, a band or a callout answers the pointer: a Node-style accent stroke and raised fill, or the flow highlight (its flow stays, the rest fade to 0.35). Bands and bars start a hover like a Node; lines, lane headings and moving tokens fade with their flow but never start one. Hover changes stroke, fill and opacity only, never a glow (glow means selection) and never layout.
 - **One timing.** 120–160ms `ease` for colour, border, fill and opacity; 2–3px nudges for arrows; `cubic-bezier(0.2, 0.7, 0.2, 1)` (the deck's `--deck-settle`) for anything that travels. Gate hover in `@media (hover: hover)` and every transition in `@media (prefers-reduced-motion: no-preference)`.
