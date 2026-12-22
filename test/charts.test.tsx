@@ -481,6 +481,7 @@ describe("enhanceSpanChart", () => {
     return { root, $ };
   };
 
+  // Many clicks through a large radio group in jsdom: 0.6s on a desktop, over 5s on a busy CI runner.
   it("clears a filter on repeat activation and Escape, resyncs after a reset, and cleans up", async () => {
     const { root, $ } = setup();
     const cleanup = enhanceSpanChart(root);
@@ -520,7 +521,7 @@ describe("enhanceSpanChart", () => {
     inference.click();
     inference.click();
     expect(inference.checked).toBe(true);
-  });
+  }, 15_000);
 
   it("a cleanup straight after a reset cancels the pending resync", async () => {
     const { root, $ } = setup();
