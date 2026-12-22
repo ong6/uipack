@@ -135,3 +135,48 @@ export function traceDrawing(drawing: Element): Tracer {
     return lit;
   };
 }
+
+/** Furthest a Label sits from the line it names, and a Cross or Badge from the line it ends. */
+const MARK_REACH = { label: 40, cross: 16, badge: 16 };
+/** Lines this close to equally near all own the mark: a label over a shared stretch belongs to each. */
+const TIE = 2;
+
+export interface Mark {
+  el: Element;
+  /** The connectors it annotates. */
+  lines: Element[];
+}
+
+function markBox(el: Element): Box | null {
+  const rect = boxOf(el, ":scope > rect");
+  if (rect) return rect;
+  const c = el.querySelector(":scope > circle");
+  if (c) return { el, x: num(c, "cx"), y: num(c, "cy"), w: 0, h: 0 };
+  const l = el.querySelector(":scope > line");
+  return l && { el, x: (num(l, "x1") + num(l, "x2")) / 2, y: (num(l, "y1") + num(l, "y2")) / 2, w: 0, h: 0 };
+}
+
+/** Distance from a polyline to a box, walked in steps finer than any gap that matters here. */
+function lineToBox(pts: Point[], b: Box) {
+  let best = Infinity;
+  for (let i = 1; i < pts.length; i++) {
+    const [[ax, ay], [bx, by]] = [pts[i - 1], pts[i]];
+    const steps = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 4));
+    for (let s = 0; s <= steps; s++) best = Math.min(best, toBox([ax + ((bx - ax) * s) / steps, ay + ((by - ay) * s) / steps], b));
+  }
+  return best;
+}
+
+/** The labels, crosses and badges that annotate a connector, each with the connector(s) nearest it. */
+export function marksOf(drawing: Element): Mark[] {
+  const lines = [...drawing.querySelectorAll('[data-uipack="connector"]')].map((el) => ({ el, pts: pathPoints(el.getAttribute("d")) }));
+  return Object.entries(MARK_REACH).flatMap(([kind, reach]) =>
+    [...drawing.querySelectorAll(`[data-uipack="${kind}"]`)].flatMap((el): Mark[] => {
+      const b = markBox(el);
+      if (!b) return [];
+      const near = lines.map((l) => ({ el: l.el, d: lineToBox(l.pts, b) }));
+      const best = Math.min(...near.map((n) => n.d));
+      return best <= reach ? [{ el, lines: near.filter((n) => n.d <= best + TIE).map((n) => n.el) }] : [];
+    }),
+  );
+}

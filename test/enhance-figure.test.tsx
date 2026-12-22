@@ -1,5 +1,5 @@
 import { act, fireEvent } from "@testing-library/react";
-import { Bus, Connector, Defs, Exploded, Group, Lifeline, Message, Node, Packet, enhanceFigure } from "../src";
+import { Bus, Connector, Cross, Defs, Exploded, Group, Label, Lifeline, Message, Node, Packet, enhanceFigure } from "../src";
 import { renderStatic } from "../src/static";
 
 const line = (y: number): [number, number][] => [[60, y], [100, y]];
@@ -180,6 +180,29 @@ describe("tracing without named flows", () => {
     );
     enhanceFigure(root);
     expect(lit(root, "B")).toEqual(["A", "B"]);
+  });
+
+  it("fades a label and a cross with the line they mark", () => {
+    const root = mount(
+      <>
+        <Defs id="m" />
+        {box("A", 0, 0)}
+        {box("B", 160, 0)}
+        {box("C", 0, 120)}
+        <Connector points={[[60, 20], [160, 20]]} defs="m" />
+        <Label x={110} y={12} text="go" anchor="middle" />
+        <Connector points={[[60, 140], [150, 140]]} defs="m" />
+        <Label x={105} y={132} text="blocked" anchor="middle" />
+        <Cross x={156} y={140} />
+      </>,
+    );
+    const stop = enhanceFigure(root);
+    lit(root, "A");
+    const states = (kind: string) => [...root.querySelectorAll(`.uipack-static:first-child [data-uipack="${kind}"]`)].map((e) => e.getAttribute("data-state"));
+    expect(states("label")).toEqual(["hit", "dim"]);
+    expect(states("cross")).toEqual(["dim"]);
+    stop();
+    expect(root.querySelector("[data-state]")).toBeNull();
   });
 
   it("dims nothing for a box with no connectors", () => {

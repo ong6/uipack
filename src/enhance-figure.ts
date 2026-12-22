@@ -1,6 +1,6 @@
 import { ENTRANCE_SETTLE_MS, entranceOff, markSweep } from "./entrance";
 import { isPointer } from "./hover";
-import { traceDrawing, type Tracer } from "./trace";
+import { marksOf, traceDrawing, type Mark, type Tracer } from "./trace";
 
 /** The wrapper class theme.css reads: put it on the element whose child is the inlined `<svg>`. */
 export const STATIC_FIGURE_CLASS = "uipack-static";
@@ -15,10 +15,12 @@ const SEEN = 0.2;
 
 const PARTS = '[data-flow], [data-kind], [data-uipack="node"], [data-uipack="group"], [data-uipack="connector"], [data-uipack="packet"], [data-uipack="chip"]';
 
-function light(drawing: Element, hits: Set<Element>) {
-  const parts = [...drawing.querySelectorAll(PARTS)];
+function light(drawing: Element, hits: Set<Element>, marks: Mark[] = []) {
+  const parts = [...drawing.querySelectorAll(PARTS), ...marks.map((m) => m.el)];
   for (const p of parts) p.removeAttribute("data-state");
   if (!hits.size) return;
+  // A label, cross or badge shares the fate of the line it marks.
+  for (const m of marks) if (m.lines.some((l) => hits.has(l))) hits.add(m.el);
   for (const p of hits) p.setAttribute("data-state", "hit");
   for (const p of parts) {
     // A frame around a hit stays lit, and a part inside a dimmed one is not dimmed twice.
@@ -45,17 +47,21 @@ function hitsOf(drawing: Element, node: Element, trace: Tracer): Set<Element> {
 export function enhanceFigure(root: HTMLElement, { entrance = !entranceOff() }: EnhanceFigureOptions = {}): () => void {
   const drawings = [...root.querySelectorAll<HTMLElement>(`.${STATIC_FIGURE_CLASS}`)];
   const nodeOf = (t: EventTarget | null) => (t instanceof Element ? t.closest('[data-uipack="node"]') : null);
-  const tracers = new Map<Element, Tracer>();
+  const tracers = new Map<Element, { trace: Tracer; marks: Mark[] }>();
   const over = (e: PointerEvent) => {
     if (!isPointer(e)) return;
     const drawing = e.currentTarget as Element;
     const node = nodeOf(e.target);
     if (node && node === nodeOf(e.relatedTarget)) return;
-    let trace = tracers.get(drawing);
-    if (node && !trace) tracers.set(drawing, (trace = traceDrawing(drawing)));
-    light(drawing, node && trace ? hitsOf(drawing, node, trace) : new Set());
+    if (!node) return leave(e);
+    let read = tracers.get(drawing);
+    if (!read) tracers.set(drawing, (read = { trace: traceDrawing(drawing), marks: marksOf(drawing) }));
+    light(drawing, hitsOf(drawing, node, read.trace), read.marks);
   };
-  const leave = (e: PointerEvent) => light(e.currentTarget as Element, new Set());
+  const leave = (e: PointerEvent) => {
+    const drawing = e.currentTarget as Element;
+    light(drawing, new Set(), tracers.get(drawing)?.marks);
+  };
   for (const d of drawings) {
     d.addEventListener("pointerover", over);
     d.addEventListener("pointerleave", leave);
@@ -95,7 +101,7 @@ export function enhanceFigure(root: HTMLElement, { entrance = !entranceOff() }: 
     for (const d of drawings) {
       d.removeEventListener("pointerover", over);
       d.removeEventListener("pointerleave", leave);
-      light(d, new Set());
+      light(d, new Set(), tracers.get(d)?.marks);
     }
     stopEntrance();
   };
