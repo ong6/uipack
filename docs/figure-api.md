@@ -176,7 +176,9 @@ import "uipack/theme.css";
 const cleanups = [...document.querySelectorAll<HTMLElement>(".figure")].map((el) => enhanceFigure(el));
 ```
 
-A node lifts on hover from the CSS alone. The script adds flow tracing for parts with a `flow`, and
+A node lifts on hover from the CSS alone. The script adds tracing: hovering
+a node lights its connectors, their packets and the boxes they reach, read from the drawing itself, plus
+everything sharing its `flow` when it names one. It also adds
 the one-time entrance for a figure not yet in view at load. The entrance follows the page's
 `data-uipack-entrance` setting; `enhanceFigure(root, { entrance: true })` overrides it for one figure. The file's root carries the two
 colours the hover rules read, so a dark drawing hovers in its own theme.

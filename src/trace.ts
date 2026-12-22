@@ -1,0 +1,137 @@
+import type { Point } from "./geometry";
+
+/**
+ * What a box is wired to, read off a drawing's own geometry: which connectors end on it, where they
+ * lead, and which packets ride them. `enhanceFigure` uses it for boxes that name no `flow`, so a
+ * figure traces on hover without anyone listing its paths.
+ */
+
+interface Box {
+  el: Element;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+interface End {
+  at: Point;
+  /** The box this end sits on; undefined for an end on another line, a Wall or a Cross. */
+  el?: Element;
+  /** The arrowhead end. */
+  tip: boolean;
+}
+interface Line {
+  el: Element;
+  pts: Point[];
+  ends: [End, End];
+}
+
+/** Units an end may stop short of a box (inset plus arrowhead), and of a line it joins. */
+const REACH = 8;
+const JOIN = 4;
+/** Half the width a Lifeline is grabbed at: messages stop short of it to clear their numbered Badge. */
+const LIFELINE = 12;
+
+const num = (el: Element, name: string) => Number(el.getAttribute(name) ?? NaN);
+const pathPoints = (d: string | null): Point[] =>
+  [...(d ?? "").matchAll(/(-?[\d.]+(?:e-?\d+)?)[ ,]+(-?[\d.]+(?:e-?\d+)?)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+
+function boxOf(el: Element, frame: string): Box | null {
+  const r = el.querySelector(frame);
+  if (!r) return null;
+  const b = { el, x: num(r, "x"), y: num(r, "y"), w: num(r, "width"), h: num(r, "height") };
+  return [b.x, b.y, b.w, b.h].every(Number.isFinite) ? b : null;
+}
+
+/** Distance from a point to a box, 0 inside it. */
+const toBox = ([x, y]: Point, b: Box) => Math.hypot(Math.max(b.x - x, 0, x - b.x - b.w), Math.max(b.y - y, 0, y - b.y - b.h));
+
+/** Distance from a point to a box's border, for a Group, whose inside is not the thing pointed at. */
+function toEdge(p: Point, b: Box) {
+  const out = toBox(p, b);
+  return out > 0 ? out : Math.min(p[0] - b.x, b.x + b.w - p[0], p[1] - b.y, b.y + b.h - p[1]);
+}
+
+function toLine([x, y]: Point, pts: Point[]) {
+  let best = Infinity;
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, ay] = pts[i - 1];
+    const [dx, dy] = [pts[i][0] - ax, pts[i][1] - ay];
+    const len = dx * dx + dy * dy;
+    const t = len ? Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / len)) : 0;
+    best = Math.min(best, Math.hypot(x - ax - t * dx, y - ay - t * dy));
+  }
+  return best;
+}
+
+function nearest(p: Point, boxes: Box[], distance: (p: Point, b: Box) => number) {
+  let hit: Box | undefined;
+  let best = REACH;
+  for (const b of boxes) {
+    const d = distance(p, b);
+    if (d <= best) [hit, best] = [b, d];
+  }
+  return hit?.el;
+}
+
+export type Tracer = (node: Element) => Set<Element>;
+
+/** Read the drawing once; the tracer then answers per box: itself, its lines, their packets and their other ends. */
+export function traceDrawing(drawing: Element): Tracer {
+  const all = (kind: string) => [...drawing.querySelectorAll(`[data-uipack="${kind}"]`)];
+  const drawn = [...all("node"), ...all("chip")].flatMap((el) => boxOf(el, ":scope > rect") ?? []);
+  const named = drawn.filter((b) => b.el.textContent?.trim());
+  // Blank outlines stacked behind a box (its copies) stand for that box.
+  const boxes = drawn.map((b) => {
+    const front = named.includes(b) ? b : named.find((n) => n.x < b.x + b.w && b.x < n.x + n.w && n.y < b.y + b.h && b.y < n.y + n.h);
+    return { ...b, el: (front ?? b).el };
+  });
+  const groups = all("group").flatMap((el) => boxOf(el, ":scope > .uipack__group-frame > rect") ?? []);
+  // A lifeline is its header box carried down the page.
+  for (const el of all("lifeline")) {
+    const [x, y1, y2] = [num(el, "x1"), num(el, "y1"), num(el, "y2")];
+    const head = nearest([x, y1], boxes, toBox);
+    if (head) boxes.push({ el: head, x: x - LIFELINE, y: y1, w: LIFELINE * 2, h: y2 - y1 });
+  }
+
+  const lines = all("connector").flatMap((el): Line[] => {
+    const pts = pathPoints(el.getAttribute("d"));
+    if (pts.length < 2) return [];
+    const end = (at: Point, tip: boolean): End => ({ at, tip, el: nearest(at, boxes, toBox) ?? nearest(at, groups, toEdge) });
+    return [{ el, pts, ends: [end(pts[0], false), end(pts[pts.length - 1], el.hasAttribute("marker-end"))] }];
+  });
+  const packets = all("packet").flatMap((el) => {
+    const pts = pathPoints(el.querySelector("animateMotion")?.getAttribute("path") ?? null);
+    return pts.length ? [{ el, first: pts[0], last: pts[pts.length - 1] }] : [];
+  });
+
+  const loose = (l: Line) => l.ends.filter((e) => !e.el);
+  const joined = (a: Line, b: Line) =>
+    loose(a).some((e) => toLine(e.at, b.pts) <= JOIN) || loose(b).some((e) => toLine(e.at, a.pts) <= JOIN);
+
+  return (node) => {
+    const lit = new Set<Element>();
+    const used = new Set<Line>();
+    for (const start of lines) {
+      const own = start.ends.find((e) => e.el === node);
+      if (!own) continue;
+      used.add(start);
+      for (const e of start.ends) if (e.el) lit.add(e.el);
+      // Past a junction, light only what leads on: a sender's receivers, not the other senders on
+      // the same bus. The lines between are lit once the far end turns out to be one of those.
+      const from = new Map<Line, Line | undefined>([[start, undefined]]);
+      for (const l of from.keys()) {
+        const far = l === start ? [] : l.ends.filter((e) => e.el && e.el !== node && e.tip !== own.tip);
+        for (const e of far) lit.add(e.el!);
+        if (far.length) for (let at: Line | undefined = l; at; at = from.get(at)) used.add(at);
+        for (const next of lines) if (!from.has(next) && joined(l, next)) from.set(next, l);
+      }
+    }
+    if (!used.size) return lit;
+    lit.add(node);
+    for (const l of used) lit.add(l.el);
+    const on = (p: Point) => [...used].some((l) => toLine(p, l.pts) <= JOIN);
+    for (const p of packets) if (on(p.first) && on(p.last)) lit.add(p.el);
+    return lit;
+  };
+}

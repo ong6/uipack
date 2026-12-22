@@ -10,6 +10,7 @@ release is cut and how a site moves to it.
 ### Added
 
 - `enhanceFigure(root)` and `STATIC_FIGURE_CLASS` in `uipack`: a drawing from `uipack/static`, inlined in a page inside a `.uipack-static` element, gets the live figure's hover looks, flow tracing and scroll-in entrance ([static export](docs/figure-api.md#inlined-in-a-page)). `renderStatic` writes the accent and hover-fill colours on the file's root for it.
+- `enhanceFigure` traces a figure that names no flows: hovering a node lights its connectors, their packets and the boxes they reach, through buses, branches, lifelines and group frames.
 - `Exploded` takes `groups`: brackets naming runs of layers, on the side away from the labels.
 - The diagrams page's Grouped layers and Beside and acting patterns.
 

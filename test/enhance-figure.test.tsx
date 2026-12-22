@@ -1,5 +1,5 @@
 import { act, fireEvent } from "@testing-library/react";
-import { Connector, Defs, Exploded, Group, Node, enhanceFigure } from "../src";
+import { Bus, Connector, Defs, Exploded, Group, Lifeline, Message, Node, Packet, enhanceFigure } from "../src";
 import { renderStatic } from "../src/static";
 
 const line = (y: number): [number, number][] => [[60, y], [100, y]];
@@ -89,6 +89,104 @@ describe("enhanceFigure", () => {
     expect(first.hasAttribute("data-enter")).toBe(false);
     page.__UIPACK_ENTRANCE__ = before;
     vi.useRealTimers();
+  });
+});
+
+describe("tracing without named flows", () => {
+  const box = (label: string, x: number, y: number) => <Node key={label} x={x} y={y} w={60} h={40} label={label} />;
+  const lit = (root: Element, name: string) => {
+    fireEvent.pointerOver(node(root, name), { pointerType: "mouse" });
+    return [...root.querySelectorAll('.uipack-static:first-child [data-uipack="node"][data-state="hit"]')].map((n) => n.textContent);
+  };
+
+  it("lights a box's own connectors, their packets and the boxes at the other end", () => {
+    const root = mount(
+      <>
+        <Defs id="t" />
+        {box("A", 0, 0)}
+        {box("B", 100, 0)}
+        {box("C", 200, 0)}
+        <Connector points={[[60, 20], [100, 20]]} defs="t" kind="request" />
+        <Packet points={[[60, 20], [100, 20]]} kind="request" />
+        <Connector points={[[160, 20], [200, 20]]} defs="t" kind="change" />
+        <Packet points={[[160, 20], [200, 20]]} kind="change" />
+      </>,
+    );
+    enhanceFigure(root);
+    expect(lit(root, "A")).toEqual(["A", "B"]);
+    const kinds = [...root.querySelectorAll('.uipack-static:first-child [data-state="hit"][data-kind]')].map((e) => e.getAttribute("data-kind"));
+    expect(kinds).toEqual(["request", "request"]);
+    expect(lit(root, "B")).toEqual(["A", "B", "C"]);
+  });
+
+  it("follows a bus to where it leads, not to the other senders", () => {
+    const root = mount(
+      <>
+        <Defs id="b" />
+        {box("A", 0, 0)}
+        {box("B", 0, 80)}
+        {box("S", 140, 40)}
+        <Bus at={100} from={20} to={100} defs="b" kind="request" stubs={[{ at: 20, to: 60 }, { at: 100, to: 60 }, { at: 60, to: 140, arrow: true }]} />
+      </>,
+    );
+    enhanceFigure(root);
+    expect(lit(root, "A")).toEqual(["A", "S"]);
+    expect(lit(root, "S")).toEqual(["A", "B", "S"]);
+  });
+
+  it("finds the source through branches that hang off one another", () => {
+    const root = mount(
+      <>
+        <Defs id="h" />
+        {box("S", 40, 0)}
+        {box("A", 40, 80)}
+        {box("B", 40, 160)}
+        {box("C", 40, 240)}
+        <Connector points={[[60, 40], [60, 60], [10, 60], [10, 100], [40, 100]]} defs="h" />
+        <Connector points={[[10, 100], [10, 180], [40, 180]]} defs="h" />
+        <Connector points={[[10, 180], [10, 260], [40, 260]]} defs="h" />
+      </>,
+    );
+    enhanceFigure(root);
+    expect(lit(root, "C")).toEqual(["S", "C"]);
+    expect(lit(root, "S")).toEqual(["S", "A", "B", "C"]);
+  });
+
+  it("reads blank copies stacked behind a box as that box", () => {
+    const root = mount(
+      <>
+        <Defs id="g" />
+        <Node x={12} y={12} w={60} h={40} label="" dashed />
+        {box("A", 0, 0)}
+        {box("B", 140, 20)}
+        <Connector points={[[72, 40], [140, 40]]} defs="g" />
+      </>,
+    );
+    enhanceFigure(root);
+    expect(lit(root, "B")).toEqual(["A", "B"]);
+  });
+
+  it("treats a lifeline as its header box", () => {
+    const root = mount(
+      <>
+        <Defs id="l" />
+        {box("A", 0, 0)}
+        {box("B", 120, 0)}
+        {box("C", 240, 0)}
+        <Lifeline x={30} y1={40} y2={160} />
+        <Lifeline x={150} y1={40} y2={160} />
+        <Message id="l" from={30} to={150} y={80} n={1} kind="request" label="asks" />
+      </>,
+    );
+    enhanceFigure(root);
+    expect(lit(root, "B")).toEqual(["A", "B"]);
+  });
+
+  it("dims nothing for a box with no connectors", () => {
+    const root = mount(<>{box("A", 0, 0)}{box("B", 100, 0)}</>);
+    enhanceFigure(root);
+    lit(root, "A");
+    expect(root.querySelector("[data-state]")).toBeNull();
   });
 });
 

@@ -1,5 +1,6 @@
 import { ENTRANCE_SETTLE_MS, entranceOff, markSweep } from "./entrance";
 import { isPointer } from "./hover";
+import { traceDrawing, type Tracer } from "./trace";
 
 /** The wrapper class theme.css reads: put it on the element whose child is the inlined `<svg>`. */
 export const STATIC_FIGURE_CLASS = "uipack-static";
@@ -12,38 +13,49 @@ export interface EnhanceFigureOptions {
 /** The share of a figure in view that counts as seen: past it the entrance starts, or is skipped at load. */
 const SEEN = 0.2;
 
-const PARTS = '[data-flow], [data-kind], [data-uipack="node"], [data-uipack="group"]';
+const PARTS = '[data-flow], [data-kind], [data-uipack="node"], [data-uipack="group"], [data-uipack="connector"], [data-uipack="packet"], [data-uipack="chip"]';
 
-function setFlow(drawing: Element, flow: string | null) {
+function light(drawing: Element, hits: Set<Element>) {
   const parts = [...drawing.querySelectorAll(PARTS)];
   for (const p of parts) p.removeAttribute("data-state");
-  if (!flow) return;
-  const hits = parts.filter((p) => p.getAttribute("data-flow")?.split(" ").includes(flow));
+  if (!hits.size) return;
   for (const p of hits) p.setAttribute("data-state", "hit");
   for (const p of parts) {
     // A frame around a hit stays lit, and a part inside a dimmed one is not dimmed twice.
-    if (hits.includes(p) || hits.some((h) => p.contains(h) || h.contains(p))) continue;
+    if (hits.has(p) || [...hits].some((h) => p.contains(h) || (h.contains(p) && h.getAttribute("data-uipack") === "group"))) continue;
     if (p.parentElement?.closest('[data-state="dim"]')) continue;
     p.setAttribute("data-state", "dim");
   }
 }
 
+/** What a node's connectors reach, plus the parts sharing its first named flow. */
+function hitsOf(drawing: Element, node: Element, trace: Tracer): Set<Element> {
+  const flow = node.getAttribute("data-flow")?.split(" ")[0];
+  const hits = new Set(trace(node));
+  if (flow) for (const p of drawing.querySelectorAll("[data-flow]")) if (p.getAttribute("data-flow")?.split(" ").includes(flow)) hits.add(p);
+  return hits;
+}
+
 /**
  * Bring drawings made with `uipack/static` to life on a page that inlines them. `root` holds one
  * figure's drawings (light, dark, wide, narrow), each inside a `.uipack-static` element. Adds what a
- * live `Figure` has: hovering a node traces its flow, and a figure not yet in view at
+ * live `Figure` has: hovering a node traces its connectors to the boxes they reach (and its named `flow`, if it has one), and a figure not yet in view at
  * load plays the entrance once. The hover looks themselves are CSS (`uipack/theme.css`). Returns a cleanup.
  */
 export function enhanceFigure(root: HTMLElement, { entrance = !entranceOff() }: EnhanceFigureOptions = {}): () => void {
   const drawings = [...root.querySelectorAll<HTMLElement>(`.${STATIC_FIGURE_CLASS}`)];
-  const nodeOf = (t: EventTarget | null) => (t instanceof Element ? t.closest('[data-uipack="node"][data-flow]') : null);
+  const nodeOf = (t: EventTarget | null) => (t instanceof Element ? t.closest('[data-uipack="node"]') : null);
+  const tracers = new Map<Element, Tracer>();
   const over = (e: PointerEvent) => {
     if (!isPointer(e)) return;
+    const drawing = e.currentTarget as Element;
     const node = nodeOf(e.target);
     if (node && node === nodeOf(e.relatedTarget)) return;
-    setFlow(e.currentTarget as Element, node?.getAttribute("data-flow")?.split(" ")[0] ?? null);
+    let trace = tracers.get(drawing);
+    if (node && !trace) tracers.set(drawing, (trace = traceDrawing(drawing)));
+    light(drawing, node && trace ? hitsOf(drawing, node, trace) : new Set());
   };
-  const leave = (e: PointerEvent) => setFlow(e.currentTarget as Element, null);
+  const leave = (e: PointerEvent) => light(e.currentTarget as Element, new Set());
   for (const d of drawings) {
     d.addEventListener("pointerover", over);
     d.addEventListener("pointerleave", leave);
@@ -83,7 +95,7 @@ export function enhanceFigure(root: HTMLElement, { entrance = !entranceOff() }: 
     for (const d of drawings) {
       d.removeEventListener("pointerover", over);
       d.removeEventListener("pointerleave", leave);
-      setFlow(d, null);
+      light(d, new Set());
     }
     stopEntrance();
   };
