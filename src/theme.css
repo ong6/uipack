@@ -253,115 +253,116 @@
 
 /* Interaction. Every element that names a flow or a kind carries a data-state
    set by the figure: "hit" for the hovered flow or kind, "dim" for the rest.
-   Only pointer devices get any of this. */
+   Only pointer devices get any of this. A drawing from uipack/static, inlined in a page inside a
+   .uipack-static element, takes the same rules; its root carries the colours they read. */
 @media (hover: hover) {
-  .uipack__canvas [data-uipack] {
+  :is(.uipack__canvas, .uipack-static) [data-uipack] {
     transition:
       opacity 160ms ease,
       stroke 160ms ease,
       fill 160ms ease;
   }
-  .uipack__canvas [data-uipack="node"] > rect,
-  .uipack__canvas [data-uipack="connector"],
-  .uipack__canvas [data-uipack="group"] > .uipack__group-frame > rect {
+  :is(.uipack__canvas, .uipack-static) [data-uipack="node"] > rect,
+  :is(.uipack__canvas, .uipack-static) [data-uipack="connector"],
+  :is(.uipack__canvas, .uipack-static) [data-uipack="group"] > .uipack__group-frame > rect {
     transition:
       opacity 160ms ease,
       stroke 160ms ease,
       fill 160ms ease,
       stroke-opacity 160ms ease;
   }
-  .uipack__canvas [data-uipack="node"][data-flow] {
+  :is(.uipack__canvas, .uipack-static) [data-uipack="node"][data-flow] {
     cursor: default;
   }
-  .uipack__canvas [data-uipack="node"]:hover > rect {
+  :is(.uipack__canvas, .uipack-static) [data-uipack="node"]:hover > rect {
     stroke: var(--uipack-accent);
     stroke-opacity: 1;
     fill: var(--uipack-surface-raised);
   }
-  .uipack__canvas [data-state="dim"] {
+  :is(.uipack__canvas, .uipack-static) [data-state="dim"] {
     opacity: 0.35;
   }
-  .uipack__canvas [data-state="hit"] {
+  :is(.uipack__canvas, .uipack-static) [data-state="hit"] {
     opacity: 1;
   }
-  .uipack__canvas [data-uipack="node"][data-state="hit"] > rect,
-  .uipack__canvas [data-uipack="group"][data-state="hit"] > .uipack__group-frame > rect {
+  :is(.uipack__canvas, .uipack-static) [data-uipack="node"][data-state="hit"] > rect,
+  :is(.uipack__canvas, .uipack-static) [data-uipack="group"][data-state="hit"] > .uipack__group-frame > rect {
     stroke: var(--uipack-accent);
     stroke-opacity: 1;
   }
-  .uipack__canvas [data-uipack="connector"][data-state="hit"] {
+  :is(.uipack__canvas, .uipack-static) [data-uipack="connector"][data-state="hit"] {
     stroke: var(--uipack-accent);
     stroke-opacity: 1;
   }
-  .uipack__canvas [data-uipack="bus"][data-state="hit"] [data-uipack="connector"] {
+  :is(.uipack__canvas, .uipack-static) [data-uipack="bus"][data-state="hit"] [data-uipack="connector"] {
     stroke: var(--uipack-accent);
     stroke-opacity: 1;
   }
   /* Files, tag chips, Sankey bands and bars, curve callouts: the same 160ms
      language as a Node. Hover changes stroke, fill and opacity, never a glow. */
-  .uipack__canvas [data-uipack="sheet"] > rect,
-  .uipack__canvas [data-uipack="chip"] > rect {
+  :is(.uipack__canvas, .uipack-static) [data-uipack="sheet"] > rect,
+  :is(.uipack__canvas, .uipack-static) [data-uipack="chip"] > rect {
     transition:
       stroke 160ms ease,
       stroke-opacity 160ms ease,
       fill 160ms ease;
   }
-  .uipack__canvas [data-uipack="sheet"]:hover > rect {
+  :is(.uipack__canvas, .uipack-static) [data-uipack="sheet"]:hover > rect {
     stroke: var(--uipack-accent);
     stroke-opacity: 1;
     fill: var(--uipack-surface-raised);
   }
-  .uipack__canvas [data-uipack="sheet"][data-state="hit"] > rect,
-  .uipack__canvas [data-uipack="chip"][role="button"]:hover > rect {
+  :is(.uipack__canvas, .uipack-static) [data-uipack="sheet"][data-state="hit"] > rect,
+  :is(.uipack__canvas, .uipack-static) [data-uipack="chip"][role="button"]:hover > rect {
     stroke: var(--uipack-accent);
     stroke-opacity: 1;
   }
   /* User-flow parts (Actor, Screen, Action, Decision): the Node's hover, an accent edge in 160ms. */
-  .uipack__canvas [data-uipack="actor"] > circle,
-  .uipack__canvas [data-uipack="screen"] > rect:first-child,
-  .uipack__canvas [data-uipack="action"] > rect,
-  .uipack__canvas [data-uipack="decision"] > path,
-  .uipack__canvas [data-uipack="outcome"] > rect {
+  :is(.uipack__canvas, .uipack-static) [data-uipack="actor"] > circle,
+  :is(.uipack__canvas, .uipack-static) [data-uipack="screen"] > rect:first-child,
+  :is(.uipack__canvas, .uipack-static) [data-uipack="action"] > rect,
+  :is(.uipack__canvas, .uipack-static) [data-uipack="decision"] > path,
+  :is(.uipack__canvas, .uipack-static) [data-uipack="outcome"] > rect {
     transition:
       stroke 160ms ease,
       stroke-opacity 160ms ease,
       fill 160ms ease;
   }
-  .uipack__canvas [data-uipack="actor"]:hover > circle,
-  .uipack__canvas [data-uipack="screen"]:hover > rect:first-child,
-  .uipack__canvas [data-uipack="action"]:hover > rect,
-  .uipack__canvas [data-uipack="decision"]:hover > path,
-  .uipack__canvas [data-uipack="actor"][data-state="hit"] > circle,
-  .uipack__canvas [data-uipack="screen"][data-state="hit"] > rect:first-child,
-  .uipack__canvas [data-uipack="action"][data-state="hit"] > rect,
-  .uipack__canvas [data-uipack="decision"][data-state="hit"] > path {
+  :is(.uipack__canvas, .uipack-static) [data-uipack="actor"]:hover > circle,
+  :is(.uipack__canvas, .uipack-static) [data-uipack="screen"]:hover > rect:first-child,
+  :is(.uipack__canvas, .uipack-static) [data-uipack="action"]:hover > rect,
+  :is(.uipack__canvas, .uipack-static) [data-uipack="decision"]:hover > path,
+  :is(.uipack__canvas, .uipack-static) [data-uipack="actor"][data-state="hit"] > circle,
+  :is(.uipack__canvas, .uipack-static) [data-uipack="screen"][data-state="hit"] > rect:first-child,
+  :is(.uipack__canvas, .uipack-static) [data-uipack="action"][data-state="hit"] > rect,
+  :is(.uipack__canvas, .uipack-static) [data-uipack="decision"][data-state="hit"] > path {
     stroke: var(--uipack-accent);
     stroke-opacity: 1;
   }
-  .uipack__canvas [data-uipack="screen"]:hover > rect:first-child,
-  .uipack__canvas [data-uipack="decision"]:hover > path {
+  :is(.uipack__canvas, .uipack-static) [data-uipack="screen"]:hover > rect:first-child,
+  :is(.uipack__canvas, .uipack-static) [data-uipack="decision"]:hover > path {
     fill: var(--uipack-surface-raised);
   }
-  .uipack__canvas [data-uipack="outcome"]:hover > rect {
+  :is(.uipack__canvas, .uipack-static) [data-uipack="outcome"]:hover > rect {
     fill: var(--uipack-surface-raised);
   }
-  .uipack__canvas [data-uipack="band"] {
+  :is(.uipack__canvas, .uipack-static) [data-uipack="band"] {
     transition:
       opacity 160ms ease,
       fill-opacity 160ms ease,
       stroke-opacity 160ms ease;
   }
-  .uipack__canvas [data-uipack="band"][data-state="hit"] {
+  :is(.uipack__canvas, .uipack-static) [data-uipack="band"][data-state="hit"] {
     fill-opacity: 0.3;
     stroke-opacity: 0.9;
   }
-  .uipack__canvas [data-uipack="curve-note"] path {
+  :is(.uipack__canvas, .uipack-static) [data-uipack="curve-note"] path {
     transition:
       stroke-opacity 160ms ease,
       stroke-width 160ms ease;
   }
-  .uipack__canvas [data-uipack="curve-note"]:hover path,
-  .uipack__canvas [data-uipack="curve-measure"]:hover path {
+  :is(.uipack__canvas, .uipack-static) [data-uipack="curve-note"]:hover path,
+  :is(.uipack__canvas, .uipack-static) [data-uipack="curve-measure"]:hover path {
     stroke-opacity: 1;
     stroke-width: 1.75;
   }
@@ -387,19 +388,19 @@
   stroke-width: 2;
 }
 @media (prefers-reduced-motion: reduce) {
-  .uipack__canvas [data-uipack],
-  .uipack__canvas [data-uipack="node"] > rect,
-  .uipack__canvas [data-uipack="connector"],
-  .uipack__canvas [data-uipack="group"] > .uipack__group-frame > rect,
-  .uipack__canvas [data-uipack="sheet"] > rect,
-  .uipack__canvas [data-uipack="chip"] > rect,
-  .uipack__canvas [data-uipack="actor"] > circle,
-  .uipack__canvas [data-uipack="screen"] > rect:first-child,
-  .uipack__canvas [data-uipack="action"] > rect,
-  .uipack__canvas [data-uipack="decision"] > path,
-  .uipack__canvas [data-uipack="outcome"] > rect,
-  .uipack__canvas [data-uipack="band"],
-  .uipack__canvas [data-uipack="curve-note"] path,
+  :is(.uipack__canvas, .uipack-static) [data-uipack],
+  :is(.uipack__canvas, .uipack-static) [data-uipack="node"] > rect,
+  :is(.uipack__canvas, .uipack-static) [data-uipack="connector"],
+  :is(.uipack__canvas, .uipack-static) [data-uipack="group"] > .uipack__group-frame > rect,
+  :is(.uipack__canvas, .uipack-static) [data-uipack="sheet"] > rect,
+  :is(.uipack__canvas, .uipack-static) [data-uipack="chip"] > rect,
+  :is(.uipack__canvas, .uipack-static) [data-uipack="actor"] > circle,
+  :is(.uipack__canvas, .uipack-static) [data-uipack="screen"] > rect:first-child,
+  :is(.uipack__canvas, .uipack-static) [data-uipack="action"] > rect,
+  :is(.uipack__canvas, .uipack-static) [data-uipack="decision"] > path,
+  :is(.uipack__canvas, .uipack-static) [data-uipack="outcome"] > rect,
+  :is(.uipack__canvas, .uipack-static) [data-uipack="band"],
+  :is(.uipack__canvas, .uipack-static) [data-uipack="curve-note"] path,
   .uipack__legend li {
     transition: none;
   }
@@ -550,7 +551,8 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .uipack__canvas[data-enter="in"] > svg > * {
+  .uipack__canvas[data-enter="in"] > svg > *,
+  .uipack-static[data-enter="in"] > svg > g > * {
     animation: uipack-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) var(--uipack-d, 0ms) backwards;
   }
 }
@@ -571,10 +573,10 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .uipack__canvas[data-enter="in"] .uipack-exploded__layer {
+  :is(.uipack__canvas, .uipack-static)[data-enter="in"] .uipack-exploded__layer {
     animation: uipack-explode 480ms cubic-bezier(0.2, 0.7, 0.2, 1) calc(min(var(--i, 0) * 60ms, 240ms)) backwards;
   }
-  .uipack__canvas[data-enter="in"] .uipack-exploded__leader {
+  :is(.uipack__canvas, .uipack-static)[data-enter="in"] .uipack-exploded__leader {
     animation: uipack-leader 320ms cubic-bezier(0.2, 0.7, 0.2, 1) 400ms backwards;
   }
 }

@@ -13,7 +13,20 @@ export function entranceOff(): boolean {
 /** The whole drawing is revealed within this window, top edge first, in ms. */
 export const ENTRANCE_SWEEP = 240;
 /** Longest single part transition (theme.css), plus slack, before cleanup, in ms. */
-const SETTLE_MS = ENTRANCE_SWEEP + 520;
+export const ENTRANCE_SETTLE_MS = ENTRANCE_SWEEP + 520;
+
+/** Give each part its delay from where its top edge sits in the drawing. Returns the undo. */
+export function markSweep(svg: Element | null, parts: SVGElement[]): () => void {
+  const frame = svg?.getBoundingClientRect();
+  for (const p of parts) {
+    const r = p.getBoundingClientRect();
+    const at = frame && frame.height > 0 ? Math.min(1, Math.max(0, (r.top - frame.top) / frame.height)) : 0;
+    p.style.setProperty("--uipack-d", `${Math.round(at * ENTRANCE_SWEEP)}ms`);
+  }
+  return () => {
+    for (const p of parts) p.style.removeProperty("--uipack-d");
+  };
+}
 
 /**
  * Scroll-in entrance for a figure's canvas, layered on a drawing that is always there. The
@@ -35,24 +48,18 @@ export function useFigureEntrance(ref: RefObject<HTMLElement | null>, disabled: 
     if (entranceOff()) return;
     const box = el.getBoundingClientRect();
     if (box.top < window.innerHeight && box.bottom > 0) return;
-    let parts: SVGElement[] = [];
+    let unmark = () => {};
     let timer: ReturnType<typeof setTimeout> | undefined;
     const clear = () => {
       el.removeAttribute("data-enter");
-      for (const p of parts) p.style.removeProperty("--uipack-d");
+      unmark();
     };
     const io = new IntersectionObserver((entries) => {
       if (!entries.some((e) => e.isIntersecting)) return;
       io.disconnect();
-      parts = [...el.querySelectorAll<SVGElement>(":scope > svg > *")];
-      const svg = el.querySelector(":scope > svg")?.getBoundingClientRect();
-      for (const p of parts) {
-        const r = p.getBoundingClientRect();
-        const at = svg && svg.height > 0 ? Math.min(1, Math.max(0, (r.top - svg.top) / svg.height)) : 0;
-        p.style.setProperty("--uipack-d", `${Math.round(at * ENTRANCE_SWEEP)}ms`);
-      }
+      unmark = markSweep(el.querySelector(":scope > svg"), [...el.querySelectorAll<SVGElement>(":scope > svg > *")]);
       el.setAttribute("data-enter", "in");
-      timer = setTimeout(clear, SETTLE_MS);
+      timer = setTimeout(clear, ENTRANCE_SETTLE_MS);
     });
     io.observe(el);
     return () => {

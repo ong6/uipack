@@ -1,0 +1,90 @@
+import { ENTRANCE_SETTLE_MS, entranceOff, markSweep } from "./entrance";
+import { isPointer } from "./hover";
+
+/** The wrapper class theme.css reads: put it on the element whose child is the inlined `<svg>`. */
+export const STATIC_FIGURE_CLASS = "uipack-static";
+
+export interface EnhanceFigureOptions {
+  /** Play the scroll-in entrance. Default: unless the page turned entrances off. */
+  entrance?: boolean;
+}
+
+/** The share of a figure in view that counts as seen: past it the entrance starts, or is skipped at load. */
+const SEEN = 0.2;
+
+const PARTS = '[data-flow], [data-kind], [data-uipack="node"], [data-uipack="group"]';
+
+function setFlow(drawing: Element, flow: string | null) {
+  const parts = [...drawing.querySelectorAll(PARTS)];
+  for (const p of parts) p.removeAttribute("data-state");
+  if (!flow) return;
+  const hits = parts.filter((p) => p.getAttribute("data-flow")?.split(" ").includes(flow));
+  for (const p of hits) p.setAttribute("data-state", "hit");
+  for (const p of parts) {
+    // A frame around a hit stays lit, and a part inside a dimmed one is not dimmed twice.
+    if (hits.includes(p) || hits.some((h) => p.contains(h) || h.contains(p))) continue;
+    if (p.parentElement?.closest('[data-state="dim"]')) continue;
+    p.setAttribute("data-state", "dim");
+  }
+}
+
+/**
+ * Bring drawings made with `uipack/static` to life on a page that inlines them. `root` holds one
+ * figure's drawings (light, dark, wide, narrow), each inside a `.uipack-static` element. Adds what a
+ * live `Figure` has: hovering a node traces its flow, and a figure not yet in view at
+ * load plays the entrance once. The hover looks themselves are CSS (`uipack/theme.css`). Returns a cleanup.
+ */
+export function enhanceFigure(root: HTMLElement, { entrance = !entranceOff() }: EnhanceFigureOptions = {}): () => void {
+  const drawings = [...root.querySelectorAll<HTMLElement>(`.${STATIC_FIGURE_CLASS}`)];
+  const nodeOf = (t: EventTarget | null) => (t instanceof Element ? t.closest('[data-uipack="node"][data-flow]') : null);
+  const over = (e: PointerEvent) => {
+    if (!isPointer(e)) return;
+    const node = nodeOf(e.target);
+    if (node && node === nodeOf(e.relatedTarget)) return;
+    setFlow(e.currentTarget as Element, node?.getAttribute("data-flow")?.split(" ")[0] ?? null);
+  };
+  const leave = (e: PointerEvent) => setFlow(e.currentTarget as Element, null);
+  for (const d of drawings) {
+    d.addEventListener("pointerover", over);
+    d.addEventListener("pointerleave", leave);
+  }
+
+  let stopEntrance = () => {};
+  const box = root.getBoundingClientRect();
+  const inView = Math.min(box.bottom, window.innerHeight) - Math.max(box.top, 0);
+  const onScreen = inView > box.height * SEEN;
+  const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  if (!onScreen && !reduced && entrance && typeof IntersectionObserver !== "undefined") {
+    let clear = () => {};
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const io = new IntersectionObserver((entries) => {
+      const seen = entries.find((e) => e.isIntersecting)?.target as HTMLElement | undefined;
+      if (!seen) return;
+      // One entrance per figure: switching theme later must not replay it on the other drawing.
+      io.disconnect();
+      const svg = seen.querySelector<SVGSVGElement>(":scope > svg");
+      const unmark = markSweep(svg, [...seen.querySelectorAll<SVGElement>(":scope > svg > g > *")]);
+      seen.setAttribute("data-enter", "in");
+      clear = () => {
+        seen.removeAttribute("data-enter");
+        unmark();
+      };
+      timer = setTimeout(clear, ENTRANCE_SETTLE_MS);
+    }, { threshold: SEEN });
+    for (const d of drawings) io.observe(d);
+    stopEntrance = () => {
+      io.disconnect();
+      if (timer) clearTimeout(timer);
+      clear();
+    };
+  }
+
+  return () => {
+    for (const d of drawings) {
+      d.removeEventListener("pointerover", over);
+      d.removeEventListener("pointerleave", leave);
+      setFlow(d, null);
+    }
+    stopEntrance();
+  };
+}

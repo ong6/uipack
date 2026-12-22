@@ -42,7 +42,7 @@ SVG export with `uipack/static`. Read the [diagram rules](system/style.md) and t
 
 A skill or a rule has no case to take off, so these give it a body ([abstract subjects](diagrams.md#abstract-subjects)).
 
-- `Exploded`: the layers of one thing pulled apart (`x`, `y`, `w`, `d`, `gap`, `thickness?`, `layers`, `labelSide?`, `leader?`, `size?`). Isometric plates on dashed guides, each named on a mono leader with a muted `sub`; each layer takes a `tone` (`plain`, a flow hue, or the one `accent`) and a `texture` (`dots`, `hatch`, `grid`) so plain layers stay apart without another colour. It opens from a closed stack as it scrolls in, and hovering a layer lifts it. `explodedGeometry` returns each plate's corners and leader points. For an abstract subject drawn as an object: the parts of a skill, a request, a context window.
+- `Exploded`: the layers of one thing pulled apart (`x`, `y`, `w`, `d`, `gap`, `thickness?`, `layers`, `labelSide?`, `groups?`, `leader?`, `size?`). Isometric plates on dashed guides, each named on a mono leader with a muted `sub`; each layer takes a `tone` (`plain`, a flow hue, or the one `accent`) and a `texture` (`dots`, `hatch`, `grid`) so plain layers stay apart without another colour. `groups` (`label`, `sub?` lines, `from`, `to`) brackets runs of layers on the side away from the labels. It opens from a closed stack as it scrolls in, and hovering a layer lifts it. `explodedGeometry` returns each plate's corners and leader points. For an abstract subject drawn as an object: the parts of a skill, a request, a context window.
 - `Explorable`: a `Figure` with one parameter the reader drags. `param` (`label`, `min`, `max`, `step?`, `initial`, `format?`), `render(value)` and `renderNarrow?(value)` (pure drawings), `readout?(value)` (the result beside the slider, the only live text). The native range input gives keyboard and touch; the footer stacks under 640px of frame.
 
 ## The connector rule
@@ -162,6 +162,24 @@ dark file carries the dark chip wash: a filled `Chip` prints its 55% wash in lig
 | `background` | `true` | paint the canvas and its grid; `false` lets the page surface show through |
 | `width` | viewBox width | the file's `width` attribute; height follows |
 | `minFont` | `11` | text floor in CSS px at the width the file is shown at (1088 when `width` is not given) |
+
+### Inlined in a page
+
+An SVG inlined in the page (a Markdown blog, say) can behave like a live figure. Wrap each drawing in
+an element with the class `uipack-static`, import `uipack/theme.css`, and call `enhanceFigure(root)`
+in the browser on the element that holds the figure's drawings; it returns a cleanup.
+
+```ts
+import { enhanceFigure } from "uipack";
+import "uipack/theme.css";
+
+const cleanups = [...document.querySelectorAll<HTMLElement>(".figure")].map((el) => enhanceFigure(el));
+```
+
+A node lifts on hover from the CSS alone. The script adds flow tracing for parts with a `flow`, and
+the one-time entrance for a figure not yet in view at load. The entrance follows the page's
+`data-uipack-entrance` setting; `enhanceFigure(root, { entrance: true })` overrides it for one figure. The file's root carries the two
+colours the hover rules read, so a dark drawing hovers in its own theme.
 
 The input is what a preset returns, a `<Figure>` element, or a bare `{ children, viewBox }`. The
 asset previews under `docs/assets/` come from the same call, so a preview in the browser and a file

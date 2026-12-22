@@ -17,6 +17,16 @@ export interface ExplodedLayer {
   texture?: ExplodedTexture;
 }
 
+/** Neighbouring layers that belong together, bracketed on the side away from the labels. */
+export interface ExplodedGroup {
+  label: string;
+  /** Muted lines under the label. */
+  sub?: string[];
+  /** First and last layer it spans, top layer 0. */
+  from: number;
+  to: number;
+}
+
 export interface ExplodedProps {
   /** Centre of the top layer's top face. */
   x: number;
@@ -32,6 +42,8 @@ export interface ExplodedProps {
   layers: ExplodedLayer[];
   /** Where the leaders go. Default "alternate": first right, then left. */
   labelSide?: "alternate" | "right" | "left";
+  /** Brackets naming runs of layers. With groups, labels go to one side: `labelSide`, else the right. */
+  groups?: ExplodedGroup[];
   /** Leader length from the plate's corner to its label. Default 96. */
   leader?: number;
   /** Label size in units, before the figure's text floor. Default 12. */
@@ -107,7 +119,8 @@ export function Exploded({
   gap,
   thickness = 12,
   layers,
-  labelSide = "alternate",
+  labelSide: side0 = "alternate",
+  groups = [],
   leader = 96,
   size: size0 = 12,
 }: ExplodedProps) {
@@ -115,6 +128,8 @@ export function Exploded({
   const id = `uipack-ex-${raw}`;
   const size = useFontFloor(size0);
   const subSize = useFontFloor(size0 - 1);
+  const groupSize = useFontFloor(size0 + 4);
+  const labelSide = groups.length && side0 === "alternate" ? "right" : side0;
   const plates = explodedGeometry({ x, y, w, d, gap, layers, labelSide, leader });
   const last = plates[plates.length - 1];
   // Dashed guides run down the three visible corners, behind the plates.
@@ -232,6 +247,36 @@ export function Exploded({
             </g>
           );
         })}
+      {groups.map((g) => {
+        if (!plates[g.from] || !plates[g.to] || g.from > g.to) throw new Error(`Exploded: group "${g.label}" spans no layers`);
+        const out = labelSide === "left" ? 1 : -1;
+        const corner = labelSide === "left" ? 1 : 3;
+        const bx = plates[0].top[corner].x + out * 40;
+        const top = plates[g.from].top[corner].y - 8;
+        const bottom = plates[g.to].top[corner].y + thickness + 8;
+        const lines = g.sub ?? [];
+        const step = subSize + 6;
+        const first = (top + bottom - lines.length * step) / 2 + groupSize * 0.35;
+        const text = { x: bx + out * 20, textAnchor: out < 0 ? ("end" as const) : ("start" as const) };
+        return (
+          <g key={g.label} className="uipack-exploded__group">
+            <path
+              d={`M${bx - out * 12},${top} H${bx} V${bottom} H${bx - out * 12}`}
+              fill="none"
+              stroke="var(--uipack-fg)"
+              strokeOpacity={0.45}
+            />
+            <text {...text} y={first} fontSize={groupSize} fontWeight={600} fill="var(--uipack-fg)">
+              {g.label}
+            </text>
+            {lines.map((line, i) => (
+              <text key={line} {...text} y={first + (i + 1) * step} fontSize={subSize} fill="var(--uipack-fg)" fillOpacity={0.72}>
+                {line}
+              </text>
+            ))}
+          </g>
+        );
+      })}
     </g>
   );
 }

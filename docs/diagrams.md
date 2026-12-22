@@ -29,6 +29,8 @@ Matches the catalogue list in `apps/ui/src/figure-rows.ts`, in page order:
 | [Service map](#service-map) | clients, one platform, its stores | Reference, Bus, Hub, Lanes |
 | [Layered checks](#layered-checks) | each layer stops some, one slips through | Filter, Defence in depth |
 | [Exploded layers](#exploded-layers) | what one thing is made of, pulled apart | Exploded, Layers, Anatomy |
+| [Grouped layers](#grouped-layers) | which layers belong together | Exploded, Layers, Groups |
+| [Beside and acting](#beside-and-acting) | help that runs alongside, help that loops back in | Workflow, Automation, Loop |
 | [File tree](#file-tree) | what is stored where, and what a file holds | Tree, Files, Storage |
 | [Flow volumes](#flow-volumes) | where every item ends up | Sankey, Volumes |
 | [Annotated curve](#annotated-curve) | one trend and the points that matter | Chart, Curve, Callout |

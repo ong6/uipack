@@ -255,8 +255,11 @@ export function renderStatic(input: ReactElement<FigureProps> | StaticFigure, op
   const height = Math.round((width / vw) * H);
   const label = fig.alt ? ` role="img" aria-label="${esc(fig.alt)}"` : "";
 
+  // The colours theme.css's hover rules read when a page inlines the file (enhanceFigure).
+  const live = `--uipack-accent:${p.accent};--uipack-surface-raised:${p["surface-raised"]}`;
+
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vw} ${H}" width="${width}" height="${height}" color="${p.fg}" font-family="${esc(p.sans)}"${label}>` +
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vw} ${H}" width="${width}" height="${height}" color="${p.fg}" font-family="${esc(p.sans)}" style="${esc(live)}"${label}>` +
     `<style>text{user-select:none}</style>` +
     border +
     canvas +

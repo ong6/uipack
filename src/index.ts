@@ -29,6 +29,7 @@ export {
   explodedGeometry,
   type ExplodedProps,
   type ExplodedLayer,
+  type ExplodedGroup,
   type ExplodedPlate,
   type ExplodedTone,
   type ExplodedTexture,
@@ -99,3 +100,4 @@ export {
 export { type Flow } from "./hover";
 export { useFontFloor, NARROW_SWITCH_MAX } from "./scale";
 export { FigureLayoutWidthContext, type FigureChrome } from "./context";
+export { enhanceFigure, STATIC_FIGURE_CLASS, type EnhanceFigureOptions } from "./enhance-figure";
