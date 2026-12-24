@@ -37,6 +37,17 @@ export const cssBundles: CssBundle[] = [
     out: "deck.css",
     ...withStyles("src/deck/deck.css", "src/deck/bento.css", "src/deck/consulting/consulting.css"),
   },
+  {
+    out: "play.css",
+    ...withStyles(
+      "src/play/play.css",
+      "src/play/spoke-dial.css",
+      "src/play/winnow.css",
+      "src/play/race.css",
+      "src/play/tally.css",
+      "src/play/board.css",
+    ),
+  },
 ];
 
 /** Self-hosted font files (and their licences) copied to dist/fonts for `uipack/fonts/*`. */

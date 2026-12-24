@@ -11,6 +11,7 @@ import { DeckPlayer } from "../src/deck";
 import { DocsLayout, DocsMarkdown } from "../src/docs";
 import { ObjectScene } from "../src/objects";
 import { SlideStarter } from "../src/presentations";
+import { Ticker } from "../src/play";
 import { PRESETS } from "../src/presets/registry";
 import { renderStatic } from "../src/static";
 import { aiStack } from "./fixtures/aiStack";
@@ -81,6 +82,7 @@ const entries: Record<string, () => ReactElement> = {
       slides={[{ id: "s1", title: "Opening", role: "answer", render: () => <div>Hello</div> }]}
     />
   ),
+  "uipack/play": () => <Ticker value={392} />,
 };
 
 describe("server render of each entry's main component", () => {

@@ -9,6 +9,7 @@ release is cut and how a site moves to it.
 
 ### Added
 
+- `uipack/play` and `uipack/play.css`, a tenth entry: figures that play their story once when seen and rest on the finished, server-rendered picture ([playing figures](docs/play.md)). Ready figures: `SpokeDial`, `TallyMatrix`, `Winnow`, `Courier`, `RaceChart` with `RaceRuler`, `RaceStrip` and `RankTower`, `GapBoard`, `Runway`. Parts for any figure: `usePlayback`, `PlayButton`, `Ticker`, `useFlip`, `useGlide`, `useSwapFade`, `useCarry`, `Telling` and the shared frame loop `onFrame`.
 - `enhanceFigure(root)` and `STATIC_FIGURE_CLASS` in `uipack`: a drawing from `uipack/static`, inlined in a page inside a `.uipack-static` element, gets the live figure's hover looks, flow tracing and scroll-in entrance ([static export](docs/figure-api.md#inlined-in-a-page)). `renderStatic` writes the accent and hover-fill colours on the file's root for it.
 - `enhanceFigure` traces a figure that names no flows: hovering a node lights its connectors, their packets and the boxes they reach, through buses, branches, lifelines and group frames. Labels, crosses and badges fade with the line they mark.
 - `Exploded` takes `groups`: brackets naming runs of layers, on the side away from the labels.

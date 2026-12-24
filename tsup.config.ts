@@ -12,6 +12,13 @@ export default defineConfig({
     "_split/docs-layout": "src/docs/DocsLayout.tsx",
     "_split/docs-search": "src/docs/search.ts",
     "_split/marks": "src/marks/index.tsx",
+    // A page that uses one figure of `uipack/play` should not load the others.
+    ...Object.fromEntries(
+      ["SpokeDial", "TallyMatrix", "RaceChart", "RankTower", "Winnow", "Courier", "GapBoard", "Runway", "Ticker", "PlayButton"].map(
+        (name) => [`_split/play-${name}`, `src/play/${name}.tsx`],
+      ),
+    ),
+    ...Object.fromEntries(["clock", "usePlayback", "useGlide", "flip", "swap"].map((name) => [`_split/play-${name}`, `src/play/${name}.ts`])),
   },
   format: ["esm"],
   splitting: true,

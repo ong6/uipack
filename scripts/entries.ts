@@ -10,4 +10,5 @@ export const entries: Record<string, string> = {
   article: "src/article/index.ts",
   presentations: "src/presentations/index.ts",
   deck: "src/deck/index.ts",
+  play: "src/play/index.ts",
 };

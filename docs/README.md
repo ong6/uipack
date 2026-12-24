@@ -20,6 +20,7 @@ UiPack (v2.0.0) is the design system shared across my sites ([site registry](spe
 - [Icons and marks](icons-and-marks.md) — `icons`, `marks`, `Wordmark`
 - [3D object scenes](objects.md) — `uipack/objects`
 - [Charts](charts.md) — `uipack/charts` (`SpanChart`, `LayerStack`)
+- [Playing figures](play.md) — `uipack/play` (`usePlayback`, `SpokeDial`, `TallyMatrix`, `Winnow`, `RaceChart`, `GapBoard`, `Runway`)
 - [Article parts](article.md) — `uipack/article` (`NoteCluster`, `LayerHead`, `Sorter`, `StepSlider`, etc.)
 - [Docs layout](docs-layout.md) — `uipack/docs` (`DocsLayout`, `DocsMarkdown`)
 - [Deck player](deck.md), [Consulting slides](deck-consulting.md) & [Deck storytelling](deck-storytelling.md) — `uipack/deck` (`DeckPlayer`, consulting charts, `lintDeck`)

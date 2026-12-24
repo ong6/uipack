@@ -39,3 +39,12 @@ await Promise.all([
   run("pnpm", ["exec", "tsup"]),
   run("pnpm", ["exec", "tsc", "-p", "tsconfig.build.json"]),
 ]);
+
+// esbuild keeps `import "./chunk.js"` lines for chunks whose names an entry does not use. The package has
+// no side effects, so they only make a consumer's bundler warn.
+for (const file of readdirSync("dist", { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".js"))) {
+  const at = join("dist", file);
+  const code = readFileSync(at, "utf8");
+  const lean = code.replace(/^import "\.[^"]+\.js";\n/gm, "");
+  if (lean !== code) writeFileSync(at, lean);
+}

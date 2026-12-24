@@ -50,6 +50,11 @@
       "development": "./src/deck/index.ts",
       "default": "./dist/deck.js"
     },
+    "./play": {
+      "types": "./dist/types/play/index.d.ts",
+      "development": "./src/play/index.ts",
+      "default": "./dist/play.js"
+    },
     "./styles.css": "./dist/styles.css",
     "./theme.css": "./dist/theme.css",
     "./objects.css": "./dist/objects.css",
@@ -58,6 +63,7 @@
     "./article.css": "./dist/article.css",
     "./presentations.css": "./dist/presentations.css",
     "./deck.css": "./dist/deck.css",
+    "./play.css": "./dist/play.css",
     "./fonts/*": "./dist/fonts/*",
     "./package.json": "./package.json"
   },

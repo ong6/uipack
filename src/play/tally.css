@@ -1,0 +1,332 @@
+/* TallyMatrix: a table of counts drawn as tally marks. Narrow, it is one stacked row of marks per
+   row, with the columns as a legend over them. A host sets its sizes with --play-tally-*. */
+.uipack-tally {
+  --play-dim: 0.25;
+  container-type: inline-size;
+  font-size: var(--play-tally-text, 0.875rem);
+  line-height: 1.4;
+  color: var(--ui-ink);
+}
+.uipack-tally__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 44px;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+.uipack-tally__figure {
+  position: relative;
+}
+.uipack-tally__sky {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: none;
+  pointer-events: none;
+}
+.uipack-tally table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  border-top: 2px solid var(--ui-ink);
+}
+.uipack-tally caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.uipack-tally :is(th, td) {
+  padding: 3px;
+  text-align: start;
+  vertical-align: top;
+  font-weight: 400;
+}
+
+/* The frame of a count is its own layer, so it can leave and return without its marks. */
+.uipack-tally th button,
+.uipack-tally td button {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 40px;
+  padding: 10px 11px;
+  border: 0;
+  font: inherit;
+  text-align: start;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+}
+.uipack-tally button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1px solid var(--ui-line-solid, var(--ui-line));
+  border-radius: var(--ui-radius);
+  background: var(--ui-surface);
+}
+.uipack-tally .uipack-play-btn::before {
+  content: none;
+}
+.uipack-tally button[aria-pressed="true"]::before {
+  border-color: var(--ui-accent);
+  background: var(--ui-surface-2);
+  box-shadow: inset 0 -2px var(--ui-accent);
+}
+.uipack-tally__figure button:focus-visible {
+  outline: 2px solid var(--ui-accent-stroke, var(--ui-accent));
+  outline-offset: 2px;
+}
+.uipack-tally thead button {
+  display: flex;
+  flex-direction: column;
+}
+.uipack-tally b {
+  font-weight: 600;
+}
+.uipack-tally small {
+  display: block;
+  margin-top: 3px;
+  font-size: var(--play-tally-small, 0.8125rem);
+  color: var(--ui-ink-3);
+  text-wrap: pretty;
+}
+.uipack-tally :is(.uipack-tally__corner, .uipack-tally__none, .uipack-tally__n) {
+  font-size: var(--play-tally-small, 0.8125rem);
+}
+.uipack-tally :is(.uipack-tally__none, .uipack-tally__n) {
+  font-family: var(--ui-font-label);
+  font-variant-numeric: tabular-nums;
+}
+.uipack-tally__n {
+  color: var(--ui-ink-2);
+}
+.uipack-tally .uipack-tally__corner {
+  padding: 12px 0;
+  color: var(--ui-ink-3);
+}
+.uipack-tally__none {
+  display: block;
+  padding: 10px 11px;
+  line-height: 15px;
+  color: var(--ui-ink-3);
+}
+/* A mark lying down. */
+.uipack-tally__key {
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  margin-inline-end: 8px;
+  vertical-align: 0.22em;
+  color: var(--play-tone, var(--ui-ink-2));
+  background: currentColor;
+}
+.uipack-tally__key[data-broken] {
+  background: repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 5.5px);
+}
+.uipack-tally__marks {
+  display: block;
+  flex: none;
+  max-width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.uipack-tally__marks path {
+  fill: none;
+  stroke: var(--play-tone, var(--ui-ink-2));
+  stroke-width: 2;
+}
+.uipack-tally__marks g[data-off] {
+  opacity: var(--play-dim);
+}
+
+/* While the marks are loose the canvas draws them, and the sheet they left waits for them. */
+[data-sorting] > .uipack-tally__sky {
+  display: block;
+}
+.uipack-tally__pile {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  padding: 6px 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ui-ink);
+  background: var(--ui-paper);
+  border: 1px solid var(--ui-line-solid);
+  border-radius: var(--ui-radius);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+[data-pile] > .uipack-tally__pile {
+  opacity: 1;
+  visibility: visible;
+}
+[data-sorting] .uipack-tally__marks {
+  visibility: hidden;
+}
+[data-sorting] [data-out] :is(b, .uipack-tally__none, .uipack-tally__n),
+[data-sorting] [data-out] button::before {
+  opacity: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .uipack-tally__figure button:not([aria-pressed="true"]):hover::before {
+    border-color: var(--ui-ink-2);
+    background: var(--ui-surface-raised);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .uipack-tally__marks g {
+    transition: opacity var(--ui-dur-base, 320ms) ease;
+  }
+  .uipack-tally button::before,
+  .uipack-tally tbody :is(b, .uipack-tally__none, .uipack-tally__n) {
+    transition: opacity var(--ui-dur-base, 320ms) ease;
+  }
+}
+
+/* The table. Every button fills its cell, so a row of them shares one height. */
+@container (min-width: 1200px) {
+  .uipack-tally :is(tbody th, td) {
+    border-top: 1px solid var(--ui-line);
+  }
+  .uipack-tally__names {
+    width: 190px;
+  }
+  .uipack-tally tr {
+    height: 1px;
+  }
+  .uipack-tally :is(th, td) {
+    height: inherit;
+  }
+  .uipack-tally tbody th button {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+  }
+  .uipack-tally :is(tbody th b, .uipack-tally__label) {
+    white-space: nowrap;
+  }
+  .uipack-tally td button {
+    display: flex;
+    align-items: start;
+    gap: 10px;
+  }
+  .uipack-tally td .uipack-tally__n {
+    line-height: 15px;
+  }
+  .uipack-tally__stack {
+    display: none;
+  }
+}
+
+@container (max-width: 1199.98px) {
+  .uipack-tally :is(table, thead, tbody, tr, th) {
+    display: block;
+  }
+  .uipack-tally :is(td, .uipack-tally__corner, colgroup) {
+    display: none;
+  }
+  .uipack-tally :is(thead, tbody) th {
+    padding: 0;
+  }
+  .uipack-tally table {
+    padding-top: 10px;
+  }
+  .uipack-tally thead tr {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+  .uipack-tally tbody {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 8px 32px;
+  }
+  .uipack-tally th button {
+    min-height: 44px;
+  }
+  .uipack-tally tbody button {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 12px;
+  }
+  .uipack-tally tbody .uipack-tick__run {
+    inset-inline: auto 0;
+  }
+  .uipack-tally__stack {
+    grid-column: 1 / -1;
+  }
+}
+
+/* A phone: the legend is a few short lines, so the marks are on the first screen with it. */
+@container (max-width: 560px) {
+  .uipack-tally thead tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .uipack-tally thead th {
+    flex: 1 1 auto;
+  }
+  .uipack-tally thead button {
+    justify-content: center;
+    padding-block: 6px;
+    white-space: nowrap;
+  }
+  .uipack-tally thead small {
+    display: none;
+  }
+}
+
+/* What is left on paper and without JavaScript is the finished sheet, with nothing to press. */
+@media print, (scripting: none) {
+  .uipack-tally__top {
+    display: none;
+  }
+  .uipack-tally button {
+    pointer-events: none;
+  }
+  .uipack-tally button::before {
+    content: none;
+  }
+}
+@media print {
+  .uipack-tally__sky {
+    display: none !important;
+  }
+  .uipack-tally__marks {
+    visibility: visible !important;
+  }
+  .uipack-tally [data-out] * {
+    opacity: 1 !important;
+  }
+  .uipack-tally .uipack-tick__run {
+    display: none;
+  }
+}
+
+/* A number on its way to where it is used. See useCarry. */
+.uipack-carry {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 50;
+  transform-origin: 0 50%;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--ui-accent-ink);
+  pointer-events: none;
+}

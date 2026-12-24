@@ -1,0 +1,59 @@
+/* winnow: a field of lines thinning out through gates. Courier and Telling, which share its stage, are below. */
+.uipack-winnow {
+  pointer-events: none;
+}
+.uipack-winnow > path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+}
+.uipack-winnow__keep {
+  stroke-opacity: var(--play-winnow-keep, 0.62);
+}
+.uipack-winnow__out {
+  stroke-opacity: var(--play-winnow-out, 0.24);
+}
+.uipack-winnow > .uipack-winnow__tip {
+  stroke-width: 1.5;
+}
+.uipack-winnow > .uipack-winnow__fall {
+  stroke-width: 1.5;
+  stroke-opacity: 0.9;
+}
+
+.uipack-courier {
+  pointer-events: none;
+}
+.uipack-courier__ring {
+  fill: none;
+  stroke: var(--ui-accent);
+  stroke-width: 2px;
+}
+.uipack-courier__bar {
+  fill: none;
+  stroke: var(--uipack-accent);
+  stroke-width: 4;
+}
+
+/* The words not yet told keep their place, and stay in the page for assistive technology. */
+.uipack-telling [data-untold] {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .uipack-telling > * {
+    transition: opacity var(--ui-dur-base) var(--ui-ease-settle);
+  }
+  .uipack-telling [data-untold] {
+    transition-duration: var(--ui-dur-quick);
+  }
+}
+@media print {
+  .uipack-courier__token,
+  .uipack-winnow__tip,
+  .uipack-winnow__fall {
+    display: none;
+  }
+  .uipack-telling [data-untold] {
+    opacity: 1;
+  }
+}
