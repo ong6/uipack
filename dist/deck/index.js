@@ -1,0 +1,138 @@
+// src/deck/index.ts
+import { DeckPlayer } from "./DeckPlayer.js";
+import { SlideThumbnail } from "./player/Layer.js";
+import { Build, Morph, Slide } from "./parts.js";
+import { CountUp, Polyhedra, LetterReveal } from "./kinetic.js";
+import { SOLIDS, SOLID_NAMES, scatter } from "./polyhedra.js";
+import {
+  PointsSlide,
+  SectionSlide,
+  QuoteSlide,
+  FactSlide,
+  EndSlide,
+  pointsSlide,
+  sectionSlide,
+  quoteSlide,
+  factSlide,
+  endSlide
+} from "./archetypes.js";
+import {
+  SLOT_BUDGETS,
+  TITLE_WORDS,
+  slotProblems
+} from "./budgets.js";
+import {
+  BLIND_SLATS,
+  CANVAS_HEIGHT,
+  CANVAS_WIDTH,
+  SLIDE_MOVES,
+  blindsClip,
+  deckMotion
+} from "./transitions.js";
+import {
+  LINT_RULES,
+  STORYLINE_TEMPLATES,
+  lintDeck,
+  storylineOf,
+  templateOutline
+} from "./storyline.js";
+import { Bento, BentoCell } from "./bento.js";
+import { starterDeck } from "./starter.js";
+import {
+  ConsultingSlide,
+  Panel,
+  Ref,
+  SoWhat,
+  Tracker,
+  Annotation,
+  BarChart,
+  HarveyTable,
+  KpiTiles,
+  LineChart,
+  Matrix2x2,
+  Sparkline,
+  StackedBar,
+  Waterfall,
+  annotationGeometry,
+  MIN_TEXT_PX,
+  bandLayout,
+  barPath,
+  bubbleRadius,
+  formatValue,
+  formatter,
+  harveyWedge,
+  linearScale,
+  niceTicks,
+  spreadLabels,
+  stackSegments,
+  waterfallBars,
+  wrapToWidth
+} from "./consulting/index.js";
+export {
+  Annotation,
+  BLIND_SLATS,
+  BarChart,
+  Bento,
+  BentoCell,
+  Build,
+  CANVAS_HEIGHT,
+  CANVAS_WIDTH,
+  ConsultingSlide,
+  CountUp,
+  DeckPlayer,
+  EndSlide,
+  FactSlide,
+  HarveyTable,
+  KpiTiles,
+  LINT_RULES,
+  LetterReveal,
+  LineChart,
+  MIN_TEXT_PX,
+  Matrix2x2,
+  Morph,
+  Panel,
+  PointsSlide,
+  Polyhedra,
+  QuoteSlide,
+  Ref,
+  SLIDE_MOVES,
+  SLOT_BUDGETS,
+  SOLIDS,
+  SOLID_NAMES,
+  STORYLINE_TEMPLATES,
+  SectionSlide,
+  Slide,
+  SlideThumbnail,
+  SoWhat,
+  Sparkline,
+  StackedBar,
+  TITLE_WORDS,
+  Tracker,
+  Waterfall,
+  annotationGeometry,
+  bandLayout,
+  barPath,
+  blindsClip,
+  bubbleRadius,
+  deckMotion,
+  endSlide,
+  factSlide,
+  formatValue,
+  formatter,
+  harveyWedge,
+  linearScale,
+  lintDeck,
+  niceTicks,
+  pointsSlide,
+  quoteSlide,
+  scatter,
+  sectionSlide,
+  slotProblems,
+  spreadLabels,
+  stackSegments,
+  starterDeck,
+  storylineOf,
+  templateOutline,
+  waterfallBars,
+  wrapToWidth
+};

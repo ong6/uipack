@@ -1,0 +1,284 @@
+/* landing.css: layout for landing.tsx. Colours, faces, sizes and shadows are all uipack roles. */
+.lintel {
+  /* The header reads these two as well, so its edges line up with the page's. */
+  --uipack-page-width: 80rem;
+  --uipack-gutter: clamp(1.25rem, 5vw, 5rem);
+  overflow-x: clip;
+  background: var(--ui-paper);
+  color: var(--ui-ink);
+  font: 400 var(--ui-text-3) / 1.6 var(--ui-font-text);
+}
+/* No specificity, so every uipack class and every rule below still wins. */
+:where(.lintel) :where(h1, h2, h3, p, dl, dd, ol, .uipack-field) {
+  margin: 0;
+}
+/* The header stays at the top, so a linked part stops below it. */
+:where(.lintel) :where([id]) {
+  scroll-margin-top: var(--ui-space-8);
+}
+.lintel-wrap {
+  padding-block: 0;
+}
+.lintel-foot {
+  padding-block-start: 0;
+}
+.lintel-block {
+  padding-block: calc(var(--ui-space-8) * 0.75);
+}
+.lintel-ruled {
+  padding-block-start: var(--ui-space-5);
+  border-block-start: 1px solid var(--ui-line);
+}
+.lintel-small {
+  max-width: 60ch;
+  color: var(--ui-ink-2);
+  font-size: var(--ui-text-2);
+  line-height: 1.5;
+}
+
+/* Hero: the headline takes the full width, then the drawing takes two thirds of it. */
+.lintel-hero {
+  position: relative;
+  isolation: isolate;
+  padding-block: clamp(2.5rem, 6vw, 5.5rem) var(--ui-space-8);
+}
+.lintel-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ui-canvas-pattern);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 12%, black 50%, transparent 96%);
+  mask-image: linear-gradient(to bottom, transparent 12%, black 50%, transparent 96%);
+}
+.lintel-hero h1 {
+  max-width: 13em;
+  font-size: var(--ui-text-display);
+  line-height: 0.98;
+}
+.lintel-hero__sheet {
+  display: grid;
+  gap: var(--ui-space-7);
+  margin-top: var(--ui-space-6);
+}
+.lintel-hero__words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-7);
+}
+.lintel-lede {
+  max-width: 34ch;
+  margin-bottom: var(--ui-space-5);
+  font-size: var(--ui-text-4);
+  line-height: 1.5;
+}
+.lintel-facts > div {
+  padding-block: var(--ui-space-3);
+  border-top: 1px solid var(--ui-line);
+}
+.lintel-facts dt {
+  color: var(--ui-ink-2);
+  font-weight: 400;
+  font-size: var(--ui-text-2);
+}
+/* The drawing has no frame of its own here: it stands on the page. */
+.lintel-hero__drawing .uipack,
+.lintel-hero__drawing .uipack[data-layout] > .uipack__canvas,
+.lintel-hero__drawing .uipack .uipack__canvas {
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: none;
+}
+/* The calendar is drawn over the top plate, so it answers a hover with it. */
+.lintel-face {
+  pointer-events: none;
+  transition:
+    transform var(--ui-dur-quick) var(--ui-ease-settle),
+    opacity var(--ui-dur-quick) var(--ui-ease-settle);
+}
+@media (hover: hover) {
+  .uipack-exploded:hover ~ .lintel-face {
+    opacity: 0.55;
+  }
+  .uipack-exploded:has(> .uipack-exploded__layer:last-of-type:hover) ~ .lintel-face {
+    opacity: 1;
+    transform: translateY(-4px);
+  }
+}
+
+/* How it works: plain text under the drawing, the middle column widest. */
+.lintel-steps {
+  display: grid;
+  gap: var(--ui-space-5) var(--ui-space-6);
+  margin-top: var(--ui-space-6);
+  padding: 0;
+  list-style: none;
+}
+.lintel-steps > li {
+  margin: 0;
+}
+.lintel-steps h3 {
+  margin-bottom: var(--ui-space-2);
+  font-size: var(--ui-text-4);
+  line-height: 1.3;
+}
+.lintel-steps p {
+  max-width: 44ch;
+  color: var(--ui-ink-2);
+}
+
+/* Six homes: one number in open space, then the table it comes from. */
+.lintel-homes {
+  display: grid;
+  gap: var(--ui-space-6) var(--ui-space-7);
+}
+.lintel-homes > * {
+  min-width: 0;
+}
+.lintel-homes__number strong {
+  display: block;
+  margin-left: -0.05em;
+  font-family: var(--ui-font-display);
+  font-size: clamp(6rem, 14vw, 12rem);
+  font-weight: var(--ui-display-weight);
+  letter-spacing: -0.05em;
+  line-height: 0.85;
+  font-variant-numeric: lining-nums;
+}
+.lintel-homes__number span {
+  display: block;
+  max-width: 18ch;
+  margin-top: var(--ui-space-4);
+  color: var(--ui-ink-2);
+  line-height: 1.4;
+}
+.lintel-scroll {
+  margin-bottom: var(--ui-space-4);
+}
+.lintel-days {
+  display: grid;
+  grid-template-columns: 3ch minmax(4rem, 1fr);
+  align-items: center;
+  gap: var(--ui-space-3);
+  min-width: 8rem;
+  font-variant-numeric: tabular-nums;
+}
+.lintel-days::after {
+  content: "";
+  height: 0.5rem;
+  background: linear-gradient(var(--ui-ink), var(--ui-ink)) 0 0 / calc(var(--share) * 100%) 100% no-repeat;
+}
+
+/* The one colour moment: edge to edge, and dark in both themes. Text put inside it reads the band's two inks. */
+.lintel-band {
+  --ui-ink: var(--ui-band-ink);
+  --ui-ink-2: var(--ui-band-ink-2);
+  margin-top: var(--ui-space-8);
+  padding-block: clamp(4rem, 9vw, 8rem);
+  background: var(--ui-band-fill);
+  color: var(--ui-band-ink);
+}
+.lintel-band h2 {
+  max-width: 15em;
+  margin-bottom: clamp(3rem, 7vw, 6rem);
+  font-size: clamp(var(--ui-text-6), 5.5vw, 4.5rem);
+  line-height: 1.02;
+}
+.lintel-year {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: var(--ui-space-4);
+}
+
+/* The one raised part sits across the band's lower edge. */
+.lintel-end {
+  display: grid;
+  gap: var(--ui-space-7);
+  padding-bottom: var(--ui-space-8);
+}
+.lintel-reserve {
+  position: relative;
+  z-index: var(--ui-z-raised);
+  display: grid;
+  gap: var(--ui-space-4);
+  align-self: start;
+  margin-top: calc(var(--ui-space-6) * -1);
+  box-shadow: var(--ui-edge), var(--ui-shadow-3);
+}
+.lintel-reserve form {
+  display: grid;
+  gap: var(--ui-space-4);
+}
+.lintel-reserve .uipack-btn {
+  justify-self: start;
+}
+.lintel-reserve__price {
+  font-family: var(--ui-font-display);
+  font-size: var(--ui-text-7);
+  font-weight: var(--ui-display-weight);
+  letter-spacing: var(--ui-display-tracking);
+  line-height: 1;
+}
+.lintel-reserve__price span {
+  display: block;
+  margin-top: var(--ui-space-2);
+  color: var(--ui-ink-2);
+  font: 400 var(--ui-text-2) / 1.5 var(--ui-font-text);
+  letter-spacing: 0;
+}
+.lintel-questions > div {
+  padding-block: var(--ui-space-4);
+  border-top: 1px solid var(--ui-line);
+}
+.lintel-questions dt {
+  margin-bottom: var(--ui-space-2);
+  font-size: var(--ui-text-4);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.lintel-questions dd {
+  max-width: 58ch;
+  color: var(--ui-ink-2);
+}
+
+@media (min-width: 768px) {
+  .lintel-steps {
+    grid-template-columns: 1fr 1.35fr 1fr;
+  }
+}
+@media (min-width: 1080px) {
+  .lintel-hero__sheet {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  }
+  .lintel-hero__words {
+    justify-content: space-between;
+    padding-block: var(--ui-space-4) var(--ui-space-6);
+  }
+  .lintel-homes {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: end;
+  }
+  .lintel-band {
+    padding-bottom: calc(var(--ui-space-8) * 2);
+  }
+  .lintel-end {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    column-gap: var(--ui-space-8);
+  }
+  .lintel-end > * {
+    grid-row: 1;
+    padding-top: var(--ui-space-7);
+  }
+  .lintel-reserve {
+    grid-column: 2;
+    margin-top: calc(var(--ui-space-8) * -1.25);
+    padding-top: var(--ui-card-pad);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lintel-face {
+    transition: none;
+  }
+}

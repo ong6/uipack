@@ -12,6 +12,12 @@ description: >-
 
 Paths are relative to the uipack root: `node_modules/uipack/` in a site, or a uipack clone.
 
+For your own ordinary page, the [quickstart's check](../../docs/agents/quickstart.md#7-check-before-you-finish) is
+enough. Use this skill when someone asks for a review or a grade.
+
+Start by looking at the page as a visitor would. Say in a sentence what it made you believe and what you
+remember. If the answer is "nothing", that is the first finding, ahead of any rule below.
+
 The grading method lives in `docs/grading/README.md` (tier 1 mechanical, tier 2 judged pairwise,
 tier 3 regression briefs and the fix ledger). Read it; it is the source for anything below.
 
@@ -40,10 +46,11 @@ for each finding; the per-page-type rubrics are in `docs/grading/rubrics/`:
 
 | Layer | Against | Typical findings |
 | --- | --- | --- |
-| Style | The site's `STYLE.md` roles; [what a spec may set](../../docs/system/spec-settings.md); the [component looks](../../docs/components/README.md) it picked | Hex or `font-family` literals, a recoloured fixed look (a figure), a look the spec didn't pick, a second accent |
+| Style | The site's `STYLE.md`, or its brand inputs; [what a spec may set](../../docs/system/spec-settings.md); the [component looks](../../docs/components/README.md) it picked | Hex or `font-family` literals, one figure recoloured on its own, a second accent, chosen values the report never listed |
 | Writing | The spec's `## Writing style`; the [core writing rules](../../docs/system/writing/README.md#core-and-site) and general rule 9's checklist | Off the spec's tone or title form, causal "lifted/cut", invented facts, slots over the ceiling or the spec's tighter budget, AI tells |
-| Layout | The spec's `### <Page type>` and its [archetype](../../docs/system/layout/README.md#archetype-library); the [floors](../../docs/system/layout/README.md#floors-what-holds-on-every-site) | Not the spec's layout or order, no narrow form, page overflow, small tap targets, a header off its content's edges, empty hero proof |
-| Parts | The entry's doc and `dist/*.d.ts` | Invented props, bespoke markup where a part exists |
+| Layout | The spec's `### <Page type>` and its [archetype](../../docs/system/layout/README.md#archetype-library); the [floors](../../docs/system/layout/README.md#floors-what-holds-on-every-site) | Not the spec's layout, no narrow form, page overflow, small tap targets, a first screen that shows nothing real, every section the same shape |
+| Parts | The entry's doc and `dist/types/` | Invented props, a near copy of a part that exists, a local part with raw values instead of roles |
+| Character | [What makes the work recognisable, and what looks generic](../../docs/agents/quickstart.md#6-the-design-rules-that-matter) | A figure that could sit on any page, a row of icon cards, the pack's defaults left on someone else's brand |
 
 Report findings by severity with file and line, each with the rule it breaks and the fix. Say
 which checks ran and which could not (no browser available); never report a render you did

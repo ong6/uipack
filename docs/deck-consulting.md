@@ -11,7 +11,7 @@ The consulting example deck, playable: a decision request with dense charts, a s
 
 A consulting deck is built to be read without its presenter, so it is the [read-alone mode](deck-storytelling.md#two-modes-presented-and-read-alone): each `title` is the full conclusion as one sentence, and the talk track is written out. Lint it with `{ mode: "read-alone" }`, as the example does. For a deck you present and talk through, use short titles and points instead.
 
-Run `npm run dev` and open `/deck?deck=consulting` (or `ui.junxiong.dev/gallery`) to see the example: a seven-slide decision request with illustrative data, plus an appendix slide holding the cost model behind every number.
+The live example is at [ui.junxiong.dev/deck?deck=consulting](https://ui.junxiong.dev/deck?deck=consulting): a seven-slide decision request with illustrative data, plus an appendix slide holding the cost model behind every number.
 
 ```tsx
 import { ConsultingSlide, Panel, SoWhat, KpiTiles, Waterfall, BarChart, Ref, formatter, type DeckSlide } from "uipack/deck";
@@ -67,7 +67,11 @@ To carry a number from one slide into the next one's title, give the KPI tile a 
 
 ## Charts
 
-Every chart takes plain data and draws static SVG sized to its panel; pass `width`/`height` to fix the size. Labels sit on the data rather than in a legend, except for stacked bars, whose legend uses square swatches. Every mark has a native tooltip and the SVG has a text summary as its accessible name. Marks grow in when the slide arrives or its `Build` step is reached. Thumbnails, previews and reduced motion show the chart already drawn.
+Every chart takes plain data and draws static SVG sized to its panel; pass `width`/`height` to fix the size.
+
+**In a page.** `BarChart`, `Waterfall`, `StackedBar`, `LineChart` and `Matrix2x2` also work outside a deck, with `uipack/deck.css`. Each fills its column at 16:9, takes the page's roles and sets its labels at about 13px. `width` and `height` replace that, in page px, and a parent with a set height caps it. For values over time, use [`SeriesChart`](charts.md#serieschart), which has a readout.
+
+**Reading them.** Labels sit on the data rather than in a legend, except for stacked bars, whose legend uses square swatches. Every mark has a native tooltip and the SVG has a text summary as its accessible name. Marks grow in when the slide arrives or its `Build` step is reached. Thumbnails, previews and reduced motion show the chart already drawn.
 
 | Chart | Use it for | Key props |
 | --- | --- | --- |
@@ -90,7 +94,7 @@ Colour does one job per chart:
 - **Categorical** (stacked bars, lines without a highlight): four slots that pass the dataviz validator on the panel surface in both themes. The worst adjacent CVD ΔE is 22.7 in light and 21.7 in dark. Light uses `#1a7a52 #4f6fe6 #c27a1f #9a63e0`; dark uses `#33a979 #5f7fef #c0832b #9f72e6`. Values inside segments use white or ink, whichever clears contrast. Fold a fifth series into "Other".
 - **Good and bad** (waterfall deltas, KPI deltas): green and red-orange. Their CVD separation sits in the 6–8 warning band, so direction also shows as a ▲/▼ arrow and a signed value. A cost bridge sets `goodDirection="down"`.
 
-The tokens are `--uipack-cx-*` on `.uipack-cx-slide`. The dark set applies to the dark theme and to `ink`-tone slides. Live light and dark slide captures are at `ui.junxiong.dev/gallery`.
+The tokens are `--uipack-cx-*` on `.uipack-cx-slide`, and on a chart that stands alone in a page. The dark set applies to the dark theme and to `ink`-tone slides. Live light and dark slide captures are at `ui.junxiong.dev/gallery`.
 
 ## Limits
 

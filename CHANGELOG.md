@@ -1,19 +1,80 @@
 # Changelog
 
 Every uipack release and what changed in it, newest first, for the sites that pin uipack and the
-agents that build them. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
-version numbers follow the rules in [docs/releases.md](docs/releases.md), which also says how a
-release is cut and how a site moves to it.
+agents that build them. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+A removed or renamed export, entry, prop, role or class name makes a major version, an addition a
+minor one, and a fix a patch. A version's tag, such as `v3.0.0`, never moves.
 
-## [Unreleased]
+## [3.0.0] - 2026-12-24
+
+Three stylesheets and five settings now give any app its own look, in light and dark, and the package
+installs from a tag, already built. Some imports and defaults change: see
+[Moving from 2.0](#moving-from-20).
 
 ### Added
 
-- `uipack/play` and `uipack/play.css` (or one stylesheet per figure, `uipack/play/race.css` and so on), a tenth entry: figures that play their story once when seen and rest on the finished, server-rendered picture ([playing figures](docs/play.md)). Ready figures: `SpokeDial`, `TallyMatrix`, `Winnow`, `Courier`, `RaceChart` with `RaceRuler`, `RaceStrip` and `RankTower`, `GapBoard`, `Runway`. Parts for any figure: `usePlayback`, `PlayButton`, `Ticker`, `useFlip`, `useGlide`, `useSwapFade`, `useCarry`, `Telling` and the shared frame loop `onFrame`.
+- `uipack/play` and `uipack/play.css`, a tenth entry for figures that play their story once when seen and rest on the finished, server-rendered picture ([playing figures](docs/play.md)): `usePlayback`, `PlayButton`, `Ticker`, `useFlip`, `useGlide`, `useSwapFade`, and the clock helpers (`beat`, `mix`, `clamp01`, `easeOutQuint`, `easeInOut`, `playTiming`).
 - `enhanceFigure(root)` and `STATIC_FIGURE_CLASS` in `uipack`: a drawing from `uipack/static`, inlined in a page inside a `.uipack-static` element, gets the live figure's hover looks, flow tracing and scroll-in entrance ([static export](docs/figure-api.md#inlined-in-a-page)). `renderStatic` writes the accent and hover-fill colours on the file's root for it.
 - `enhanceFigure` traces a figure that names no flows: hovering a node lights its connectors, their packets and the boxes they reach, through buses, branches, lifelines and group frames. Labels, crosses and badges fade with the line they mark.
 - `Exploded` takes `groups`: brackets naming runs of layers, on the side away from the labels.
 - The diagrams page's Grouped layers and Beside and acting patterns.
+- `uipack/brand.css`: every colour, corner and face worked out from `--ui-brand`, `--ui-neutral`, `--ui-radius-base`, `--ui-font-text` and `--ui-font-label` ([theming](docs/theming.md)).
+- `uipack/ui` and `uipack/ui.css`: `SiteHeader`, `Section`, `StatTiles`, `CodeBlock`, `CommandMenu`, `ThemeToggle`, `useTheme`, `themeScript`, `SiteMark`, `SiteSet`, `TitleBlock`, `DimensionRule` and `ongSites` ([page parts](docs/ui.md)). `SiteSet` is one plain row for a footer, naming a set of sites and whose they are.
+- `FigureSignature` in `uipack`: every figure inside it carries a small mark and a link in the corner of its frame. `renderStatic` takes the same object as `signature`. Nothing is signed without it ([the signature](docs/signature.md)).
+- `defineDiagramTheme` takes a short form, `DiagramThemeBrief`: a name and an accent, with an optional ink and paper. The other colours are worked out.
+- `uipack/base.css`: the look for plain HTML, and classes such as `uipack-btn`, `uipack-card` and `uipack-table`.
+- `uipack/tailwind.css` for Tailwind CSS v4, `uipack/shadcn.css` to give a shadcn/ui app this look, and `uipack/inherit-shadcn.css` to give the pack the app's look. `uipack/parts/*` are the stylesheets without the variables and fonts, for Tailwind.
+- `uipack/templates/*`: a landing page, a dashboard and an article to copy.
+- `.dark`, `.light` and `data-ui-theme="system"` set the theme of everything inside them, as `data-theme` does.
+- Roles for type and space steps, shadows, layers, the filled accent, the pressed state, disabled controls (`--ui-ink-disabled`) and the closing band ([style contract](docs/system/style.md)).
+- A React server component can import every entry but `uipack/static`. Components that need the browser cross to the client by themselves, and `route()` and the presets stay plain functions there. `renderStatic()` is for Node scripts and builds, as before.
+
+### Changed
+
+- The public repository holds the built package, and each version has a tag. Installing no longer builds anything.
+- Parts follow the nearest theme host or `color-scheme`. A component's `theme` prop no longer defaults to light: leave it out and the part follows the page.
+- `dist` has one file for each source file, so an app's bundler keeps only what a page uses.
+- `DocsLayout` takes its colours from the roles. Its `palette` prop is deprecated and does nothing.
+- `cmdk` is an optional peer dependency again, for `CommandMenu` in `uipack/ui`.
+
+### Removed
+
+- The trading-only ready figures that the main branch briefly exported from `uipack/play` between 2.0.0 and this release (`SpokeDial`, `TallyMatrix`, `useCarry`, `Winnow`, `Courier`, `Telling`, `RaceChart`, `RaceRuler`, `RaceStrip`, `RankTower`, `useRace`, `GapBoard`, `Runway` and their per-figure `uipack/play/*.css` stylesheets). They are part of the trading site now; the building blocks stay: `usePlayback`, `PlayButton`, `Ticker`, `useFlip`, `useGlide`, `useSwapFade` and the clock helpers.
+- The `darkSelector` and `lightSelector` options of `diagramThemeCss`. A figure follows the nearest theme host, or the `color-scheme` around it.
+
+### Moving from 2.0
+
+| If a site has | Change it to |
+| --- | --- |
+| `npm install github:ong6/uipack` | `npm install --allow-remote=root https://github.com/ong6/uipack/archive/refs/tags/v3.0.0.tar.gz`, and `allow-remote=root` in `.npmrc` for npm 12 |
+| Several `uipack/*.css` imports in JavaScript, built with Vite | The same imports in one stylesheet, `@import "uipack/theme.css";` and so on, so the fonts are included once |
+| Pack stylesheets in a Tailwind app | `@import "uipack/tailwind.css";`, then `@import "uipack/parts/theme.css" layer(components);` for each one |
+| Its own overrides of `--ui-*` colours to match a brand | `@import "uipack/brand.css";` and the five settings |
+| `theme="light"` or `theme="dark"` passed only to match the page | Nothing: leave the prop out |
+| Dark mode that relied on the system setting alone | `data-ui-theme="system"` on `<html>`, or `themeScript()` and `ThemeToggle` |
+| `darkSelector` or `lightSelector` passed to `diagramThemeCss` | `.dark`, `.light`, `data-theme` or `color-scheme` on the element that switches |
+| `"use client"` on a page only because it draws a figure | Nothing: it may go |
+| `SpokeDial`, `TallyMatrix`, `Winnow`, `Courier`, `Telling`, `RaceChart`, `RaceRuler`, `RaceStrip`, `RankTower`, `useRace`, `useCarry`, `GapBoard` or `Runway` from `uipack/play` | A figure of its own on `usePlayback` ([playing figures](docs/play.md)) |
+
+## [2.0.0] - 2026-12-13
+
+A smaller package. The website parts, the graders and the 3D slide scenes that the sites no longer
+used are gone, and the source moved to the repository that holds the sites. github.com/ong6/uipack is
+a mirror of it.
+
+### Removed
+
+- Entries: `uipack/web` (with `web.css` and `web-gutters.css`), `uipack/widgets`, `uipack/browser`, `uipack/slides`, `uipack/mechanism`, their stylesheets, `uipack/grade` and `uipack/assets/manifest.json`.
+- From `uipack`: `DrillFigure` and the rest of the drill family, `SimGrid`, and `normalizeDrillPath`.
+- From `uipack/docs`: `DocsSearch` and `DocsSearchOptions`. The functions that build and search an index stay.
+- The commands `uipack-grade` and `uipack-figure-check`, the examples, and `llms.txt`.
+- The optional peer dependencies `gsap`, `cmdk` and `sonner`.
+
+### Upgrading
+
+- A site that used only `uipack`, `presets`, `static`, `objects`, `docs`, `charts`, `article`, `presentations` or `deck`, and none of the names above, has nothing to change.
+- For a command menu, use cmdk directly. In 3.0 it is back as `CommandMenu` in `uipack/ui`.
+- A site that needs a removed part stays on the `v1.3.0` tag, or copies the part from it.
 
 ## [1.3.0] - 2026-12-10
 
@@ -57,7 +118,7 @@ previews and 3D labels, static chip fills, and `inert` on React 19.
 
 ### Added
 
-- `SimGrid` in `uipack`: a playable simulation drawn as a grid of identical cells (one SVG path per state), with live counters, the designs it compares on one control, option checkboxes, Play, Pause, Reset and Open canvas; the page supplies seeded per-cell start and end times ([simulation grid](docs/sim-grid.md)).
+- `SimGrid` in `uipack`: a playable simulation drawn as a grid of identical cells (one SVG path per state), with live counters, the designs it compares on one control, option checkboxes, Play, Pause, Reset and Open canvas; the page supplies seeded per-cell start and end times (simulation grid).
 - CI builds the consumers (`examples/web-starter`, the dist smoke page) against React 18 and React 19
   (the `react-majors` job, `scripts/react-majors.tsx`), so a change that breaks either major fails
   the pull request.
@@ -85,8 +146,7 @@ previews and 3D labels, static chip fills, and `inert` on React 19.
 ## [1.0.0] - 2026-11-19
 
 The first stable release: 0.10.0's API, unchanged. From here a removed or renamed export, entry,
-prop, role or class name is a major version, and an addition a minor one
-([version numbers](docs/releases.md#version-numbers)). Nothing in `dist/` changed since 0.10.0
+prop, role or class name is a major version, and an addition a minor one. Nothing in `dist/` changed since 0.10.0
 apart from the version, so a site on 0.10.0 moves by changing its pin.
 
 ### Changed
@@ -112,8 +172,7 @@ apart from the version, so a site on 0.10.0 moves by changing its pin.
 
 The release candidate for 1.0. Widgets come from libraries (a registry, and `uipack/widgets` for the
 command menu and toasts), the docs search runs on the command menu, and the public API is trimmed
-before 1.0. Names are removed and `uipack/docs` needs one more peer, so this is a minor release
-([version numbers](docs/releases.md#version-numbers)).
+before 1.0. Names are removed and `uipack/docs` needs one more peer, so this is a minor release.
 
 The public API is trimmed before 1.0: each entry exports only what its docs name and what the
 registry's sites import, plus the types those exports' signatures use. After 1.0 a removal needs a
@@ -122,7 +181,7 @@ major version, so internals exported now would stay forever.
 ### Added
 
 - **`uipack/widgets`** and `uipack/widgets.css`: skinned library widgets on the site's roles. `CommandMenu`, cmdk's parts under uipack names, `CommandDialog` and `useCommandShortcut` (on cmdk); `Toaster` and `toast` (on Sonner). `cmdk` and `sonner` are optional peer dependencies.
-- **The widget registry** ([docs/components/widgets.md](docs/components/widgets.md), from `WIDGETS` in `scripts/site-model.ts`): one library per widget need (command menu, toasts, dialogs, menus, sheets, live numbers), with when to use it, when not, and a fallback. The page, review and copy skills point to it.
+- **The widget registry** (docs/components/widgets.md, from `WIDGETS` in `scripts/site-model.ts`): one library per widget need (command menu, toasts, dialogs, menus, sheets, live numbers), with when to use it, when not, and a fallback. The page, review and copy skills point to it.
 - Web principles rule 15, one standout moment per page; writing rules for widget text (`docs/system/writing/web.md#widget-wording`).
 
 ### Changed
@@ -161,8 +220,7 @@ runs inside the components that use it; only the entry stops exporting it.
 ## [0.9.0] - 2026-11-16
 
 No picture stands in for a 3D scene while it loads, and the trading subject moves smoothly. The
-default placeholder changes what a page shows before a scene paints, so this is a minor release
-([version numbers](docs/releases.md#version-numbers)).
+default placeholder changes what a page shows before a scene paints, so this is a minor release.
 
 ### Added
 
@@ -190,7 +248,7 @@ default placeholder changes what a page shows before a scene paints, so this is 
 Every 3D object is drawn in one style, ink line art, and the other art directions are gone (the
 owner, 2026-11-15: "lets have one style that we stick to and refine"). Scenes paint sooner, recolour
 on a theme change without rebuilding, and a desktop paints at 60 frames a second at most. Props and
-exports are removed, so this is a minor release ([version numbers](docs/releases.md#version-numbers)).
+exports are removed, so this is a minor release.
 
 ### Added
 
@@ -300,8 +358,7 @@ The docs site holds the basics a multi-page site should: one fluid width with on
 content's edges, no flash or blank frame between pages, and Back and Forward that return the reader
 to where they were. `DocsLayout` and the figure controls gain hooks a host uses to give them its
 own leading and corner, and the grader and the agent docs are corrected. The docs layout's marker
-timing changes what a page draws (below), so this is a minor release
-([version numbers](docs/releases.md#version-numbers)).
+timing changes what a page draws (below), so this is a minor release.
 
 ### Fixed
 
@@ -421,8 +478,7 @@ Nothing a site wrote has to change. Optional, for a host with its own type and c
 The docs shell (`uipack/docs`) gains collapsible sections with navigation hues, a travelling
 location marker, a drawer and search, all opt-in; the docs site uses them, gets its own spec and a
 landing page at `/`, and in dark shows its demos on its own charcoal ground.
-One default changes what a page draws (below), so this is a minor release
-([version numbers](docs/releases.md#version-numbers)).
+One default changes what a page draws (below), so this is a minor release.
 
 ### Added
 
@@ -509,8 +565,7 @@ One default changes what a page draws (below), so this is a minor release
 ## [0.5.0] - 2026-11-11
 
 three.js 0.187 for the 3D entries (`uipack/objects`, `uipack/slides`). No component, prop or style
-changed, but some 3D scenes look slightly different, so this is a minor release
-([version numbers](docs/releases.md#version-numbers)).
+changed, but some 3D scenes look slightly different, so this is a minor release.
 
 ### Changed
 
@@ -560,8 +615,8 @@ built `dist/`.
   stylesheet, font and asset export is unchanged. `require("uipack/…")` from CommonJS now gets the
   ES module (Node 22.12+ loads it; older Node throws `ERR_REQUIRE_ESM`).
 - **Breaking: install from the release tarball.** `dist/` is no longer committed; the release
-  workflow builds and packs each `v*` tag and attaches `uipack-<version>.tgz` to its GitHub release
-  ([releases](docs/releases.md)). A git pin to a commit after 0.3.0 installs without `dist/`.
+  workflow builds and packs each `v*` tag and attaches `uipack-<version>.tgz` to its GitHub release.
+  A git pin to a commit after 0.3.0 installs without `dist/`.
 - `uipack/objects`: the tennis model URL no longer has a CommonJS fallback; pass `modelUrl` only when
   your bundler does not copy `new URL(…, import.meta.url)` assets.
 - Build and tooling (no effect on a site): esbuild 0.28, vitest 5, minimatch 11 overrides,
@@ -700,7 +755,7 @@ pinned before that (junxiong.dev at `e6b6ed7`, notes.junxiong.dev at `3886f0d`) 
 - **3D round-3 craft** on the kept subjects: Studio product-film framing, lighting and per-subject
   shots; Kinetic glazes and bases; Cartoon, Realistic and Abstract materials and frames; Paper
   tabs and lantern light.
-- `CHANGELOG.md` and [docs/releases.md](docs/releases.md).
+- `CHANGELOG.md` and docs/releases.md.
 
 ### Changed
 
@@ -798,7 +853,7 @@ pinned before that (junxiong.dev at `e6b6ed7`, notes.junxiong.dev at `3886f0d`) 
    new path.
 5. Take before and after screenshots of every page that renders uipack (1440 and 390, light and
    dark) and run tier 1 on them (`npx uipack-grade check <url>`), as
-   [docs/releases.md](docs/releases.md#moving-a-site-to-a-release) describes.
+   docs/releases.md describes.
 
 [Unreleased]: https://github.com/ong6/uipack/compare/v0.9.0...HEAD
 [0.9.0]: https://github.com/ong6/uipack/compare/v0.8.0...v0.9.0

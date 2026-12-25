@@ -15,7 +15,9 @@ These tiers grade UI work that people see. UiPack's own docs are read by agents,
 
 ## Grade your own work before handing off
 
-UiPack v2 ships the grading rules, thresholds, rubrics, and packet formats as documentation rather than a bundled CLI. Run tier-1 checks with your site's browser automation or Playwright script against your local dev server (and for `uipack/deck` slide decks, run `npm run check:deck -- <deck.tsx>` in `packages/uipack`).
+An ordinary page doesn't need a grade: go through the [quickstart's check](../agents/quickstart.md#7-check-before-you-finish). This is for work that will be compared or signed off.
+
+UiPack ships the grading rules, thresholds, rubrics and packet formats as documentation, not as a command. Run tier-1 checks with your site's browser automation or Playwright script against your local dev server (and for `uipack/deck` slide decks, run `npm run check:deck -- <deck.tsx>` in `packages/uipack`).
 
 1. Run the 13 [tier-1 mechanical checks](tier-1.md) on every page you changed, served locally, at 1440 and 390 in light and dark with reduced motion enabled, using your site's Playwright / browser runner and `STYLE.md` (or a grade config JSON).
 2. Zero failures across all views is required to pass. On a failure, open your report summary (`summary.md`) and each finding's crop. Fix the page, or, if the check itself is wrong, fix the check (with a test) rather than ignoring it. Any `ignore` or `skip` needs a reason a reviewer would accept.

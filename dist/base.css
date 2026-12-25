@@ -1,0 +1,2034 @@
+@import "./styles.css";
+/* uipack/base.css — an opt-in skin for plain HTML, and the classes for what HTML has no element for
+   (docs/ui.md). Import it once and an unstyled page is set in the pack's type, rules and controls.
+
+   It gives way to everything. All of it sits in the layer uipack.base, and every selector is inside
+   :where(), so it weighs nothing: any rule of the page's own wins, whatever the order.
+
+   It knows whose element it is. Type, colour, focus and selection reach every element. The parts that
+   change an element's box (links, lists, tables, buttons, fields) reach only an element with no class,
+   or with one of the classes below: a class on a button means that somebody already drew it. Inside
+   the pack's own figures, decks and docs the whole skin is taken back (the last rule).
+
+   The language is a drawing's. A parts list has an ink rule at its top and foot and hairlines
+   between. A field is an entry on a ruled line. A dashed edge is what a drawing uses for a hidden
+   line, so it is what cannot be used now or is not there yet. A square is off and a dot is on, as in
+   the site mark. The accent fill is rare: the main action, the place the reader is, a choice that is on. */
+
+@layer uipack.base {
+  /* ==================== Page ==================== */
+  :where(*),
+  :where(*)::before,
+  :where(*)::after {
+    box-sizing: border-box;
+  }
+  :where(:root) {
+    /* The height of a button or a field; 44px for a finger (the end of this file). */
+    --uipack-control-height: 36px;
+  }
+  :where(html) {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    background: var(--ui-paper);
+  }
+  :where(body) {
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0;
+    background: var(--ui-paper);
+    color: var(--ui-ink);
+    font: 400 var(--ui-text-3) / 1.6 var(--ui-font-text);
+    accent-color: var(--ui-ink);
+    scrollbar-color: var(--ui-line-solid) transparent;
+    overflow-wrap: break-word;
+  }
+  /* A nested theme host paints its own ground and ink, so `<section class="dark">` inside a light page keeps contrast. */
+  :where(.dark, .light, [data-theme="dark"], [data-theme="light"], [data-ui-theme="dark"], [data-ui-theme="light"]):where(
+    :not(html, body)
+  ) {
+    background-color: var(--ui-paper);
+    color: var(--ui-ink);
+  }
+  :where(*)::selection {
+    background: color-mix(in srgb, var(--ui-accent-fill) 34%, transparent);
+  }
+  :where(:focus-visible) {
+    outline: 2px solid var(--ui-accent-stroke);
+    outline-offset: 2px;
+  }
+  /* What a skip link or a script focuses is not a control. */
+  :where(main, h1, h2, h3, h4, section, article):where([tabindex="-1"]):where(:focus) {
+    outline: none;
+  }
+
+  /* ==================== Type ==================== */
+  :where(h1, h2, h3, h4, h5, h6) {
+    color: var(--ui-ink);
+    font-family: var(--ui-font-heading);
+    font-weight: var(--ui-display-weight);
+    letter-spacing: var(--ui-display-tracking);
+    text-transform: var(--ui-display-case);
+    text-wrap: balance;
+  }
+  :where(h1) {
+    font-size: clamp(var(--ui-text-6), 5.5vw, var(--ui-text-7));
+    line-height: 1.04;
+  }
+  :where(h2) {
+    font-size: var(--ui-text-5);
+    line-height: 1.15;
+  }
+  :where(h3) {
+    font-size: var(--ui-text-4);
+    line-height: 1.3;
+  }
+  @media (max-width: 40rem) {
+    :where(h2) {
+      font-size: calc(var(--ui-text-5) * 0.86);
+    }
+  }
+  /* The smallest headings are set as text, so the display tracking would close them up. */
+  :where(h4, h5, h6) {
+    font-size: var(--ui-text-3);
+    line-height: 1.4;
+    letter-spacing: normal;
+  }
+  /* Space sits above a heading that follows something, and close under it: the heading belongs to what comes next. */
+  :where(h1, h2, h3, h4, h5, h6):where(:not([class])) {
+    margin-block: 0 var(--ui-space-3);
+  }
+  :where(* + h2:not([class])) {
+    margin-block-start: var(--ui-space-7);
+  }
+  :where(* + h3:not([class])) {
+    margin-block-start: var(--ui-space-6);
+  }
+  :where(* + :is(h4, h5, h6):not([class])) {
+    margin-block-start: var(--ui-space-5);
+  }
+  :where(p, ul, ol, dl, blockquote, pre, figure, table, details, fieldset, form):where(:not([class])) {
+    margin-block: 0 var(--ui-space-4);
+  }
+  :where(p, ul, ol, dl, blockquote):where(:not([class])) {
+    max-width: var(--uipack-measure, var(--ui-measure));
+  }
+  :where(p, li, dd, figcaption) {
+    text-wrap: pretty;
+  }
+  :where(strong, b, dt) {
+    font-weight: 600;
+  }
+  :where(small) {
+    color: var(--ui-ink-2);
+    font-size: 0.875em;
+  }
+  :where(sub, sup) {
+    font-size: 0.75em;
+    line-height: 0;
+  }
+  :where(mark) {
+    padding-inline: 0.15em;
+    background: color-mix(in srgb, var(--ui-accent-fill) 28%, transparent);
+    color: inherit;
+  }
+  :where(abbr[title]) {
+    text-decoration: underline dotted var(--ui-ink-3) 1px;
+    text-underline-offset: 0.2em;
+    cursor: help;
+  }
+  :where(time, output, data, meter, progress) {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Links: the words stay in the ink and the line under them is the accent, so a page of links is still a page of text. */
+  :where(a:not([class])) {
+    color: inherit;
+    text-decoration: underline var(--ui-accent-stroke) 1.5px;
+    text-underline-offset: 0.2em;
+    border-radius: var(--ui-radius-xs);
+  }
+  @media (hover: hover) {
+    :where(a:not([class]):hover) {
+      text-decoration-thickness: 2.5px;
+    }
+  }
+  :where(a:not([class]):active) {
+    color: var(--ui-ink-2);
+  }
+
+  /* ==================== Lists, rules, quotes, media ==================== */
+  :where(ul, ol):where(:not([class], [role="list"])) {
+    padding-inline-start: 1.5em;
+  }
+  :where(ul:not([class], [role="list"])) {
+    list-style-type: square;
+  }
+  :where(ul, ol):where([role="list"]:not([class])) {
+    padding: 0;
+    list-style: none;
+  }
+  :where(li:not([class], nav *) + li) {
+    margin-block-start: var(--ui-space-2);
+  }
+  /* A list of links in a <nav> is a menu, not a text. */
+  :where(nav) :where(ul:not([class])) {
+    max-width: none;
+    padding: 0;
+    list-style: none;
+  }
+  :where(li) > :where(ul, ol):where(:not([class])) {
+    margin-block: var(--ui-space-2) 0;
+  }
+  :where(li)::marker {
+    color: var(--ui-ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  :where(dd:not([class])) {
+    margin-inline-start: 0;
+    color: var(--ui-ink-2);
+  }
+  :where(dl:not([class])) :where(dd + dt, div + div) {
+    margin-block-start: var(--ui-space-3);
+  }
+  /* A rule is a dimension line: a hairline with a tick at each end. */
+  :where(hr:not([class])) {
+    height: 11px;
+    margin-block: var(--ui-space-6);
+    border: 0;
+    background:
+      linear-gradient(var(--ui-ink), var(--ui-ink)) 0 0 / 1px 100% no-repeat,
+      linear-gradient(var(--ui-ink), var(--ui-ink)) 100% 0 / 1px 100% no-repeat,
+      linear-gradient(var(--ui-line), var(--ui-line)) 0 50% / 100% 1px no-repeat;
+  }
+  :where(blockquote:not([class])) {
+    margin-inline: 0;
+    padding-inline-start: var(--ui-space-4);
+    border-inline-start: 1px solid var(--ui-ink);
+    color: var(--ui-ink-2);
+  }
+  :where(:is(form, section) + blockquote:not([class])) {
+    margin-block-start: var(--ui-space-4);
+  }
+  :where(blockquote:not([class])) > :where(:last-child) {
+    margin-block-end: 0;
+  }
+  :where(figure:not([class])) {
+    margin-inline: 0;
+  }
+  :where(figcaption:not([class])) {
+    max-width: var(--uipack-measure, var(--ui-measure));
+    margin-block-start: var(--ui-space-2);
+    color: var(--ui-ink-2);
+    font-size: var(--ui-text-2);
+    line-height: 1.5;
+  }
+  :where(img, video):where(:not([class])) {
+    max-width: 100%;
+    height: auto;
+    vertical-align: middle;
+  }
+
+  /* ==================== Code ==================== */
+  :where(code, kbd, samp, pre) {
+    font-family: var(--ui-font-label);
+  }
+  :where(code, samp):where(:not([class])) {
+    padding: 0.1em 0.35em;
+    border-radius: var(--ui-radius-xs);
+    background: color-mix(in srgb, var(--ui-ink) 8%, transparent);
+    font-size: 0.9em;
+    overflow-wrap: anywhere;
+  }
+  :where(kbd:not([class])) {
+    padding: 0.1em 0.4em;
+    border: 1px solid var(--ui-line);
+    border-block-end-color: var(--ui-ink-3);
+    border-radius: var(--ui-radius-xs);
+    font-size: 0.85em;
+    white-space: nowrap;
+  }
+  :where(pre:not([class])) {
+    padding: var(--ui-space-4);
+    overflow-x: auto;
+    border: 1px solid var(--ui-line);
+    border-radius: var(--ui-radius);
+    background: var(--ui-surface);
+    font-size: var(--ui-text-2);
+    line-height: 1.65;
+    tab-size: 2;
+  }
+  :where(pre code) {
+    padding: 0;
+    background: none;
+    font-size: inherit;
+    overflow-wrap: normal;
+  }
+
+  /* ==================== Buttons ==================== */
+  /* A button with a role is a tab, a switch or a menu item, and has a look of its own. */
+  :where(button:not([class], [role]), input:is([type="button"], [type="submit"], [type="reset"]):not([class]), .uipack-btn) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ui-space-2);
+    min-height: var(--uipack-control-height);
+    margin: 0;
+    padding: 6px var(--ui-space-4);
+    border: 1px solid var(--ui-line-solid);
+    border-radius: var(--ui-radius-sm);
+    background-color: var(--ui-surface-raised);
+    box-shadow: var(--ui-shadow-1), var(--ui-edge);
+    color: var(--ui-ink);
+    font: 500 var(--ui-text-2) / 1.3 var(--ui-font-text);
+    letter-spacing: normal;
+    text-align: center;
+    text-decoration: none;
+    text-transform: none;
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--ui-dur-quick) var(--ui-ease-settle),
+      border-color var(--ui-dur-quick) var(--ui-ease-settle),
+      box-shadow var(--ui-dur-quick) var(--ui-ease-settle),
+      transform var(--ui-dur-quick) var(--ui-ease-settle);
+  }
+  :where(.uipack-btn, button:not([class])) > :where(svg) {
+    flex: none;
+  }
+  :where(button[type="submit"]:not([class], [role]), input[type="submit"]:not([class]), .uipack-btn--primary) {
+    border-color: transparent;
+    background-color: var(--ui-cta-fill);
+    box-shadow: var(--ui-cta-shadow);
+    color: var(--ui-on-cta);
+  }
+  :where(.uipack-btn--quiet) {
+    border-color: transparent;
+    background-color: transparent;
+    box-shadow: none;
+  }
+  /* An icon alone: `data-icon` makes it square. The button still needs an aria-label. */
+  :where(.uipack-btn[data-icon]) {
+    width: var(--uipack-control-height);
+    padding: 0;
+  }
+  @media (hover: hover) {
+    :where(button:not([class], [role]):hover, input:is([type="button"], [type="reset"]):not([class]):hover, .uipack-btn:hover) {
+      border-color: var(--ui-ink);
+    }
+    :where(
+      button[type="submit"]:not([class], [role]):hover,
+      input[type="submit"]:not([class]):hover,
+      .uipack-btn--primary:hover
+    ) {
+      border-color: transparent;
+      background-color: color-mix(in srgb, var(--ui-cta-fill) 88%, var(--ui-surface));
+      box-shadow: var(--ui-cta-shadow-hover);
+    }
+    :where(.uipack-btn--quiet:hover) {
+      border-color: transparent;
+      background-color: color-mix(in srgb, var(--ui-ink) 8%, transparent);
+    }
+  }
+  /* On, for a button that stays down, or whose menu is open. */
+  :where(
+    button:not([class], [role]):is([aria-pressed="true"], [aria-expanded="true"]),
+    .uipack-btn:is(
+      [aria-pressed="true"],
+      [aria-expanded="true"],
+      [data-pressed],
+      [data-popup-open],
+      [data-state="open"],
+      [data-state="on"]
+    )
+  ) {
+    border-color: var(--ui-ink);
+    background-color: var(--ui-surface-2);
+    box-shadow: none;
+    color: var(--ui-ink);
+  }
+  :where(
+    button:not([class], [role]):active,
+    input:is([type="button"], [type="submit"], [type="reset"]):not([class]):active,
+    .uipack-btn:active
+  ) {
+    box-shadow: none;
+    transform: var(--ui-press);
+  }
+  /* Not now: a hidden line. Colour alone never says it. */
+  :where(
+    button:not([class], [role]):disabled,
+    input:is([type="button"], [type="submit"], [type="reset"]):not([class]):disabled,
+    .uipack-btn:is(:disabled, [aria-disabled="true"], [data-disabled])
+  ) {
+    border: 1px dashed var(--ui-ink-disabled);
+    background-color: transparent;
+    box-shadow: none;
+    color: var(--ui-ink-disabled);
+    cursor: not-allowed;
+    transform: none;
+  }
+  :where(button, .uipack-btn):where([aria-busy="true"]) {
+    cursor: progress;
+  }
+
+  /* ==================== Fields ==================== */
+  :where(input, select, textarea, button) {
+    font-family: inherit;
+  }
+  :where(
+    input:not(
+      [class],
+      [type="checkbox"],
+      [type="radio"],
+      [type="range"],
+      [type="file"],
+      [type="color"],
+      [type="image"],
+      [type="button"],
+      [type="submit"],
+      [type="reset"]
+    ),
+    select:not([class]),
+    textarea:not([class]),
+    .uipack-input
+  ) {
+    min-width: 0;
+    max-width: 100%;
+    min-height: var(--uipack-control-height);
+    margin: 0;
+    padding: 6px var(--ui-space-3);
+    border: 1px solid var(--ui-line);
+    /* The line an entry is written on. */
+    border-block-end-color: var(--ui-ink-3);
+    border-radius: var(--ui-radius-sm);
+    background-color: var(--ui-surface-raised);
+    color: var(--ui-ink);
+    font: 400 var(--ui-text-2) / 1.4 var(--ui-font-text);
+    letter-spacing: normal;
+    text-align: start;
+    transition: border-color var(--ui-dur-quick) var(--ui-ease-settle);
+  }
+  :where(input:is([type="number"], [type="date"], [type="time"], [type="month"], [type="tel"])) {
+    font-variant-numeric: tabular-nums;
+  }
+  :where(input, textarea)::placeholder {
+    color: var(--ui-ink-3);
+    opacity: 1;
+  }
+  :where(textarea:not([class]), textarea.uipack-input) {
+    min-height: calc(var(--uipack-control-height) * 2.5);
+    padding-block: var(--ui-space-2);
+    line-height: 1.5;
+    resize: vertical;
+  }
+  :where(select:not([class], [multiple], [size]), select.uipack-input:not([multiple], [size])) {
+    -webkit-appearance: none;
+    appearance: none;
+    padding-inline-end: 34px;
+    background-image:
+      linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position:
+      right 17px center,
+      right 12px center;
+    background-repeat: no-repeat;
+    background-size: 5px 5px;
+    text-overflow: ellipsis;
+  }
+  @media (hover: hover) {
+    :where(
+      input:not([class], [type="button"], [type="submit"], [type="reset"]),
+      select:not([class]),
+      textarea:not([class]),
+      .uipack-input
+    ):where(:hover) {
+      border-color: var(--ui-ink-3);
+      border-block-end-color: var(--ui-ink);
+    }
+  }
+  :where(
+    input:not([class], [type="button"], [type="submit"], [type="reset"]),
+    select:not([class]),
+    textarea:not([class]),
+    .uipack-input
+  ):where(:focus-visible, [data-popup-open]) {
+    border-color: var(--ui-ink);
+    outline-offset: 1px;
+  }
+  :where(input, textarea):where(:not([class]), .uipack-input):where(:read-only):where(
+      :not(
+        :disabled,
+        [type="checkbox"],
+        [type="radio"],
+        [type="range"],
+        [type="file"],
+        [type="color"],
+        [type="image"],
+        [type="button"],
+        [type="submit"],
+        [type="reset"]
+      )
+    ) {
+    border-color: transparent;
+    border-block-end-color: var(--ui-line);
+    background-color: transparent;
+  }
+  /* Wrong: the alert colour, a heavier line, and a flag in the corner as a drawing flags a revision. */
+  :where(input:not([class]), select:not([class]), textarea:not([class]), .uipack-input):where(
+    [aria-invalid="true"],
+    [data-invalid],
+    :user-invalid
+  ) {
+    border-color: var(--ui-alert);
+    box-shadow: inset 0 -1px var(--ui-alert);
+  }
+  :where(input:not([class], [type="checkbox"], [type="radio"]), textarea:not([class]), .uipack-input:not(select)):where(
+    [aria-invalid="true"],
+    [data-invalid],
+    :user-invalid
+  ) {
+    background-image: linear-gradient(225deg, var(--ui-alert) 6px, transparent 6.5px);
+  }
+  :where(
+    input:not([class], [type="button"], [type="submit"], [type="reset"]),
+    select:not([class]),
+    textarea:not([class]),
+    .uipack-input
+  ):where(:disabled, [aria-disabled="true"], [data-disabled]) {
+    border: 1px dashed var(--ui-ink-disabled);
+    background-color: transparent;
+    color: var(--ui-ink-disabled);
+    -webkit-text-fill-color: currentColor;
+    opacity: 1;
+    cursor: not-allowed;
+  }
+
+  /* A checkbox is the mark's square and a radio its dot. A switch goes from one to the other. */
+  :where(input:is([type="checkbox"], [type="radio"]):not([class])) {
+    -webkit-appearance: none;
+    appearance: none;
+    display: inline-grid;
+    flex: none;
+    place-content: center;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    border: 1.5px solid var(--ui-ink-3);
+    border-radius: 20%;
+    background-color: var(--ui-surface-raised);
+    color: var(--ui-paper);
+    vertical-align: -0.25em;
+    cursor: pointer;
+    transition:
+      background-color var(--ui-dur-quick) var(--ui-ease-settle),
+      border-color var(--ui-dur-quick) var(--ui-ease-settle);
+  }
+  :where(input[type="radio"]:not([class])) {
+    border-radius: 50%;
+  }
+  :where(input[type="checkbox"]:not([class], [role="switch"]))::before {
+    content: "";
+    width: 11px;
+    height: 11px;
+    background: currentColor;
+    clip-path: polygon(13% 45%, 0 59%, 38% 96%, 100% 22%, 86% 9%, 37% 68%);
+    transform: scale(0);
+  }
+  :where(input[type="checkbox"]:not([class], [role="switch"]):indeterminate)::before {
+    clip-path: inset(41% 0);
+  }
+  :where(input[type="radio"]:not([class]))::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    transform: scale(0);
+  }
+  :where(
+    input:is([type="checkbox"], [type="radio"]):not([class]):is(:checked, :indeterminate):not([type="radio"]:indeterminate)
+  ) {
+    border-color: var(--ui-ink);
+    background-color: var(--ui-ink);
+  }
+  :where(input[type="checkbox"]:not([class]):is(:checked, :indeterminate), input[type="radio"]:not([class]):checked)::before {
+    transform: none;
+  }
+  :where(input[type="checkbox"][role="switch"]:not([class])) {
+    display: inline-flex;
+    align-items: center;
+    width: 36px;
+    height: 20px;
+    padding: 0 3px;
+    border-radius: 10px;
+  }
+  :where(input[type="checkbox"][role="switch"]:not([class]))::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border: 1.5px solid var(--ui-ink-3);
+    border-radius: 20%;
+    transition:
+      transform var(--ui-dur-quick) var(--ui-ease-settle),
+      border-radius var(--ui-dur-quick) var(--ui-ease-settle);
+  }
+  :where(input[type="checkbox"][role="switch"]:not([class]):checked)::before {
+    border-color: transparent;
+    border-radius: 50%;
+    background: currentColor;
+    background-clip: border-box;
+    transform: translateX(17px);
+  }
+  :where(input:is([type="checkbox"], [type="radio"]):not([class]):disabled) {
+    border: 1.5px dashed var(--ui-ink-disabled);
+    background-color: transparent;
+    color: var(--ui-ink-disabled);
+  }
+  :where(input[type="file"]:not([class])) {
+    max-width: 100%;
+    color: var(--ui-ink-2);
+    font: 400 var(--ui-text-2) / 1.4 var(--ui-font-text);
+  }
+  :where(input[type="file"]:not([class]))::file-selector-button {
+    min-height: var(--uipack-control-height);
+    margin-inline-end: var(--ui-space-3);
+    padding: 6px var(--ui-space-4);
+    border: 1px solid var(--ui-line-solid);
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-surface-raised);
+    color: var(--ui-ink);
+    font: 500 var(--ui-text-2) / 1.3 var(--ui-font-text);
+    cursor: pointer;
+  }
+  :where(input[type="range"]:not([class])) {
+    max-width: 100%;
+    accent-color: var(--ui-ink);
+  }
+  :where(progress:not([class])) {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    max-width: 100%;
+    height: 8px;
+    border: 1px solid var(--ui-ink-3);
+    border-radius: var(--ui-radius-xs);
+    background: transparent;
+    color: var(--ui-cta-fill);
+    overflow: hidden;
+    vertical-align: middle;
+  }
+  :where(progress:not([class]))::-webkit-progress-bar {
+    background: transparent;
+  }
+  :where(progress:not([class]))::-webkit-progress-value {
+    background: var(--ui-cta-fill);
+  }
+  :where(progress:not([class]))::-moz-progress-bar {
+    background: var(--ui-cta-fill);
+  }
+
+  /* A label around its field, or a .uipack-field with the label, the field and what to know about it. */
+  :where(label:not([class]), .uipack-field > label, legend:not([class])) {
+    color: var(--ui-ink);
+    font-size: var(--ui-text-2);
+    font-weight: 500;
+    line-height: 1.4;
+  }
+  :where(label:not([class]):has(> :is(input:not([type="checkbox"], [type="radio"]), select, textarea)), .uipack-field) {
+    display: grid;
+    gap: var(--ui-space-2);
+    align-content: start;
+    width: 100%;
+    max-width: 32rem;
+  }
+  :where(label:not([class]):has(> :is(input:not([type="checkbox"], [type="radio"]), select, textarea))) {
+    margin-block-end: var(--ui-space-4);
+  }
+  :where(label:not([class]):has(> input:is([type="checkbox"], [type="radio"]))) {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    max-width: var(--uipack-measure, var(--ui-measure));
+    padding-block: 6px;
+    font-weight: 400;
+    cursor: pointer;
+  }
+  :where(.uipack-field) :where(label:not([class])) {
+    margin-block-end: 0;
+  }
+  :where(label:not([class]), .uipack-field)
+    > :where(input:not([type="checkbox"], [type="radio"], [type="color"]), select, textarea, .uipack-input) {
+    width: 100%;
+  }
+  /* The line under a field: help, or what is wrong. */
+  :where(.uipack-field) > :where(p, small, [data-hint], [data-error]) {
+    margin: 0;
+    color: var(--ui-ink-2);
+    font-size: var(--ui-text-2);
+    line-height: 1.45;
+  }
+  :where(.uipack-field) > :where([role="alert"], [data-error]) {
+    color: var(--ui-alert);
+    font-weight: 500;
+  }
+  :where(fieldset:not([class])) {
+    min-width: 0;
+    margin-inline: 0;
+    padding: var(--ui-space-3) var(--ui-space-4) var(--ui-space-4);
+    border: 1px solid var(--ui-line);
+    border-radius: var(--ui-radius);
+  }
+  :where(legend:not([class])) {
+    margin-inline-start: calc(-1 * var(--ui-space-2));
+    padding-inline: var(--ui-space-2);
+    font-weight: 600;
+  }
+
+  /* A form of labelled fields stacks them. It sets the space itself, so a field has none of its own and
+     fits any grid a page puts it in. */
+  :where(form:is(:not([class]), .uipack-card), fieldset:not([class])):where(:has(> .uipack-field, > label:not([class]))) {
+    display: grid;
+    gap: var(--ui-space-4);
+    justify-items: start;
+  }
+  :where(form:is(:not([class]), .uipack-card), fieldset:not([class])):where(:has(> .uipack-field, > label:not([class])))
+    > :where(*) {
+    margin-block: 0;
+  }
+  /* A label beside its field, with no box around the two: closer to it than to what came before. */
+  :where(form:is(:not([class]), .uipack-card), fieldset:not([class]))
+    > :where(label:not([class])):where(:has(+ :is(input:not([type="checkbox"], [type="radio"]), select, textarea))) {
+    margin-block-end: calc(-1 * var(--ui-space-2));
+  }
+  :where(form:is(:not([class]), .uipack-card), fieldset:not([class]))
+    > :where(label:not([class]))
+    + :where(input:not([class], [type="checkbox"], [type="radio"], [type="color"]), select:not([class]), textarea:not([class])) {
+    width: 100%;
+    max-width: 32rem;
+  }
+
+  /* ==================== Tables ==================== */
+  /* A parts list. Text is flush with what is above the table; a pointed row's tint reaches a little past it. */
+  :where(table:not([class]), table.uipack-table) {
+    width: 100%;
+    border-block: 1px solid var(--ui-ink);
+    border-collapse: collapse;
+    font-size: var(--ui-text-2);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.45;
+    text-align: start;
+  }
+  :where(table:not([class]), table.uipack-table) :where(th, td) {
+    padding: var(--ui-space-3);
+    border-block-end: 1px solid var(--ui-line-soft);
+    text-align: start;
+    vertical-align: baseline;
+  }
+  :where(table:not([class]), table.uipack-table) :where(th) {
+    font-weight: 500;
+  }
+  :where(table:not([class]), table.uipack-table) :where(thead th, thead td) {
+    padding-block: var(--ui-space-2);
+    border-block-end-color: var(--ui-ink-3);
+    color: var(--ui-ink-2);
+    font: var(--ui-label-weight) var(--ui-text-1) / 1.4 var(--ui-font-label);
+    letter-spacing: var(--ui-label-tracking);
+    text-transform: var(--ui-label-case);
+    vertical-align: bottom;
+  }
+  :where(table:not([class]), table.uipack-table) :where(tr > :first-child) {
+    padding-inline-start: 0;
+  }
+  :where(table:not([class]), table.uipack-table) :where(tr > :last-child) {
+    padding-inline-end: 0;
+  }
+  :where(table:not([class]), table.uipack-table) :where(tbody:last-child > tr:last-child > *, tfoot > tr:last-child > *) {
+    border-block-end: 0;
+  }
+  :where(table:not([class]), table.uipack-table) :where(tfoot :is(th, td)) {
+    border-block-start: 1px solid var(--ui-ink-3);
+    font-weight: 600;
+  }
+  :where(table:not([class]), table.uipack-table) :where(caption) {
+    padding-block-end: var(--ui-space-3);
+    color: var(--ui-ink);
+    font-size: var(--ui-text-3);
+    font-weight: 600;
+    text-align: start;
+    text-wrap: balance;
+  }
+  /* Figures line up on the right, under a heading that does too: `data-num` on the cells and the heading. */
+  :where(table:not([class]), table.uipack-table) :where([data-num], [align="right"]) {
+    text-align: end;
+    white-space: nowrap;
+  }
+  :where(table:not([class]), table.uipack-table) :where(td, th) > :where(small) {
+    display: block;
+    font-weight: 400;
+  }
+  @media (hover: hover) {
+    :where(table:not([class]), table.uipack-table) :where(tbody > tr:hover > *) {
+      background: color-mix(in srgb, var(--ui-ink) 4%, transparent);
+    }
+    :where(table:not([class]), table.uipack-table) :where(tbody > tr:hover > :first-child) {
+      box-shadow: -8px 0 color-mix(in srgb, var(--ui-ink) 4%, transparent);
+    }
+    :where(table:not([class]), table.uipack-table) :where(tbody > tr:hover > :last-child) {
+      box-shadow: 8px 0 color-mix(in srgb, var(--ui-ink) 4%, transparent);
+    }
+  }
+  :where(table:not([class]), table.uipack-table) :where(tr:is([aria-selected="true"], [data-state="selected"]) > *) {
+    background: var(--ui-surface-2);
+  }
+  :where(table:not([class]), table.uipack-table) :where(tr:is([aria-selected="true"], [data-state="selected"]) > :first-child) {
+    box-shadow:
+      -8px 0 var(--ui-surface-2),
+      -10px 0 var(--ui-accent-fill);
+  }
+  /* A heading that sorts: a bare button in a th with aria-sort, and an arrow that says which way. */
+  :where(th[aria-sort] > button:not([class])) {
+    min-height: 0;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+  }
+  :where(th[aria-sort] > button:not([class]))::after {
+    content: "";
+    width: 8px;
+    height: 6px;
+    background: currentColor;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    opacity: 0.35;
+  }
+  :where(th:is([aria-sort="ascending"], [aria-sort="descending"])) {
+    color: var(--ui-ink);
+  }
+  :where(th:is([aria-sort="ascending"], [aria-sort="descending"]) > button:not([class]))::after {
+    opacity: 1;
+  }
+  :where(th[aria-sort="descending"] > button:not([class]))::after {
+    transform: rotate(180deg);
+  }
+  /* The class on a box around the table: it scrolls sideways and the page does not. */
+  :where(.uipack-table:not(table)) {
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+  }
+
+  /* ==================== Details ==================== */
+  :where(details:not([class])) {
+    border-block: 1px solid var(--ui-line);
+  }
+  :where(details:not([class]) + details:not([class])) {
+    margin-block-start: calc(-1 * var(--ui-space-4) - 1px);
+  }
+  :where(details:not([class]) > summary) {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-3);
+    min-height: 44px;
+    padding-block: var(--ui-space-2);
+    font-weight: 500;
+    list-style: none;
+    cursor: pointer;
+  }
+  :where(details:not([class]) > summary)::-webkit-details-marker {
+    display: none;
+  }
+  /* A plus that loses its upright when open. */
+  :where(details:not([class]) > summary)::before {
+    content: "";
+    flex: none;
+    width: 11px;
+    height: 11px;
+    background:
+      linear-gradient(var(--ui-accent-stroke), var(--ui-accent-stroke)) 50% 50% / 100% 1.5px no-repeat,
+      linear-gradient(var(--ui-accent-stroke), var(--ui-accent-stroke)) 50% 50% / 1.5px 100% no-repeat;
+    transition: background-size var(--ui-dur-quick) var(--ui-ease-settle);
+  }
+  :where(details[open]:not([class]) > summary)::before {
+    background-size:
+      100% 1.5px,
+      1.5px 0;
+  }
+  @media (hover: hover) {
+    :where(details:not([class]) > summary:hover) {
+      text-decoration: underline var(--ui-accent-stroke) 1.5px;
+      text-underline-offset: 0.25em;
+    }
+  }
+  :where(details[open]:not([class]) > summary ~ *) {
+    margin-inline-start: calc(11px + var(--ui-space-3));
+  }
+
+  /* ==================== Card, status, empty ==================== */
+  :where(.uipack-card) {
+    --uipack-pad: var(--ui-card-pad);
+    min-width: 0;
+    padding: var(--uipack-pad);
+    border: var(--ui-frame-border);
+    border-radius: var(--ui-radius);
+    background: var(--ui-card-fill);
+    box-shadow: var(--ui-card-shadow);
+    color: var(--ui-ink);
+  }
+  :where(.uipack-card, .uipack-dialog, .uipack-empty) > :where(:first-child) {
+    margin-block-start: 0;
+  }
+  :where(.uipack-card, .uipack-dialog, .uipack-empty) > :where(:last-child) {
+    margin-block-end: 0;
+  }
+  :where(.uipack-card, .uipack-dialog) :where(h2:not([class])) {
+    font-size: var(--ui-text-4);
+    line-height: 1.3;
+  }
+  :where(.uipack-card, .uipack-dialog) :where(h3:not([class])) {
+    font-size: var(--ui-text-3);
+    line-height: 1.4;
+    letter-spacing: normal;
+  }
+  :where(.uipack-card, .uipack-dialog) :where(* + :is(h2, h3):not([class])) {
+    margin-block-start: var(--ui-space-5);
+  }
+  /* A header and a footer are ruled strips across the card's full width. */
+  :where(.uipack-card, .uipack-dialog) > :where(header, footer) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ui-space-2) var(--ui-space-4);
+    margin-inline: calc(-1 * var(--uipack-pad));
+    padding: var(--ui-space-3) var(--uipack-pad);
+  }
+  :where(.uipack-card, .uipack-dialog) > :where(header) {
+    margin-block: calc(-1 * var(--uipack-pad)) var(--uipack-pad);
+    border-block-end: 1px solid var(--ui-line-soft);
+  }
+  :where(.uipack-card, .uipack-dialog) > :where(footer) {
+    margin-block: var(--uipack-pad) calc(-1 * var(--uipack-pad));
+    border-block-start: 1px solid var(--ui-line-soft);
+  }
+  :where(.uipack-card, .uipack-dialog) > :where(header, footer) > :where(h1, h2, h3, h4, p) {
+    margin: 0;
+  }
+  /* A card that is itself a link or a button lifts off the sheet. */
+  :where(a.uipack-card, button.uipack-card) {
+    display: block;
+    width: 100%;
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      border-color var(--ui-dur-quick) var(--ui-ease-settle),
+      box-shadow var(--ui-dur-quick) var(--ui-ease-settle),
+      transform var(--ui-dur-quick) var(--ui-ease-settle);
+  }
+  @media (hover: hover) {
+    :where(a.uipack-card:hover, button.uipack-card:not(:disabled):hover) {
+      border-color: var(--ui-ink-3);
+      box-shadow: var(--ui-edge), var(--ui-shadow-2);
+    }
+  }
+  :where(a.uipack-card:active, button.uipack-card:not(:disabled):active) {
+    box-shadow: none;
+    transform: var(--ui-press);
+  }
+  :where(button.uipack-card:disabled) {
+    border: 1px dashed var(--ui-ink-disabled);
+    color: var(--ui-ink-disabled);
+    cursor: not-allowed;
+  }
+
+  /* A state is always a shape and a word: a dot is fine, a ring is waiting, a diamond is wrong, a dash is off. */
+  :where(.uipack-status) {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--ui-space-2);
+    white-space: nowrap;
+  }
+  /* Centred by itself, so the row takes its baseline from the word whatever the shape's height. */
+  :where(.uipack-status)::before {
+    content: "";
+    flex: none;
+    align-self: center;
+    width: 9px;
+    height: 9px;
+    border: 2px solid var(--ui-ink-3);
+    border-radius: 20%;
+  }
+  :where(.uipack-status[data-tone="ok"])::before {
+    border-color: var(--ui-data-pos);
+    border-radius: 50%;
+    background: var(--ui-data-pos);
+  }
+  :where(.uipack-status[data-tone="wait"])::before {
+    border-color: var(--ui-warn);
+    border-radius: 50%;
+  }
+  :where(.uipack-status[data-tone="bad"]) {
+    color: var(--ui-alert);
+    font-weight: 500;
+  }
+  :where(.uipack-status[data-tone="bad"])::before {
+    border-color: var(--ui-alert);
+    border-radius: 0;
+    background: var(--ui-alert);
+    scale: 0.86;
+    rotate: 45deg;
+  }
+  :where(.uipack-status[data-tone="off"]) {
+    color: var(--ui-ink-2);
+  }
+  :where(.uipack-status[data-tone="off"])::before {
+    height: 0;
+    border-width: 1px 0;
+    border-radius: 0;
+  }
+
+  /* Nothing here yet: a frame in hidden lines. */
+  :where(.uipack-empty) {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: var(--ui-space-3);
+    min-height: 14rem;
+    padding: var(--ui-space-6) var(--ui-space-5);
+    border: 1px dashed var(--ui-line);
+    border-radius: var(--ui-radius);
+    color: var(--ui-ink-2);
+    text-align: center;
+  }
+  :where(.uipack-empty) > :where(*) {
+    max-width: 44ch;
+    margin: 0;
+  }
+  :where(.uipack-empty) > :where(h2, h3, h4) {
+    font-size: var(--ui-text-4);
+    line-height: 1.3;
+  }
+
+  /* ==================== Dialog, menu, tabs, tooltip ==================== */
+  /* The browser's dialog and popover, or the parts of Base UI, Radix and shadcn: the same class goes
+     on whichever element is the panel, and their data attributes say what state it is in. */
+  :where(dialog:not([class]), .uipack-dialog) {
+    --uipack-pad: var(--ui-space-5);
+    width: min(32rem, calc(100vw - 32px));
+    max-width: none;
+    max-height: calc(100dvh - 32px);
+    padding: var(--uipack-pad);
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--ui-ink);
+    border-radius: min(var(--ui-radius), 16px);
+    background: var(--ui-surface-raised);
+    box-shadow: var(--ui-shadow-3), var(--ui-edge);
+    color: var(--ui-ink);
+  }
+  /* A panel that is not a <dialog> has no place of its own. shadcn's places itself. */
+  :where(.uipack-dialog:not(dialog, [data-slot])) {
+    position: fixed;
+    z-index: var(--ui-z-modal);
+    inset: 0;
+    height: fit-content;
+    margin: auto;
+  }
+  :where(dialog:not([class]), .uipack-dialog)::backdrop {
+    background: color-mix(in srgb, var(--ui-band-fill) 52%, transparent);
+  }
+  :where(.uipack-backdrop) {
+    position: fixed;
+    z-index: var(--ui-z-overlay);
+    inset: 0;
+    background: color-mix(in srgb, var(--ui-band-fill) 52%, transparent);
+  }
+  :where(.uipack-dialog) > :where(footer) {
+    justify-content: flex-end;
+  }
+
+  :where(.uipack-menu) {
+    z-index: var(--ui-z-overlay);
+    min-width: 11rem;
+    max-width: min(22rem, calc(100vw - 16px));
+    max-height: min(24rem, var(--available-height, 80dvh));
+    padding: var(--ui-space-1);
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--ui-line);
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-surface-raised);
+    box-shadow: var(--ui-shadow-3), var(--ui-edge);
+    color: var(--ui-ink);
+    font-size: var(--ui-text-2);
+    line-height: 1.4;
+    list-style: none;
+  }
+  :where(.uipack-menu:focus, .uipack-dialog:focus) {
+    outline: none;
+  }
+  :where(.uipack-menu) :where(li) {
+    margin: 0;
+  }
+  :where(.uipack-menu) :where([role^="menuitem"], [role="option"], li > a, li > button) {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--ui-space-2);
+    width: 100%;
+    min-height: var(--uipack-control-height);
+    padding: 6px var(--ui-space-3);
+    border: 0;
+    border-radius: var(--ui-radius-xs);
+    background-color: transparent;
+    box-shadow: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+  }
+  :where(.uipack-menu)
+    :where([role^="menuitem"], [role="option"], li > a, li > button):where(
+      :focus-visible,
+      [data-highlighted],
+      [data-popup-open]
+    ) {
+    background-color: var(--ui-surface-2);
+    outline-offset: -2px;
+  }
+  /* A library moves the focus with the pointer and says so in data-highlighted: the tint is enough. */
+  :where(.uipack-menu) :where([data-highlighted]) {
+    outline: none;
+  }
+  @media (hover: hover) {
+    :where(.uipack-menu) :where([role^="menuitem"], [role="option"], li > a, li > button):where(:hover) {
+      background-color: var(--ui-surface-2);
+    }
+  }
+  :where(.uipack-menu) :where([role^="menuitem"], [role="option"], li > button):where(:active) {
+    background-color: color-mix(in srgb, var(--ui-ink) 14%, var(--ui-surface-raised));
+    transform: none;
+  }
+  :where(.uipack-menu) :where([aria-disabled="true"], [data-disabled], :disabled) {
+    border: 0;
+    background-color: transparent;
+    color: var(--ui-ink-disabled);
+    text-decoration: line-through 1px;
+    cursor: not-allowed;
+  }
+  :where(.uipack-menu) :where(kbd) {
+    margin-inline-start: auto;
+    padding: 0;
+    border: 0;
+    color: var(--ui-ink-2);
+    font-size: var(--ui-text-1);
+  }
+  :where(.uipack-menu) :where(hr, [role="separator"]) {
+    height: 1px;
+    margin: var(--ui-space-1) 0;
+    border: 0;
+    background: var(--ui-line-soft);
+  }
+  /* A choice in a menu: a square while it is off, the dot when it is on. */
+  :where(.uipack-menu) :where([role="menuitemcheckbox"], [role="menuitemradio"], [role="option"][aria-selected])::before {
+    content: "";
+    flex: none;
+    width: 9px;
+    height: 9px;
+    border: 1.5px solid var(--ui-ink-3);
+    border-radius: 20%;
+  }
+  :where(.uipack-menu) :where([aria-checked="true"], [role="option"][aria-selected="true"])::before {
+    border-color: var(--ui-accent-fill);
+    border-radius: 50%;
+    background: var(--ui-accent-fill);
+  }
+
+  /* On the box around the tabs and their panels, on the row of tabs itself, on a <nav> of links, or on a
+     group of buttons with aria-pressed that filter what is below them. */
+  :where(.uipack-tabs [role="tablist"], .uipack-tabs:is([role="tablist"], [role="group"]), nav.uipack-tabs) {
+    display: flex;
+    gap: var(--ui-space-1);
+    overflow-x: auto;
+    border-block-end: 1px solid var(--ui-line);
+    scrollbar-width: none;
+  }
+  :where(.uipack-tabs) :where([role="tab"], button[aria-pressed]),
+  :where(nav.uipack-tabs) > :where(a) {
+    flex: none;
+    min-height: 40px;
+    margin: 0;
+    padding: 6px var(--ui-space-3);
+    border: 0;
+    border-radius: 0;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat;
+    box-shadow: none;
+    color: var(--ui-ink-2);
+    font: 500 var(--ui-text-2) / 1.4 var(--ui-font-text);
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-size var(--ui-dur-quick) var(--ui-ease-settle),
+      color var(--ui-dur-quick) var(--ui-ease-settle);
+  }
+  :where(nav.uipack-tabs) > :where(a) {
+    display: inline-flex;
+    align-items: center;
+  }
+  :where(.uipack-tabs) :where([role="tab"], button[aria-pressed], a):where(:focus-visible) {
+    outline-offset: -2px;
+  }
+  @media (hover: hover) {
+    :where(.uipack-tabs) :where([role="tab"], button[aria-pressed]):where(:hover),
+    :where(nav.uipack-tabs) > :where(a:hover) {
+      background-size: 100% 2px;
+      color: var(--ui-ink);
+    }
+  }
+  :where(.uipack-tabs) :where([role="tab"], button[aria-pressed]):where(:active),
+  :where(nav.uipack-tabs) > :where(a:active) {
+    color: var(--ui-ink);
+    transform: none;
+  }
+  :where(.uipack-tabs)
+    :where([role="tab"]:is([aria-selected="true"], [data-active], [data-state="active"]), button[aria-pressed="true"]),
+  :where(nav.uipack-tabs) > :where(a[aria-current]:not([aria-current="false"])) {
+    background: linear-gradient(var(--ui-accent-fill), var(--ui-accent-fill)) 0 100% / 100% 2px no-repeat;
+    color: var(--ui-ink);
+  }
+  :where(.uipack-tabs) :where([role="tab"], button[aria-pressed]):where(:disabled, [aria-disabled="true"], [data-disabled]) {
+    border: 0;
+    background: none;
+    color: var(--ui-ink-disabled);
+    text-decoration: line-through 1px;
+    cursor: not-allowed;
+  }
+  :where(.uipack-tabs) :where([role="tabpanel"]) {
+    padding-block-start: var(--ui-space-4);
+  }
+
+  :where(.uipack-tooltip) {
+    z-index: var(--ui-z-modal);
+    width: max-content;
+    max-width: min(32ch, calc(100vw - 16px));
+    padding: 6px 10px;
+    border: 0;
+    border-radius: var(--ui-radius-xs);
+    background: var(--ui-inv-paper);
+    box-shadow: var(--ui-shadow-2), var(--ui-edge);
+    color: var(--ui-inv-ink);
+    font: 400 var(--ui-text-1) / 1.45 var(--ui-font-text);
+    text-wrap: balance;
+  }
+
+  /* What opens comes in from 4px above and leaves at once. The browser's own parts use
+     @starting-style, Base UI its data-starting-style. */
+  @media (prefers-reduced-motion: no-preference) {
+    :where(dialog:not([class]), .uipack-dialog, .uipack-menu, .uipack-tooltip) {
+      transition:
+        opacity var(--ui-dur-quick) var(--ui-ease-settle),
+        translate var(--ui-dur-quick) var(--ui-ease-settle);
+    }
+    :where(.uipack-dialog, .uipack-menu, .uipack-tooltip):where([data-starting-style], [data-ending-style]) {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+    @starting-style {
+      :where(dialog[open]:not([class]), dialog.uipack-dialog[open], .uipack-menu:popover-open, .uipack-tooltip:popover-open) {
+        opacity: 0;
+        translate: 0 -4px;
+      }
+    }
+  }
+
+  /* ==================== Page and shell ==================== */
+  /* A page column. --uipack-page-width changes its width and --uipack-gutter its margins. */
+  :where(.uipack-page) {
+    width: 100%;
+    max-width: calc(var(--uipack-page-width, 72rem) + 2 * var(--uipack-gutter, clamp(16px, 4vw, 32px)));
+    margin-inline: auto;
+    padding: var(--ui-space-7) var(--uipack-gutter, clamp(16px, 4vw, 32px)) var(--ui-space-8);
+  }
+
+  /* A page with no classes at all: one column for everything in it, text and tables alike. The <div id>
+     that a framework mounts into counts as the body. Beside a .uipack-page or a SiteHeader the column is
+     as wide as they are; --uipack-page-width sets all of them. */
+  :where(body:has(.uipack-page, .uipack-siteheader)) {
+    --uipack-column: 72rem;
+  }
+  :where(body, body > div[id]:not([class]))
+    > :where(
+      :is(
+          header,
+          nav,
+          main,
+          footer,
+          article,
+          section,
+          h1,
+          h2,
+          h3,
+          h4,
+          h5,
+          h6,
+          p,
+          ul,
+          ol,
+          dl,
+          blockquote,
+          pre,
+          figure,
+          table,
+          details,
+          form,
+          fieldset,
+          hr
+        ):not([class]):not(:has(.uipack-page, .uipack-shell))
+    ) {
+    --uipack-measure: 46rem;
+    width: min(100% - 2 * var(--uipack-gutter, clamp(16px, 4vw, 32px)), var(--uipack-page-width, var(--uipack-column, 46rem)));
+    max-width: none;
+    margin-inline: auto;
+  }
+  :where(body, body > div[id]:not([class])) > :where(:is(h1, h2, h3, p):not([class]):first-child) {
+    margin-block-start: var(--ui-space-6);
+  }
+  :where(body, body > div[id]:not([class])) > :where(main:not([class]):not(:has(.uipack-page, .uipack-shell))) {
+    padding-block: var(--ui-space-6) var(--ui-space-7);
+  }
+  /* Its header is a bar: the name at one end, the links at the other, a hairline under both. */
+  :where(body, body > div[id]:not([class])) > :where(header:not([class])) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ui-space-2) var(--ui-space-5);
+    padding-block: var(--ui-space-3);
+    border-block-end: 1px solid var(--ui-line);
+  }
+  :where(body, body > div[id]:not([class])) > :where(header:not([class])) > :where(*) {
+    margin-block: 0;
+  }
+  :where(body, body > div[id]:not([class])) > :where(header:not([class]):has(nav)) > :where(h1, p, a:first-child) {
+    font: 600 var(--ui-text-3) / 1.3 var(--ui-font-display);
+    letter-spacing: normal;
+    text-decoration: none;
+  }
+  /* Its footer is signed off with an ink rule, in the label face. Sentences keep their own case. */
+  :where(body, body > div[id]:not([class])) > :where(footer:not([class])) {
+    padding-block: var(--ui-space-4) var(--ui-space-6);
+    border-block-start: 1px solid var(--ui-ink);
+    color: var(--ui-ink-2);
+    font: var(--ui-label-weight) var(--ui-text-1) / 1.6 var(--ui-font-label);
+    letter-spacing: var(--ui-label-tracking);
+  }
+  :where(body, body > div[id]:not([class])) > :where(footer:not([class])) > :where(:last-child) {
+    margin-block-end: 0;
+  }
+  /* Already the smallest size there is. */
+  :where(body, body > div[id]:not([class])) > :where(footer:not([class])) :where(small) {
+    font-size: inherit;
+  }
+  /* The links of either are a row that wraps. In the header only the current one is underlined. */
+  :where(body, body > div[id]:not([class])) > :where(header, footer):where(:not([class])) :where(nav ul:not([class])) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-1) var(--ui-space-4);
+    margin: 0;
+  }
+  :where(body, body > div[id]:not([class])) > :where(header:not([class])) :where(nav a:not([class], [aria-current])) {
+    color: var(--ui-ink-2);
+    text-decoration-color: transparent;
+  }
+  @media (hover: hover) {
+    :where(body, body > div[id]:not([class])) > :where(header:not([class])) :where(nav a:not([class], [aria-current]):hover) {
+      color: var(--ui-ink);
+      text-decoration-color: var(--ui-accent-stroke);
+    }
+  }
+
+  /* An app frame: an <aside> with the product's name and a <nav>, then <main>. `data-tone="ink"` on the
+     aside makes it the dark band. */
+  :where(.uipack-shell) {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    align-items: start;
+    min-height: 100vh;
+    min-height: 100dvh;
+    font-size: var(--ui-text-2);
+    line-height: 1.5;
+  }
+  :where(.uipack-shell) :where(h1) {
+    font-size: var(--ui-text-5);
+    line-height: 1.15;
+  }
+  :where(.uipack-shell) :where(h2) {
+    font-size: var(--ui-text-4);
+    line-height: 1.3;
+  }
+  :where(.uipack-shell) :where(h3) {
+    font-size: var(--ui-text-3);
+    line-height: 1.4;
+  }
+  :where(.uipack-shell > aside) {
+    position: sticky;
+    z-index: var(--ui-z-sticky);
+    inset-block-start: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-5);
+    height: 100vh;
+    height: 100dvh;
+    padding: var(--ui-space-4) 0;
+    overflow-y: auto;
+    border-inline-end: 1px solid var(--ui-line);
+    background: var(--ui-surface);
+    color: var(--ui-ink);
+  }
+  :where(.uipack-shell > aside[data-tone="ink"]) {
+    border-color: transparent;
+    background: var(--ui-band-fill);
+    color: var(--ui-band-ink);
+  }
+  :where(.uipack-shell > aside) > :where(:not(nav)) {
+    margin: 0;
+    padding-inline: var(--ui-space-5);
+  }
+  /* The name of the product, first in the aside. */
+  :where(.uipack-shell > aside) > :where(:first-child:not(nav)) {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-2);
+    min-height: 32px;
+    color: inherit;
+    font: 600 var(--ui-text-3) / 1.2 var(--ui-font-display);
+    letter-spacing: var(--ui-display-tracking);
+    text-decoration: none;
+  }
+  :where(.uipack-shell > aside > nav) :where(ul, ol) {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  :where(.uipack-shell > aside > nav) :where(li) {
+    margin: 0;
+  }
+  :where(.uipack-shell > aside > nav) :where(h2, h3, p) {
+    margin: var(--ui-space-4) 0 var(--ui-space-1);
+    padding-inline: var(--ui-space-5);
+    color: var(--ui-ink-2);
+    font: var(--ui-label-weight) var(--ui-text-1) / 1.3 var(--ui-font-label);
+    letter-spacing: var(--ui-label-tracking);
+    text-transform: var(--ui-label-case);
+  }
+  :where(.uipack-shell > aside > nav) :where(a) {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-3);
+    min-height: 40px;
+    padding-inline: var(--ui-space-5);
+    border-radius: 0;
+    box-shadow: inset 0 0 transparent;
+    color: var(--ui-ink-2);
+    font-weight: 500;
+    text-decoration: none;
+    transition:
+      background-color var(--ui-dur-quick) var(--ui-ease-settle),
+      color var(--ui-dur-quick) var(--ui-ease-settle);
+  }
+  :where(.uipack-shell > aside > nav) :where(a:focus-visible) {
+    outline-offset: -3px;
+  }
+  @media (hover: hover) {
+    :where(.uipack-shell > aside > nav) :where(a:hover) {
+      background-color: color-mix(in srgb, currentColor 7%, transparent);
+      color: var(--ui-ink);
+    }
+  }
+  :where(.uipack-shell > aside > nav) :where(a:active) {
+    background-color: color-mix(in srgb, currentColor 12%, transparent);
+  }
+  :where(.uipack-shell > aside > nav) :where(a[aria-current]:not([aria-current="false"])) {
+    box-shadow: inset 3px 0 var(--ui-accent-fill);
+    color: var(--ui-ink);
+  }
+  :where(.uipack-shell > aside[data-tone="ink"] > nav) :where(a, h2, h3, p) {
+    color: var(--ui-band-ink-2);
+  }
+  :where(.uipack-shell > aside[data-tone="ink"] > nav) :where(a:hover, a[aria-current]:not([aria-current="false"])) {
+    color: var(--ui-band-ink);
+  }
+  :where(.uipack-shell > aside[data-tone="ink"] > nav) :where(a[aria-current]:not([aria-current="false"])) {
+    box-shadow: inset 3px 0 var(--ui-band-cta);
+  }
+  :where(.uipack-shell > aside[data-tone="ink"]) :where(:focus-visible) {
+    outline-color: var(--ui-band-cta);
+  }
+  :where(.uipack-shell > aside) > :where(footer) {
+    margin-block-start: auto;
+  }
+  :where(.uipack-shell > main) {
+    min-width: 0;
+    width: 100%;
+    max-width: calc(var(--uipack-page-width, 72rem) + 2 * var(--uipack-gutter, clamp(16px, 4vw, 32px)));
+    padding: var(--ui-space-5) var(--uipack-gutter, clamp(16px, 4vw, 32px)) var(--ui-space-7);
+  }
+  /* The page's name and its actions, on one line where they fit. */
+  :where(.uipack-shell > main > header) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ui-space-3);
+    margin-block-end: var(--ui-space-5);
+  }
+  :where(.uipack-shell > main > header) > :where(h1, p) {
+    margin: 0;
+  }
+
+  /* ==================== Phones ==================== */
+  @media (max-width: 40rem) {
+    /* A table with no other plan scrolls in its own box. One in a box that scrolls already is left alone. */
+    :where(table:is(:not([class]), .uipack-table):not(:has(td[data-label])):not(.uipack-table > table, [tabindex] > table)) {
+      display: block;
+      width: max-content;
+      max-width: 100%;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+    }
+    :where(body, body > div[id]:not([class])) > :where(table:not([class], :has(td[data-label]))) {
+      max-width: calc(100% - 2 * var(--uipack-gutter, clamp(16px, 4vw, 32px)));
+      margin-inline: var(--uipack-gutter, clamp(16px, 4vw, 32px));
+    }
+    :where(.uipack-table:not(table)) > :where(table) {
+      width: max-content;
+      min-width: 100%;
+    }
+    /* Cells with `data-label` turn each row into an entry of a parts list: the first cell names it, and a
+       dotted leader runs from each label to its value. */
+    :where(table:is(:not([class]), .uipack-table):has(td[data-label])) :where(thead:not(:has(button))) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    :where(table:is(:not([class]), .uipack-table):has(td[data-label])),
+    :where(table:is(:not([class]), .uipack-table):has(td[data-label])) :where(tbody, tfoot) {
+      display: block;
+    }
+    /* Headings that sort stay, as a row of buttons over the entries. */
+    :where(table:is(:not([class]), .uipack-table):has(td[data-label])) :where(thead:has(button)) {
+      display: block;
+      border-block-end: 1px solid var(--ui-ink-3);
+    }
+    :where(table:is(:not([class]), .uipack-table):has(td[data-label])) :where(thead:has(button) tr) {
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: var(--ui-space-4);
+    }
+    :where(table:is(:not([class]), .uipack-table):has(td[data-label])) :where(thead:has(button) th) {
+      padding-inline: 0;
+      border: 0;
+    }
+    :where(table:is(:not([class]), .uipack-table):has(td[data-label])) :where(thead:has(button) :is(th, td):not(:has(button))) {
+      display: none;
+    }
+    :where(table:is(:not([class]), .uipack-table):has(td[data-label])) :where(tbody tr, tfoot tr) {
+      display: grid;
+      gap: var(--ui-space-1);
+      padding-block: var(--ui-space-3);
+      border-block-end: 1px solid var(--ui-line-soft);
+    }
+    :where(table:is(:not([class]), .uipack-table):has(td[data-label]))
+      :where(tbody:last-child > tr:last-child, tfoot > tr:last-child) {
+      border-block-end: 0;
+    }
+    :where(table:is(:not([class]), .uipack-table):has(td[data-label])) :where(tbody, tfoot) :where(th, td) {
+      display: block;
+      padding: 0;
+      border: 0;
+      box-shadow: none;
+      text-align: start;
+      white-space: normal;
+    }
+    :where(table:is(:not([class]), .uipack-table):has(td[data-label])) :where(td[data-label]) {
+      display: flex;
+      align-items: baseline;
+      gap: var(--ui-space-2);
+    }
+    :where(td[data-label])::before {
+      content: attr(data-label);
+      order: -2;
+      flex: none;
+      color: var(--ui-ink-2);
+    }
+    :where(td[data-label])::after {
+      content: "";
+      order: -1;
+      flex: 1;
+      min-width: var(--ui-space-4);
+      border-block-end: 1px dotted var(--ui-ink-3);
+    }
+
+    /* The sidebar becomes a bar: the name on its first row, the links on a second that scrolls sideways. */
+    :where(.uipack-shell) {
+      display: block;
+    }
+    :where(.uipack-shell > aside) {
+      flex-flow: row wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0 var(--ui-space-3);
+      height: auto;
+      padding: 0;
+      overflow: visible;
+      border-inline-end: 0;
+      border-block-end: 1px solid var(--ui-line);
+    }
+    :where(.uipack-shell > aside) > :where(:not(nav)) {
+      padding: var(--ui-space-2) var(--uipack-gutter, 16px);
+    }
+    :where(.uipack-shell > aside) > :where(footer) {
+      margin-block-start: 0;
+    }
+    :where(.uipack-shell > aside > nav) {
+      order: 1;
+      display: flex;
+      flex: 1 0 100%;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+    }
+    :where(.uipack-shell > aside > nav) :where(ul, ol) {
+      display: flex;
+    }
+    :where(.uipack-shell > aside > nav) :where(h2, h3, p) {
+      display: none;
+    }
+    :where(.uipack-shell > aside > nav) :where(a) {
+      flex: none;
+      min-height: 44px;
+      padding-inline: var(--uipack-gutter, 16px);
+      white-space: nowrap;
+    }
+    :where(.uipack-shell > aside > nav) :where(a) > :where(svg) {
+      display: none;
+    }
+    :where(.uipack-shell > aside > nav) :where(a[aria-current]:not([aria-current="false"])) {
+      box-shadow: inset 0 -3px var(--ui-accent-fill);
+    }
+    :where(.uipack-shell > aside[data-tone="ink"] > nav) :where(a[aria-current]:not([aria-current="false"])) {
+      box-shadow: inset 0 -3px var(--ui-band-cta);
+    }
+  }
+
+  /* ==================== Fingers ==================== */
+  @media (pointer: coarse) {
+    :where(:root) {
+      --uipack-control-height: 44px;
+    }
+    /* 16px: iOS zooms into a smaller field. */
+    :where(
+      input:not([class], [type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"]),
+      select:not([class]),
+      textarea:not([class]),
+      .uipack-input
+    ) {
+      font-size: max(16px, var(--ui-text-2));
+    }
+    :where(input:is([type="checkbox"], [type="radio"]):not([class], [role="switch"])) {
+      width: 22px;
+      height: 22px;
+    }
+    :where(label:not([class]):has(> input:is([type="checkbox"], [type="radio"]))) {
+      min-height: 44px;
+      padding-block: 11px;
+    }
+    :where(.uipack-tabs) :where([role="tab"], button[aria-pressed]),
+    :where(nav.uipack-tabs) > :where(a),
+    :where(.uipack-shell > aside > nav) :where(a),
+    :where(th[aria-sort] > button:not([class])) {
+      min-height: 44px;
+    }
+    :where(body, body > div[id]:not([class])) > :where(header, footer):where(:not([class])) :where(nav a:not([class])),
+    :where(body, body > div[id]:not([class])) > :where(header:not([class])) > :where(a:not([class])) {
+      display: inline-flex;
+      align-items: center;
+      min-width: 44px;
+      min-height: 44px;
+    }
+  }
+
+  /* ==================== Settings of the reader's ==================== */
+  @media (prefers-reduced-motion: reduce) {
+    :where(
+      button:not([class]),
+      input:not([class]),
+      select:not([class]),
+      textarea:not([class]),
+      .uipack-btn,
+      .uipack-input,
+      .uipack-card,
+      .uipack-tabs [role="tab"],
+      nav.uipack-tabs > a,
+      .uipack-shell > aside > nav a
+    ) {
+      transition: none;
+    }
+    :where(details:not([class]) > summary, input[type="checkbox"]:not([class]))::before {
+      transition: none;
+    }
+  }
+  /* The system's own palette draws these boxes; ours would be painted over. */
+  @media (forced-colors: active) {
+    :where(input:is([type="checkbox"], [type="radio"]):not([class])) {
+      -webkit-appearance: auto;
+      appearance: auto;
+    }
+    :where(input:is([type="checkbox"], [type="radio"]):not([class]))::before {
+      display: none;
+    }
+  }
+
+  /* ==================== The pack's own parts ==================== */
+  /* Figures, charts, decks, docs and the parts of uipack/ui were drawn without this skin. Inside them it is
+     taken back: revert-layer leaves an element as it would be had this layer said nothing. An element
+     there that asks for one of the classes above still gets it. */
+  :where(
+    .uipack,
+    .uipack-docs,
+    .uipack-deck,
+    .uipack-exploded,
+    .uipack-slide-starter,
+    .uipack-speaker-guide,
+    .uipack-object,
+    .uipack-object-frame,
+    .uipack-scene-list,
+    .uipack-canvas-dialog,
+    .uipack-span,
+    .uipack-stack,
+    .uipack-series,
+    .uipack-callout,
+    .uipack-change,
+    .uipack-cluster,
+    .uipack-layerhead,
+    .uipack-links,
+    .uipack-notecard,
+    .uipack-sorter,
+    .uipack-stepslider,
+    .uipack-terms,
+    .uipack-courier,
+    .uipack-explore,
+    .uipack-gaps,
+    .uipack-play-btn,
+    .uipack-race,
+    .uipack-ruler,
+    .uipack-runway,
+    .uipack-spoke-dial,
+    .uipack-tally,
+    .uipack-tower,
+    .uipack-winnow,
+    .uipack-siteheader,
+    .uipack-siteset,
+    .uipack-stats,
+    .uipack-code,
+    .uipack-themetoggle,
+    .uipack-command-open,
+    .uipack-command
+  ):where(:not(.uipack-btn, .uipack-card, .uipack-dialog, .uipack-menu)),
+  :where(
+      .uipack,
+      .uipack-docs,
+      .uipack-deck,
+      .uipack-exploded,
+      .uipack-slide-starter,
+      .uipack-speaker-guide,
+      .uipack-object,
+      .uipack-object-frame,
+      .uipack-scene-list,
+      .uipack-canvas-dialog,
+      .uipack-span,
+      .uipack-stack,
+      .uipack-series,
+      .uipack-callout,
+      .uipack-change,
+      .uipack-cluster,
+      .uipack-layerhead,
+      .uipack-links,
+      .uipack-notecard,
+      .uipack-sorter,
+      .uipack-stepslider,
+      .uipack-terms,
+      .uipack-courier,
+      .uipack-explore,
+      .uipack-gaps,
+      .uipack-play-btn,
+      .uipack-race,
+      .uipack-ruler,
+      .uipack-runway,
+      .uipack-spoke-dial,
+      .uipack-tally,
+      .uipack-tower,
+      .uipack-winnow,
+      .uipack-siteheader,
+      .uipack-siteset,
+      .uipack-stats,
+      .uipack-code,
+      .uipack-themetoggle,
+      .uipack-command-open,
+      .uipack-command
+    )
+    :where(
+      h1,
+      h2,
+      h3,
+      h4,
+      h5,
+      h6,
+      p,
+      a,
+      ul,
+      ol,
+      li,
+      dl,
+      dt,
+      dd,
+      hr,
+      blockquote,
+      figure,
+      figcaption,
+      img,
+      video,
+      strong,
+      b,
+      small,
+      sub,
+      sup,
+      mark,
+      abbr,
+      time,
+      output,
+      code,
+      kbd,
+      samp,
+      pre,
+      table,
+      caption,
+      thead,
+      tbody,
+      tfoot,
+      tr,
+      th,
+      td,
+      button,
+      input,
+      select,
+      textarea,
+      label,
+      form,
+      fieldset,
+      legend,
+      progress,
+      details,
+      summary,
+      dialog
+    ):where(
+      :not(
+        .uipack-btn,
+        .uipack-card,
+        .uipack-field,
+        .uipack-input,
+        .uipack-table,
+        .uipack-table *,
+        .uipack-status,
+        .uipack-empty,
+        .uipack-dialog,
+        .uipack-menu,
+        .uipack-menu *,
+        .uipack-tabs,
+        .uipack-tooltip
+      )
+    ) {
+    all: revert-layer;
+  }
+  /* What the skin draws before and after an element goes with it. */
+  :where(
+      .uipack,
+      .uipack-docs,
+      .uipack-deck,
+      .uipack-exploded,
+      .uipack-slide-starter,
+      .uipack-speaker-guide,
+      .uipack-object,
+      .uipack-object-frame,
+      .uipack-scene-list,
+      .uipack-canvas-dialog,
+      .uipack-span,
+      .uipack-stack,
+      .uipack-series,
+      .uipack-callout,
+      .uipack-change,
+      .uipack-cluster,
+      .uipack-layerhead,
+      .uipack-links,
+      .uipack-notecard,
+      .uipack-sorter,
+      .uipack-stepslider,
+      .uipack-terms,
+      .uipack-courier,
+      .uipack-explore,
+      .uipack-gaps,
+      .uipack-play-btn,
+      .uipack-race,
+      .uipack-ruler,
+      .uipack-runway,
+      .uipack-spoke-dial,
+      .uipack-tally,
+      .uipack-tower,
+      .uipack-winnow,
+      .uipack-siteheader,
+      .uipack-siteset,
+      .uipack-stats,
+      .uipack-code,
+      .uipack-themetoggle,
+      .uipack-command-open,
+      .uipack-command
+    )
+    :where(summary, input, td):where(
+      :not(
+        .uipack-btn,
+        .uipack-card,
+        .uipack-field,
+        .uipack-input,
+        .uipack-table,
+        .uipack-table *,
+        .uipack-status,
+        .uipack-empty,
+        .uipack-dialog,
+        .uipack-menu,
+        .uipack-menu *,
+        .uipack-tabs,
+        .uipack-tooltip
+      )
+    )::before,
+  :where(
+      .uipack,
+      .uipack-docs,
+      .uipack-deck,
+      .uipack-exploded,
+      .uipack-slide-starter,
+      .uipack-speaker-guide,
+      .uipack-object,
+      .uipack-object-frame,
+      .uipack-scene-list,
+      .uipack-canvas-dialog,
+      .uipack-span,
+      .uipack-stack,
+      .uipack-series,
+      .uipack-callout,
+      .uipack-change,
+      .uipack-cluster,
+      .uipack-layerhead,
+      .uipack-links,
+      .uipack-notecard,
+      .uipack-sorter,
+      .uipack-stepslider,
+      .uipack-terms,
+      .uipack-courier,
+      .uipack-explore,
+      .uipack-gaps,
+      .uipack-play-btn,
+      .uipack-race,
+      .uipack-ruler,
+      .uipack-runway,
+      .uipack-spoke-dial,
+      .uipack-tally,
+      .uipack-tower,
+      .uipack-winnow,
+      .uipack-siteheader,
+      .uipack-siteset,
+      .uipack-stats,
+      .uipack-code,
+      .uipack-themetoggle,
+      .uipack-command-open,
+      .uipack-command
+    )
+    :where(td, button):where(
+      :not(
+        .uipack-btn,
+        .uipack-card,
+        .uipack-field,
+        .uipack-input,
+        .uipack-table,
+        .uipack-table *,
+        .uipack-status,
+        .uipack-empty,
+        .uipack-dialog,
+        .uipack-menu,
+        .uipack-menu *,
+        .uipack-tabs,
+        .uipack-tooltip
+      )
+    )::after {
+    all: revert-layer;
+  }
+
+  /* Stacked blocks inside a plain .uipack-page column breathe instead of touching borders; any grid or page rule wins. */
+  :where(.uipack-page)
+    > :where(
+      :is(
+          .uipack,
+          .uipack-card,
+          .uipack-empty,
+          .uipack-tabs,
+          .uipack-table,
+          .uipack-stats,
+          .uipack-code,
+          .uipack-series,
+          .uipack-span,
+          .uipack-stack,
+          .uipack-dimension,
+          .uipack-section,
+          .uipack-titleblock,
+          form,
+          figure,
+          table,
+          details
+        )
+        + :not(h1, h2, h3, h4, h5, h6),
+      :not(h1, h2, h3, h4, h5, h6)
+        + :is(
+          .uipack,
+          .uipack-card,
+          .uipack-empty,
+          .uipack-tabs,
+          .uipack-table,
+          .uipack-stats,
+          .uipack-code,
+          .uipack-series,
+          .uipack-span,
+          .uipack-stack,
+          .uipack-dimension,
+          .uipack-section,
+          .uipack-titleblock,
+          form,
+          figure,
+          table,
+          details
+        )
+    ) {
+    margin-block-start: var(--ui-space-5);
+  }
+}

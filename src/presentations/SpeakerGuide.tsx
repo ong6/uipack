@@ -40,10 +40,11 @@ export interface SpeakerGuideProps {
   slideTitle?: string;
   onCopy?: (text: string) => void;
   className?: string;
+  /** Omitted, the guide follows the page. */
   theme?: PresentationTheme;
 }
 
-export function SpeakerGuide({ speech, slideTitle = "Slide", onCopy, className = "", theme = "light" }: SpeakerGuideProps) {
+export function SpeakerGuide({ speech, slideTitle = "Slide", onCopy, className = "", theme }: SpeakerGuideProps) {
   const headingId = useId();
   const [status, setStatus] = useState<"idle" | "copied" | "error">("idle");
   const seconds = estimateSpeechSeconds(speech.say);

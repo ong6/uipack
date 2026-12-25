@@ -11,7 +11,6 @@ A `tip` is advice.
 
 ## The rules
 
-<!-- generated:lint-rules -->
 | Rule | Severity | What it checks |
 | --- | --- | --- |
 | `deck-empty` | error | The deck has at least one slide. |
@@ -39,4 +38,3 @@ A `tip` is advice.
 | `slide-shape` | warn | The deck doesn't repeat one shape on every slide: not eyebrow + headline + lede throughout, and (presented) not the same title form throughout ('Topic: verdict' or a full sentence on every slide). Mix labels, verdicts and the occasional question. |
 | `ai-tells` | warn | No templated rhetoric: a 'X, not Y' contrast or an appended comparison ('…, twice as fast as March') on more than one slide warns; a semicolon joining two clauses in a title, lede or point is a tip. |
 | `causal-claim` | warn | A deck that shows a before/after comparison ('61.2% → 63.0%', 'was 40', 'Sep vs Oct') claims no cause from it: a cause verb ('lifted', 'cut', 'drove', 'because') in a title, lede or point warns outside mechanism, plan and ask slides (say 'after', 'since', 'went from… to'). A tip when nothing on the slides, notes or source says once that the numbers come from two windows, before and after. |
-<!-- /generated -->

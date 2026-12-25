@@ -6,6 +6,16 @@ import { DIAGRAM_CARRIERS } from "./diagram-theme";
 
 const CANVAS_TOKENS = ["--uipack-bg", "--uipack-surface", "--uipack-fg", "--uipack-muted", "--uipack-border", "--uipack-accent"];
 
+/**
+ * The mode in force at an element: its computed color-scheme, which every theme host sets. A scheme
+ * that allows both is the OS's choice; none at all is light, the pack's default.
+ */
+function modeAt(el: Element): "light" | "dark" {
+  const scheme = getComputedStyle(el).colorScheme ?? "";
+  if (!/\bdark\b/.test(scheme)) return "light";
+  return !/\blight\b/.test(scheme) || window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
 /** Native modal semantics: focus containment, Escape, and a deliberate return to the opener. */
 export function CanvasView({
   open,
@@ -23,6 +33,7 @@ export function CanvasView({
   title: string;
   children: ReactNode;
   zoom: CanvasZoom;
+  /** The figure's own mode. Omitted, the mode in force where the figure was. */
   theme?: string;
   /** The style of what it shows (data-ui-style), carried into the dialog, which sits in <body>. */
   uiStyle?: string;
@@ -33,7 +44,7 @@ export function CanvasView({
   const content = useRef<HTMLDivElement>(null);
   const gestures = useCanvasGestures(content, open, zoom);
   const dialog = useRef<HTMLDialogElement>(null);
-  // Left where the figure was: the dialog reads the diagram theme scope there (data-diagram-theme).
+  // Left where the figure was: the dialog reads the mode and the diagram theme scope there.
   const anchor = useRef<HTMLSpanElement>(null);
   const actionsRef = useLatest(gestures);
   useEffect(() => {
@@ -98,11 +109,12 @@ export function CanvasView({
       if (value) node.style.setProperty(name, value);
       else node.style.removeProperty(name);
     }
-    const mode = anchor.current?.closest<HTMLElement>("[data-diagram-mode]")?.dataset.diagramMode;
-    if (mode) {
-      node.dataset.diagramMode = mode;
-      if (!theme) node.dataset.theme = mode;
-    } else delete node.dataset.diagramMode;
+    // The figure's mode too, before the copies below are read: one in a dark band of a light page
+    // opens dark. Only when it differs from the page's: data-theme makes the dialog a theme host,
+    // which sets every role anew over the ones a site maps on :root.
+    const mode = theme ?? (anchor.current ? modeAt(anchor.current) : undefined);
+    if (mode && mode !== modeAt(document.body)) node.dataset.theme = mode;
+    else delete node.dataset.theme;
     const source = node.querySelector<HTMLElement>(".uipack");
     if (!source) return;
     const style = getComputedStyle(source);
@@ -120,7 +132,6 @@ export function CanvasView({
         <dialog
           ref={dialog}
           className="uipack-canvas-dialog"
-          data-theme={theme ?? document.documentElement.dataset.theme}
           data-ui-style={uiStyle}
           aria-label={title}
           onCancel={(e) => {

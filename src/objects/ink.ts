@@ -1,9 +1,10 @@
 // Ink line art: the one way every 3D object is drawn. `inkify` takes a built subject (meshes with
 // any material) and redraws it as a line drawing: unlit faces in the page's paper tone, a constant
 // pixel-width ink silhouette round every part (an inverted hull widened in screen space), crease
-// lines on hard edges (fat lines), and the subject's one accent part. Colours are three roles read
-// from the page (paper, ink, accent; `readInkColors`), so `setColors` restyles a running scene
-// without recompiling anything. No lights, environment, shadow maps or post-processing.
+// lines on hard edges (fat lines), and the subject's one accent part. Colours are roles read from
+// the page (paper, ink, accent, and the face a dark page lifts to; `readInkColors`), so `setColors`
+// restyles a running scene without recompiling anything. No lights, environment, shadow maps or
+// post-processing.
 // Contract and how to add a subject: src/objects/LOOK.md.
 import * as THREE from "three";
 import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
@@ -19,11 +20,13 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 export type InkRole = "paper" | "shade" | "dark" | "accent";
 export const inkRoles: readonly InkRole[] = ["paper", "shade", "dark", "accent"];
 
-/** The three page roles a scene is drawn in, as sRGB numbers. */
+/** The page roles a scene is drawn in, as sRGB numbers. */
 export interface InkColors {
   paper: number;
   ink: number;
   accent: number;
+  /** What faces take on a dark page: its raised surface. Omitted, the paper a step toward the ink. */
+  face?: number;
 }
 
 /**
@@ -34,10 +37,20 @@ export const INK_BUILD_PALETTE = { paper: 0xf3efe7, ink: 0x29231f, muted: 0x8577
 
 /** Line widths in CSS pixels, the same at every size and pixel ratio. */
 export const INK_WIDTHS = { silhouette: 2, crease: 1.1, accentCrease: 1 } as const;
+/** Every width on a dark page: light lines on dark spread, so the same width reads heavier there. */
+export const INK_DARK_WIDTH = 0.75;
 
 /* ---------------------------------------------------------------- Tones */
 
 const srgb = (hex: number) => new THREE.Color().setHex(hex, THREE.SRGBColorSpace);
+/** `paper` mixed toward `ink` by `amount` in sRGB, the way CSS color-mix(in srgb) does. */
+const towardInk = (paper: number, ink: number, amount: number) => {
+  const channel = (shift: number) => {
+    const from = (paper >> shift) & 255;
+    return Math.round(from + (((ink >> shift) & 255) - from) * amount) << shift;
+  };
+  return srgb(channel(16) | channel(8) | channel(0));
+};
 const luminance = (c: THREE.Color) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
 
 /** The live colours every ink material points at; `apply` rewrites them in place. */
@@ -50,6 +63,10 @@ class InkTones {
   };
   /** Lines on paper and shade faces, and every silhouette. */
   readonly line = new THREE.Color();
+  /** Every line width is multiplied by this. */
+  get width() {
+    return this.dark ? INK_DARK_WIDTH : 1;
+  }
   /** Creases drawn on a filled part (accent, dark): the paper tone, so they show. */
   readonly lineOnFill = new THREE.Color();
   readonly shadow = new THREE.Color();
@@ -61,7 +78,10 @@ class InkTones {
       accent = srgb(colors.accent);
     // Dark when the paper is darker than the ink, whatever the theme prop says: the page decides.
     this.dark = luminance(paper) < luminance(ink);
-    this.fill.paper.copy(this.dark ? paper.clone().lerp(ink, 0.1) : paper);
+    // A dark page's faces are its own raised surface, so they keep its hue. Mixing the ink into the
+    // paper in linear light turned every body the same mid-grey; the stand-in mixes a little, in sRGB.
+    const face = colors.face === undefined ? towardInk(colors.paper, colors.ink, 0.08) : srgb(colors.face);
+    this.fill.paper.copy(this.dark ? face : paper);
     this.fill.shade.copy(this.dark ? paper : paper.clone().lerp(ink, 0.13));
     this.fill.dark.copy(ink);
     this.fill.accent.copy(accent);
@@ -355,21 +375,21 @@ export function inkify(root: THREE.Object3D, colors: InkColors = INK_BUILD_PALET
   };
   const hull = new THREE.ShaderMaterial({
     name: "ink-silhouette",
-    uniforms: { color: { value: tones.line }, width: { value: INK_WIDTHS.silhouette }, resolution },
+    uniforms: { color: { value: tones.line }, width: { value: INK_WIDTHS.silhouette * tones.width }, resolution },
     vertexShader: hullVertex,
     fragmentShader: solidFragment,
     side: THREE.BackSide,
   });
-  const lineMaterials: LineMaterial[] = [];
+  // One material per colour and designed width; `width` stays the designed one, before the theme's.
+  const lineMaterials: { material: LineMaterial; color: THREE.Color; width: number }[] = [];
   const lineFor = (color: THREE.Color, width: number) => {
-    let material = lineMaterials.find((m) => m.uniforms.diffuse.value === color && m.linewidth === width);
-    if (!material) {
-      material = new LineMaterial({ linewidth: width, worldUnits: false });
-      material.name = "ink-line";
-      material.uniforms.diffuse.value = color;
-      material.uniforms.resolution = resolution;
-      lineMaterials.push(material);
-    }
+    const known = lineMaterials.find((line) => line.color === color && line.width === width);
+    if (known) return known.material;
+    const material = new LineMaterial({ linewidth: width * tones.width, worldUnits: false });
+    material.name = "ink-line";
+    material.uniforms.diffuse.value = color;
+    material.uniforms.resolution = resolution;
+    lineMaterials.push({ material, color, width });
     return material;
   };
   const creaseFor = (role: InkRole) =>
@@ -555,7 +575,11 @@ export function inkify(root: THREE.Object3D, colors: InkColors = INK_BUILD_PALET
 
   return {
     setSize: (width, height) => resolution.value.set(Math.max(1, width), Math.max(1, height)),
-    setColors: (next) => tones.apply(next),
+    setColors: (next) => {
+      tones.apply(next);
+      hull.uniforms.width.value = INK_WIDTHS.silhouette * tones.width;
+      for (const { material, width } of lineMaterials) material.linewidth = width * tones.width;
+    },
   };
 }
 
@@ -579,13 +603,16 @@ function cssColor(value: string, fallback: number) {
 }
 
 /**
- * The scene's paper, ink and accent, resolved on `element` (the stage) the way its CSS resolves
- * them: `--object-paper`, `--object-ink` and `--object-accent` (src/objects/objects.css maps them
- * to the page's roles). Read at mount and again whenever the theme changes.
+ * The scene's paper, ink, accent and dark-page face, resolved on `element` (the stage) the way its
+ * CSS resolves them: `--object-paper`, `--object-ink`, `--object-accent` and `--object-face`
+ * (src/objects/objects.css maps them to the page's roles). Computed style already holds the
+ * inherited light or dark half, so no theme is passed. Read at mount and again whenever it changes.
  */
 export function readInkColors(element: HTMLElement): InkColors {
   const probe = document.createElement("span");
   probe.hidden = true;
+  // A page that eases its colours over a theme switch would hand back the colour it is leaving.
+  probe.style.setProperty("transition", "none", "important");
   element.append(probe);
   const read = (name: string, fallback: number) => {
     probe.style.color = `var(${name})`;
@@ -595,6 +622,7 @@ export function readInkColors(element: HTMLElement): InkColors {
     paper: read("--object-paper", INK_BUILD_PALETTE.paper),
     ink: read("--object-ink", INK_BUILD_PALETTE.ink),
     accent: read("--object-accent", INK_BUILD_PALETTE.accent),
+    face: read("--object-face", INK_BUILD_PALETTE.paper),
   };
   probe.remove();
   return colors;

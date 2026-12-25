@@ -1,14 +1,15 @@
 /* uipack/article.css — article parts, Technical style: NoteCard, NoteCluster,
    LayerHead, TermList, Callout, ChangeNote, LinkList, Sorter and StepSlider.
    They draw in the SVG figures' language: node boxes (raised fill, 1.25px
-   edge at 70% ink, 6px radius), uppercase labels at 80% ink, dashed group
+   edge at 70% ink, the style's radius), uppercase labels at 80% ink, dashed group
    boxes, 8px square markers, and accent edge plus accent title for emphasis,
    hover and focus.
 
    Every rule is scoped under one of the nine root classes. Colours come from
    the shared --uipack-* properties: a host that sets them on any ancestor
-   wins; unset ones fall back to the Technical light or dark defaults,
-   switched like src/theme.css. The class contract is in docs/article.md. */
+   wins; unset ones fall back to the page's roles. Light or dark is the page's:
+   the parts follow the nearest color-scheme and set none of their own. The
+   class contract is in docs/article.md. */
 .uipack-notecard,
 .uipack-cluster,
 .uipack-layerhead,
@@ -21,6 +22,9 @@
   --ua-fg: var(--uipack-fg, var(--ui-ink));
   --ua-raised: var(--uipack-surface-raised, var(--ui-surface-2));
   --ua-accent: var(--uipack-accent, var(--ui-accent));
+  /* The accent as text: inside a figure --uipack-accent is the 3:1 stroke accent, for edges and
+     markers only. A host that sets one accent gets it for both. */
+  --ua-accent-ink: var(--uipack-accent-ink, var(--uipack-accent, var(--ui-accent-ink)));
   --ua-sans: var(--uipack-sans, var(--ui-font-text));
   --ua-mono: var(--uipack-mono, var(--ui-font-label));
   /* Uppercase labels: mono by default, like the diagrams; a host may map them to sans. */
@@ -37,49 +41,6 @@
   --ua-label: color-mix(in srgb, var(--ua-fg) 80%, transparent); /* uppercase label */
   --ua-group: color-mix(in srgb, var(--ua-fg) 50%, transparent); /* dashed group edge, 3:1 */
   --ua-hair: color-mix(in srgb, var(--ua-fg) 22%, transparent); /* hairline rules */
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"])
-    :is(
-      .uipack-notecard,
-      .uipack-cluster,
-      .uipack-layerhead,
-      .uipack-terms,
-      .uipack-callout,
-      .uipack-change,
-      .uipack-links,
-      .uipack-sorter,
-      .uipack-stepslider
-    ) {
-    color-scheme: dark;
-  }
-}
-[data-theme="dark"]
-  :is(
-    .uipack-notecard,
-    .uipack-cluster,
-    .uipack-layerhead,
-    .uipack-terms,
-    .uipack-callout,
-    .uipack-change,
-    .uipack-links,
-    .uipack-sorter,
-    .uipack-stepslider
-  ),
-:is(
-  .uipack-notecard,
-  .uipack-cluster,
-  .uipack-layerhead,
-  .uipack-terms,
-  .uipack-callout,
-  .uipack-change,
-  .uipack-links,
-  .uipack-sorter,
-  .uipack-stepslider
-)[data-theme="dark"] {
-  color-scheme: dark;
 }
 
 .uipack-notecard,
@@ -193,20 +154,20 @@
 .uipack-stepslider .uipack-stepslider__label,
 .uipack-stepslider .uipack-stepslider__row-label,
 .uipack-stepslider .uipack-stepslider__panel-mark {
-  font: 400 12px/16px var(--ua-label-font);
+  font: 400 var(--ui-text-1)/16px var(--ua-label-font);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ua-label);
 }
 
-/* 8px square markers with a 1.5px radius, like the diagrams' packets. */
+/* 8px square markers, like the diagrams' packets. */
 .uipack-layerhead .uipack-layerhead__index::before,
 .uipack-callout.uipack-callout--selftest .uipack-callout__label::before {
   content: "";
   flex: none;
   width: 8px;
   height: 8px;
-  border-radius: 1.5px;
+  border-radius: var(--ui-radius-xs);
   background: var(--ua-accent);
 }
 
@@ -236,7 +197,7 @@
   background: var(--ua-raised);
   border: 1.25px solid var(--ua-edge);
   border-radius: var(--ua-radius);
-  font: 400 14px/1.45 var(--ua-sans);
+  font: 400 var(--ui-text-2)/1.45 var(--ua-sans);
   letter-spacing: normal;
   text-align: left;
   text-decoration: none;
@@ -254,7 +215,7 @@
   margin: 0;
 }
 .uipack-notecard .uipack-notecard__title {
-  font: 600 16px/1.35 var(--ua-sans);
+  font: 600 var(--ui-text-3)/1.35 var(--ua-sans);
   letter-spacing: -0.005em;
   color: var(--ua-fg);
   text-wrap: balance;
@@ -266,28 +227,28 @@
   -webkit-line-clamp: 3;
   line-clamp: 3;
   overflow: hidden;
-  font: 400 13px/1.5 var(--ua-sans);
+  font: 400 var(--ui-text-2)/1.5 var(--ua-sans);
   color: var(--ua-sub);
 }
 .uipack-notecard .uipack-notecard__meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 8px;
+  gap: var(--ui-space-1) var(--ui-space-2);
   margin-top: auto;
-  padding-top: 4px;
-  font: 400 12px/16px var(--ua-mono);
+  padding-top: var(--ui-space-1);
+  font: 400 var(--ui-text-1)/16px var(--ua-mono);
   font-variant-numeric: tabular-nums;
   color: var(--ua-sub);
 }
 .uipack-notecard .uipack-notecard__date + .uipack-notecard__time::before {
   content: "·";
   content: "·" / "";
-  margin-right: 8px;
+  margin-right: var(--ui-space-2);
 }
 .uipack-notecard .uipack-notecard__go {
   margin-left: auto;
-  font: 400 16px/16px var(--ua-sans);
+  font: 400 var(--ui-text-3)/16px var(--ua-sans);
   color: var(--ua-fg);
 }
 @media (hover: hover) {
@@ -296,7 +257,7 @@
   }
   a.uipack-notecard.uipack-notecard:hover .uipack-notecard__title,
   a.uipack-notecard.uipack-notecard:hover .uipack-notecard__go {
-    color: var(--ua-accent);
+    color: var(--ua-accent-ink);
   }
 }
 a.uipack-notecard.uipack-notecard:focus-visible {
@@ -306,23 +267,33 @@ a.uipack-notecard.uipack-notecard:focus-visible {
 }
 a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__title,
 a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
-  color: var(--ua-accent);
+  color: var(--ua-accent-ink);
 }
 @media (prefers-reduced-motion: no-preference) {
   a.uipack-notecard.uipack-notecard {
-    transition: border-color 160ms ease;
+    transition:
+      border-color var(--ui-dur-quick) var(--ui-ease-settle),
+      transform var(--ui-dur-quick) var(--ui-ease-settle);
   }
   a.uipack-notecard .uipack-notecard__title,
   a.uipack-notecard .uipack-notecard__go {
     transition:
-      color 160ms ease,
-      transform 160ms ease;
+      color var(--ui-dur-quick) var(--ui-ease-settle),
+      transform var(--ui-dur-quick) var(--ui-ease-settle);
   }
   @media (hover: hover) {
     a.uipack-notecard.uipack-notecard:hover .uipack-notecard__go {
       transform: translateX(3px);
     }
   }
+}
+
+/* Pressed: the style's one press, on whatever is a link card or a button. */
+a.uipack-notecard.uipack-notecard:active,
+.uipack-links .uipack-links__link:active,
+.uipack-layerhead .uipack-layerhead__map:active,
+.uipack-sorter .uipack-sorter__item:active {
+  transform: var(--ui-press);
 }
 
 /* ==================== NoteCluster ==================== */
@@ -332,21 +303,31 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
   container: uipack-cluster / inline-size;
   display: block;
   margin: var(--ua-gap) 0;
-  padding: 12px 16px 16px;
+  padding: var(--ui-space-3) var(--ui-space-4) var(--ui-space-4);
   color: var(--ua-fg);
   background: none;
   border: 1.25px dashed var(--ua-group);
-  border-radius: 10px;
-  font: 400 14px/1.45 var(--ua-sans);
+  border-radius: var(--ui-radius);
+  font: 400 var(--ui-text-2)/1.45 var(--ua-sans);
   letter-spacing: normal;
   text-align: left;
   overflow-wrap: break-word;
 }
+/* `wide` breaks out of the text column to the room around it: up to 56rem, 1.25rem clear of each
+   edge, centred on the column. The room is the nearest container, so a page opts in with
+   `container-type: inline-size` on the area its text column is centred in. The query below matches
+   only inside one. With no container a wide part keeps to its column, because the viewport says
+   nothing about a column beside a sidebar. The Sorter and the StepSlider do the same. */
 .uipack-cluster.uipack-cluster--wide {
-  --ua-wide: var(--uipack-article-wide, min(56rem, calc(100vw - 2.5rem)));
+  --ua-wide: var(--uipack-article-wide, 100%);
   width: var(--ua-wide);
   max-width: none;
   margin-left: calc(50% - var(--ua-wide) / 2);
+}
+@container (min-width: 1px) {
+  .uipack-cluster.uipack-cluster--wide {
+    --ua-wide: var(--uipack-article-wide, max(100%, min(56rem, calc(100cqi - 2.5rem))));
+  }
 }
 .uipack-cluster .uipack-cluster__head {
   display: flex;
@@ -356,19 +337,19 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
   margin-bottom: 12px;
 }
 .uipack-cluster .uipack-cluster__count {
-  font: 400 12px/16px var(--ua-mono);
+  font: 400 var(--ui-text-1)/16px var(--ua-mono);
   font-variant-numeric: tabular-nums;
   color: var(--ua-label);
 }
 .uipack-cluster .uipack-cluster__note {
   margin: -6px 0 12px;
-  font: 400 13px/1.5 var(--ua-sans);
+  font: 400 var(--ui-text-2)/1.5 var(--ua-sans);
   color: var(--ua-sub);
 }
 .uipack-cluster .uipack-cluster__grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
+  gap: var(--ui-space-3);
 }
 /* Cards in a row share the row's height. */
 .uipack-cluster .uipack-cluster__item {
@@ -401,14 +382,14 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
   background: none;
   border: 0;
   border-top: 1px solid var(--ua-hair);
-  font: 400 12px/16px var(--ua-sans);
+  font: 400 var(--ui-text-1)/16px var(--ua-sans);
   letter-spacing: normal;
   text-align: left;
   overflow-wrap: break-word;
 }
 /* The heading right after the strip sits close under it. */
 .uipack-layerhead.uipack-layerhead + :is(h1, h2, h3, h4, h5, h6) {
-  margin-top: 4px;
+  margin-top: var(--ui-space-1);
 }
 /* Narrow: index and zone with the map link, the metric on its own line. */
 .uipack-layerhead .uipack-layerhead__row {
@@ -424,14 +405,14 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 12px;
+  gap: var(--ui-space-1) var(--ui-space-3);
   min-height: 44px;
 }
 .uipack-layerhead .uipack-layerhead__index {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font: 600 13px/16px var(--ua-mono);
+  gap: var(--ui-space-2);
+  font: 600 var(--ui-text-2)/16px var(--ua-mono);
   font-variant-numeric: tabular-nums;
   color: var(--ua-fg);
 }
@@ -440,17 +421,17 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 2px 8px;
-  padding-bottom: 8px;
+  gap: 2px var(--ui-space-2);
+  padding-bottom: var(--ui-space-2);
 }
 .uipack-layerhead .uipack-layerhead__value {
-  font: 600 13px/16px var(--ua-mono);
+  font: 600 var(--ui-text-2)/16px var(--ua-mono);
   font-variant-numeric: tabular-nums;
   color: var(--ua-fg);
 }
 /* Sentence case, not tracked: units and counts ("TB/s", "32k") keep their case. */
 .uipack-layerhead .uipack-layerhead__label {
-  font: 400 13px/16px var(--ua-sans);
+  font: 400 var(--ui-text-2)/16px var(--ua-sans);
   letter-spacing: 0;
   text-transform: none;
   color: var(--ua-sub);
@@ -461,7 +442,7 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
   min-width: 44px;
   margin: 0 -6px 0 10px;
   padding: 0 6px;
-  border-radius: 2px;
+  border-radius: var(--ui-radius-xs);
   line-height: 44px;
   text-align: center;
   color: var(--ua-label);
@@ -475,15 +456,15 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
   content: "↑";
   content: "↑" / "";
   display: inline-block;
-  margin-right: 4px;
+  margin-right: var(--ui-space-1);
 }
 @media (hover: hover) {
   .uipack-layerhead .uipack-layerhead__map:hover {
-    color: var(--ua-accent);
+    color: var(--ua-accent-ink);
   }
 }
 .uipack-layerhead .uipack-layerhead__map:focus-visible {
-  color: var(--ua-accent);
+  color: var(--ua-accent-ink);
   outline: 2px solid var(--ua-accent);
   outline-offset: -2px;
 }
@@ -495,7 +476,7 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
   }
   .uipack-layerhead .uipack-layerhead__metric {
     justify-content: flex-end;
-    padding: 4px 0 4px 16px;
+    padding: var(--ui-space-1) 0 var(--ui-space-1) var(--ui-space-4);
     text-align: right;
   }
 }
@@ -507,13 +488,13 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
   margin: var(--ua-gap) 0;
   padding: 0;
   color: var(--ua-fg);
-  font: 400 15px/1.6 var(--ua-sans);
+  font: 400 var(--ui-text-3)/1.6 var(--ua-sans);
   letter-spacing: normal;
   text-align: left;
   overflow-wrap: break-word;
 }
 .uipack-terms .uipack-terms__label {
-  margin-bottom: 4px;
+  margin-bottom: var(--ui-space-1);
 }
 /* Each term is an atomic box, so a line breaks between terms and a term moves
    whole to the next line (a split term reads as two). Only a term longer than
@@ -550,13 +531,13 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
 .uipack-callout.uipack-callout {
   display: block;
   margin: var(--ua-gap) 0;
-  padding: 2px 0 2px 16px;
+  padding: 2px 0 2px var(--ui-space-4);
   color: var(--ua-fg);
   background: none;
   border: 0;
   border-left: 3px solid var(--ua-accent);
   border-radius: 0;
-  font: 400 15px/1.5 var(--ua-sans);
+  font: 400 var(--ui-text-3)/1.5 var(--ua-sans);
   letter-spacing: normal;
   text-align: left;
   overflow-wrap: break-word;
@@ -567,15 +548,15 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
 .uipack-callout .uipack-callout__label {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 4px;
+  gap: var(--ui-space-2);
+  margin-bottom: var(--ui-space-1);
 }
 .uipack-callout.uipack-callout--note .uipack-callout__body {
-  font: 400 15px/1.5 var(--ua-sans);
+  font: 400 var(--ui-text-3)/1.5 var(--ua-sans);
 }
 /* A self-test is one question to answer before moving on. */
 .uipack-callout.uipack-callout--selftest .uipack-callout__body {
-  font: 600 16px/1.45 var(--ua-sans);
+  font: 600 var(--ui-text-3)/1.45 var(--ua-sans);
   letter-spacing: -0.005em;
 }
 .uipack-callout .uipack-callout__body > :first-child,
@@ -595,7 +576,7 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
 .uipack-change.uipack-change {
   display: block;
   margin: var(--ua-gap) 0;
-  padding: 2px 0 2px 16px;
+  padding: 2px 0 2px var(--ui-space-4);
   background: none;
   border: 0;
   border-left: 1.25px solid var(--ua-edge);
@@ -607,14 +588,14 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 2px 10px;
-  margin-bottom: 4px;
+  margin-bottom: var(--ui-space-1);
 }
 .uipack-change .uipack-change__body {
   font-size: 0.94em;
   color: color-mix(in srgb, var(--ua-fg) 85%, transparent);
 }
 .uipack-change .uipack-change__kicker {
-  font: 400 12px/16px var(--ua-mono);
+  font: 400 var(--ui-text-1)/16px var(--ua-mono);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
   text-transform: none;
@@ -628,7 +609,7 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
   margin: var(--ua-gap) 0;
   padding: 0;
   color: var(--ua-fg);
-  font: 400 15px/1.4 var(--ua-sans);
+  font: 400 var(--ui-text-3)/1.4 var(--ua-sans);
   letter-spacing: normal;
   text-align: left;
   overflow-wrap: break-word;
@@ -646,10 +627,10 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
-  gap: 2px 16px;
+  gap: 2px var(--ui-space-4);
   min-height: 44px;
-  padding: 11px 0;
-  border-radius: 2px;
+  padding: var(--ui-space-3) 0;
+  border-radius: var(--ui-radius-xs);
   color: var(--ua-fg);
   background: none;
   text-decoration: none;
@@ -663,14 +644,14 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
   text-decoration-color: var(--ua-group);
 }
 .uipack-links .uipack-links__domain {
-  font: 400 12px/16px var(--ua-mono);
+  font: 400 var(--ui-text-1)/16px var(--ua-mono);
   color: var(--ua-sub);
   text-align: right;
   white-space: nowrap;
 }
 @media (hover: hover) {
   .uipack-links .uipack-links__link:hover .uipack-links__title {
-    color: var(--ua-accent);
+    color: var(--ua-accent-ink);
     text-decoration-color: currentColor;
   }
 }
@@ -679,7 +660,7 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
   outline-offset: 2px;
 }
 .uipack-links .uipack-links__link:focus-visible .uipack-links__title {
-  color: var(--ua-accent);
+  color: var(--ua-accent-ink);
   text-decoration-color: currentColor;
 }
 /* Narrow: the domain moves under the title instead of squeezing it. */
@@ -719,28 +700,33 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
   overflow-wrap: break-word;
 }
 .uipack-sorter.uipack-sorter--wide {
-  --ua-wide: var(--uipack-article-wide, min(56rem, calc(100vw - 2.5rem)));
+  --ua-wide: var(--uipack-article-wide, 100%);
   width: var(--ua-wide);
   max-width: none;
   margin-left: calc(50% - var(--ua-wide) / 2);
 }
+@container (min-width: 1px) {
+  .uipack-sorter.uipack-sorter--wide {
+    --ua-wide: var(--uipack-article-wide, max(100%, min(56rem, calc(100cqi - 2.5rem))));
+  }
+}
 .uipack-sorter .uipack-sorter__label {
-  margin-bottom: 4px;
+  margin-bottom: var(--ui-space-1);
 }
 .uipack-sorter .uipack-sorter__note {
-  font: 400 13px/1.5 var(--ua-sans);
+  font: 400 var(--ui-text-2)/1.5 var(--ua-sans);
   color: var(--ua-sub);
 }
 .uipack-sorter .uipack-sorter__grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
+  gap: var(--ui-space-4);
   margin-top: 10px;
 }
 @container uipack-sorter (min-width: 560px) {
   .uipack-sorter .uipack-sorter__grid {
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    gap: 24px;
+    gap: var(--ui-space-5);
   }
 }
 
@@ -760,8 +746,8 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
   margin: 0;
   padding: 10px 8px;
   border-bottom: 1px solid var(--ua-hair);
-  border-radius: 2px;
-  font: 400 15px/1.35 var(--ua-sans);
+  border-radius: var(--ui-radius-xs);
+  font: 400 var(--ui-text-3)/1.35 var(--ua-sans);
   color: var(--ua-fg);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -785,7 +771,7 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
 .uipack-sorter .uipack-sorter__bins {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
-  gap: 8px;
+  gap: var(--ui-space-2);
 }
 /* Two or four bins sit in two columns at every width, so four never wrap 3 + 1. */
 .uipack-sorter .uipack-sorter__bins:is([data-bins="2"], [data-bins="4"]) {
@@ -803,12 +789,12 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
 .uipack-sorter .uipack-sorter__bin-label {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  font: 600 14px/1.3 var(--ua-sans);
+  gap: var(--ui-space-2);
+  font: 600 var(--ui-text-2)/1.3 var(--ua-sans);
   color: var(--ua-fg);
 }
 .uipack-sorter .uipack-sorter__bin-note {
-  font: 400 13px/1.4 var(--ua-sans);
+  font: 400 var(--ui-text-2)/1.4 var(--ua-sans);
   color: var(--ua-sub);
 }
 
@@ -817,7 +803,7 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
   margin-top: 14px;
 }
 .uipack-sorter .uipack-sorter__answer {
-  padding: 2px 0 2px 16px;
+  padding: 2px 0 2px var(--ui-space-4);
   border-left: 3px solid var(--ua-accent);
 }
 .uipack-sorter .uipack-sorter__answer + .uipack-sorter__answer {
@@ -827,15 +813,15 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 2px 8px;
-  margin-bottom: 4px;
+  gap: 2px var(--ui-space-2);
+  margin-bottom: var(--ui-space-1);
 }
 .uipack-sorter .uipack-sorter__answer-item {
-  font: 600 14px/1.35 var(--ua-sans);
+  font: 600 var(--ui-text-2)/1.35 var(--ua-sans);
   color: var(--ua-fg);
 }
 .uipack-sorter .uipack-sorter__answer-bin {
-  color: var(--ua-accent);
+  color: var(--ua-accent-ink);
 }
 .uipack-sorter .uipack-sorter__answer-bin::before {
   content: "→";
@@ -876,7 +862,7 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
     /* Centred on the first line: (20.25px − 10px) / 2 for an item, (18.2px − 10px) / 2 for a bin. */
     margin-top: 5px;
     border: 1.25px solid var(--ua-edge);
-    border-radius: 1.5px;
+    border-radius: var(--ui-radius-xs);
   }
   .uipack-sorter .uipack-sorter__bin-label::before {
     margin-top: 4px;
@@ -894,7 +880,7 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
     outline-offset: -2px;
   }
   .uipack-sorter .uipack-sorter__item:has(> .uipack-sorter__input:focus-visible) .uipack-sorter__text {
-    color: var(--ua-accent);
+    color: var(--ua-accent-ink);
   }
 
   /* The chosen item's bin: an accent edge drawn twice as heavy, and a filled marker. */
@@ -911,7 +897,7 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
   .uipack-sorter:has(.uipack-sorter__input[data-bin="3"]:checked) .uipack-sorter__bin[data-bin="3"] .uipack-sorter__bin-label,
   .uipack-sorter:has(.uipack-sorter__input[data-bin="4"]:checked) .uipack-sorter__bin[data-bin="4"] .uipack-sorter__bin-label,
   .uipack-sorter:has(.uipack-sorter__input[data-bin="5"]:checked) .uipack-sorter__bin[data-bin="5"] .uipack-sorter__bin-label {
-    color: var(--ua-accent);
+    color: var(--ua-accent-ink);
   }
   .uipack-sorter:has(.uipack-sorter__input[data-bin="1"]:checked)
     .uipack-sorter__bin[data-bin="1"]
@@ -962,7 +948,7 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
 
 @media (hover: hover) {
   .uipack-sorter .uipack-sorter__item:hover .uipack-sorter__text {
-    color: var(--ua-accent);
+    color: var(--ua-accent-ink);
   }
   .uipack-sorter .uipack-sorter__item:hover::before {
     border-color: var(--ua-accent);
@@ -975,15 +961,15 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
   .uipack-sorter .uipack-sorter__bin-label,
   .uipack-sorter .uipack-sorter__bin-label::before {
     transition:
-      color 160ms ease,
-      background-color 160ms ease,
-      border-color 160ms ease,
-      box-shadow 160ms ease;
+      color var(--ui-dur-quick) var(--ui-ease-settle),
+      background-color var(--ui-dur-quick) var(--ui-ease-settle),
+      border-color var(--ui-dur-quick) var(--ui-ease-settle),
+      box-shadow var(--ui-dur-quick) var(--ui-ease-settle);
   }
   .uipack-sorter .uipack-sorter__answer {
     transition:
-      opacity 160ms ease,
-      visibility 160ms;
+      opacity var(--ui-dur-quick) var(--ui-ease-settle),
+      visibility var(--ui-dur-quick);
   }
 }
 
@@ -1011,16 +997,21 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
   overflow-wrap: break-word;
 }
 .uipack-stepslider.uipack-stepslider--wide {
-  --ua-wide: var(--uipack-article-wide, min(56rem, calc(100vw - 2.5rem)));
+  --ua-wide: var(--uipack-article-wide, 100%);
   width: var(--ua-wide);
   max-width: none;
   margin-left: calc(50% - var(--ua-wide) / 2);
 }
+@container (min-width: 1px) {
+  .uipack-stepslider.uipack-stepslider--wide {
+    --ua-wide: var(--uipack-article-wide, max(100%, min(56rem, calc(100cqi - 2.5rem))));
+  }
+}
 .uipack-stepslider .uipack-stepslider__label {
-  margin-bottom: 4px;
+  margin-bottom: var(--ui-space-1);
 }
 .uipack-stepslider .uipack-stepslider__note {
-  font: 400 13px/1.5 var(--ua-sans);
+  font: 400 var(--ui-text-2)/1.5 var(--ua-sans);
   color: var(--ua-sub);
 }
 .uipack-stepslider .uipack-stepslider__track {
@@ -1031,7 +1022,7 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
 }
 .uipack-stepslider .uipack-stepslider__track-label {
   margin-bottom: 6px;
-  font: 600 15px/1.35 var(--ua-sans);
+  font: 600 var(--ui-text-3)/1.35 var(--ua-sans);
   color: var(--ua-fg);
 }
 
@@ -1054,8 +1045,8 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
   margin: 0;
   padding: 10px 8px;
   border-bottom: 1px solid var(--ua-hair);
-  border-radius: 2px;
-  font: 400 15px/1.35 var(--ua-sans);
+  border-radius: var(--ui-radius-xs);
+  font: 400 var(--ui-text-3)/1.35 var(--ua-sans);
   color: var(--ua-fg);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -1074,18 +1065,18 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
   min-width: 0;
 }
 .uipack-stepslider .uipack-stepslider__mark {
-  font: 400 12px/20px var(--ua-label-font);
+  font: 400 var(--ui-text-1)/20px var(--ua-label-font);
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--ua-accent);
+  color: var(--ua-accent-ink);
 }
 
 /* Panels: a 3px accent rule, the step's label (and mark), then Adds and Costs as two rows. */
 .uipack-stepslider .uipack-stepslider__panels {
-  margin-top: 12px;
+  margin-top: var(--ui-space-3);
 }
 .uipack-stepslider .uipack-stepslider__panel {
-  padding: 2px 0 2px 16px;
+  padding: 2px 0 2px var(--ui-space-4);
   border-left: 3px solid var(--ua-accent);
 }
 .uipack-stepslider .uipack-stepslider__panel + .uipack-stepslider__panel {
@@ -1096,14 +1087,14 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 2px 10px;
-  margin-bottom: 4px;
+  margin-bottom: var(--ui-space-1);
 }
 .uipack-stepslider .uipack-stepslider__panel-step {
-  font: 600 14px/1.35 var(--ua-sans);
+  font: 600 var(--ui-text-2)/1.35 var(--ua-sans);
   color: var(--ua-fg);
 }
 .uipack-stepslider .uipack-stepslider__panel-mark {
-  color: var(--ua-accent);
+  color: var(--ua-accent-ink);
 }
 .uipack-stepslider .uipack-stepslider__rows {
   display: grid;
@@ -1141,7 +1132,7 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
     gap: 2px;
     padding: var(--ss-top) 3px 6px;
     border-bottom: 0;
-    font-size: 13px;
+    font-size: var(--ui-text-2);
     line-height: 1.3;
     text-align: center;
     color: var(--ua-sub);
@@ -1206,7 +1197,7 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
     color: var(--ua-fg);
   }
   .uipack-stepslider .uipack-stepslider__step:has(> .uipack-stepslider__input:checked) {
-    color: var(--ua-accent);
+    color: var(--ua-accent-ink);
   }
   .uipack-stepslider .uipack-stepslider__step:has(> .uipack-stepslider__input:checked) .uipack-stepslider__notch {
     width: 18px;
@@ -1220,7 +1211,7 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
     outline-offset: 3px;
   }
   .uipack-stepslider .uipack-stepslider__step:has(> .uipack-stepslider__input:focus-visible) .uipack-stepslider__text {
-    color: var(--ua-accent);
+    color: var(--ua-accent-ink);
   }
 
   /* The mark: its text in the row above, centred on the notch (kept inside the track at either
@@ -1298,13 +1289,13 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
     .uipack-stepslider .uipack-stepslider__step {
       padding-left: 1px;
       padding-right: 1px;
-      font-size: 12px;
+      font-size: var(--ui-text-1);
     }
   }
 
   @media (hover: hover) {
     .uipack-stepslider .uipack-stepslider__step:hover .uipack-stepslider__text {
-      color: var(--ua-accent);
+      color: var(--ua-accent-ink);
     }
     .uipack-stepslider .uipack-stepslider__step:hover .uipack-stepslider__notch {
       border-color: var(--ua-accent);
@@ -1328,21 +1319,21 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
   .uipack-stepslider .uipack-stepslider__step::before,
   .uipack-stepslider .uipack-stepslider__step::after {
     transition:
-      color 160ms ease,
-      border-color 160ms ease;
+      color var(--ui-dur-quick) var(--ui-ease-settle),
+      border-color var(--ui-dur-quick) var(--ui-ease-settle);
   }
   .uipack-stepslider .uipack-stepslider__notch {
     transition:
-      width 160ms ease,
-      height 160ms ease,
-      margin 160ms ease,
-      background-color 160ms ease,
-      border-color 160ms ease;
+      width var(--ui-dur-quick) var(--ui-ease-settle),
+      height var(--ui-dur-quick) var(--ui-ease-settle),
+      margin var(--ui-dur-quick) var(--ui-ease-settle),
+      background-color var(--ui-dur-quick) var(--ui-ease-settle),
+      border-color var(--ui-dur-quick) var(--ui-ease-settle);
   }
   .uipack-stepslider .uipack-stepslider__panel {
     transition:
-      opacity 160ms ease,
-      visibility 160ms;
+      opacity var(--ui-dur-quick) var(--ui-ease-settle),
+      visibility var(--ui-dur-quick);
   }
 }
 
@@ -1362,11 +1353,11 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
   .uipack-links .uipack-links__title,
   .uipack-layerhead .uipack-layerhead__map {
     transition:
-      color 160ms ease,
-      text-decoration-color 160ms ease;
+      color var(--ui-dur-quick) var(--ui-ease-settle),
+      text-decoration-color var(--ui-dur-quick) var(--ui-ease-settle);
   }
   .uipack-layerhead .uipack-layerhead__map::before {
-    transition: transform 160ms ease;
+    transition: transform var(--ui-dur-quick) var(--ui-ease-settle);
   }
   @media (hover: hover) {
     .uipack-layerhead .uipack-layerhead__map:hover::before {
@@ -1375,14 +1366,17 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
   }
 }
 
-/* Entrance: a card settles in as it scrolls into view. CSS-only, where
-   scroll-driven animations exist; elsewhere, and in print, it is simply there. */
+/* Entrance: a card settles in as it scrolls into view. It only moves: a part is
+   never faded out while it is outside the viewport, where a full-page capture
+   would find it missing. CSS-only, where scroll-driven animations exist;
+   elsewhere, and in print, it is simply there. Backwards only, so a finished card
+   holds no transform and its press still shows. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .uipack-notecard.uipack-notecard,
     .uipack-sorter.uipack-sorter,
     .uipack-stepslider.uipack-stepslider {
-      animation: uipack-article-enter cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      animation: uipack-article-enter var(--ui-ease-settle) backwards;
       animation-timeline: view();
       animation-range: entry 0% entry 40%;
     }
@@ -1396,11 +1390,9 @@ a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
 }
 @keyframes uipack-article-enter {
   from {
-    opacity: 0;
     transform: translateY(8px);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }

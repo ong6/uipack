@@ -1,6 +1,7 @@
 import { FocusRing, useItemSelection } from "./selection";
 import type { ReactNode } from "react";
 import { useFigureHover, hoverAttrs, type Flow } from "./hover";
+import { labelVoice } from "./label-voice";
 import { useFontFloor } from "./scale";
 
 export interface GroupProps {
@@ -23,6 +24,7 @@ export interface GroupProps {
 export function Group({ x, y, w, h, title, variant = "solid", accent, flow, titleSize, hint, children }: GroupProps) {
   const hover = useFigureHover();
   const stroke = accent ? "var(--uipack-accent)" : "currentColor";
+  const ink = accent ? "var(--uipack-accent-ink)" : "currentColor";
   const dashed = variant === "dashed";
   const ts = useFontFloor(titleSize ?? (dashed ? 11 : 14));
   const selection = useItemSelection(title ?? "Group", hint);
@@ -51,19 +53,11 @@ export function Group({ x, y, w, h, title, variant = "solid", accent, flow, titl
         {selection.role ? <FocusRing x={x} y={y} w={w} h={h} rx={dashed ? 10 : 6} /> : null}
         {title ? (
           dashed ? (
-            <text
-              x={x + 16}
-              y={y + 22}
-              fontSize={ts}
-              fontFamily="var(--uipack-mono)"
-              letterSpacing=".08em"
-              fill={stroke}
-              fillOpacity={accent ? 1 : 0.75}
-            >
-              {title.toUpperCase()}
+            <text x={x + 16} y={y + 22} fontSize={ts} fill={ink} fillOpacity={accent ? 1 : 0.75} {...labelVoice}>
+              {title}
             </text>
           ) : (
-            <text x={x + w / 2} y={y + 24} textAnchor="middle" fontSize={ts} fontWeight={600} fill={stroke}>
+            <text x={x + w / 2} y={y + 24} textAnchor="middle" fontSize={ts} fontWeight={600} fill={ink}>
               {title}
             </text>
           )

@@ -1,42 +1,93 @@
 # Build a dashboard
 
-How to build a screen someone checks: headline numbers, one chart, the records to act on, and
-their sources. The order, the parts, and the rules it relies on. No dashboard ships in this repo
-yet, so there is no example page to compare against; check the draft against the
-[dashboard layout](../system/layout/dashboard.md) instead.
+How to build a screen someone checks: a page of numbers, a list to work through, an app's main view.
+Start from `node_modules/uipack/templates/dashboard.tsx`.
 
-## Relies on
+## Start with the question
 
-- Words: [figure labels and captions](../system/writing/figures.md) for charts and tiles, and the
-  [general writing rules](../system/writing/general.md) (each number keeps its own words and source).
-- Layout: [dashboard layout](../system/layout/dashboard.md): regions, equal boxes, the narrow form.
-- Parts: [Web principles](../web-principles.md) for the product-surface parts,
-  [Consulting slides](../deck-consulting.md) for the charts, [Charts](../charts.md).
-
-## Section order
-
-1. Title row: what the screen is about, its scope, when the data is from.
-2. Headline numbers: three or four facts of equal weight.
-3. One chart or figure: the trend or flow behind the numbers.
-4. Records: the rows someone acts on.
-5. Time: a schedule, when the screen needs one.
-6. Sources.
+Write the question the person has when they open it: "Is anything broken?", "Are we on track this month?",
+"What do I do next?" The answer goes at the top, in words or one number. Everything below explains it or
+lets them act. A second question is a second page or a tab.
 
 ## Parts
 
-| Region | Parts | From |
+| Need | Use | From |
 | --- | --- | --- |
-| Frame and grid | Container-responsive 12 / 8 / 4 column CSS Grid | `uipack/styles.css` + site CSS |
-| Title row | Eyebrow, heading, scope and data timestamp | `uipack/styles.css` + site CSS |
-| Headline numbers | 3–4 equal-weight KPI stat tiles (or `KpiTiles` on a slide) | `uipack/styles.css` + site CSS (`uipack/deck` for slides) |
-| Chart | `LineChart`, `BarChart`, `StackedBar`, `Sparkline`, `Figure`, `SpanChart` | `uipack/deck`, `uipack`, `uipack/charts` |
-| Records | Framed data table, item list, record cards or file table | `uipack/styles.css` + site CSS |
-| Time | Schedule / calendar grid styled with `--ui-cell-*` tokens | `uipack/styles.css` + site CSS |
+| The frame: navigation beside content | `uipack-shell` | `uipack/base.css` |
+| Header, theme, jump to anything | `SiteHeader`, `ThemeToggle`, `CommandMenu` | `uipack/ui` |
+| Headline numbers | `StatTiles`, with `delta` for the change, `tone` for whether it is good news and `trend` for the shape | `uipack/ui` |
+| Something over time | `SeriesChart` | `uipack/charts` |
+| A trend inside a table row | `TrendSparkline` | `uipack/charts` |
+| Items across the layers of a stack | `SpanChart` | `uipack/charts` |
+| How the system fits together | `Figure`, or a preset | `uipack`, `uipack/presets` |
+| Records | `uipack-table` | `uipack/base.css` |
+| State | `uipack-status` with `data-tone` | `uipack/base.css` |
+| Nothing to show | `uipack-empty` | `uipack/base.css` |
+| Filters, forms, confirmations | `uipack-field`, `uipack-input`, `uipack-tabs`, `uipack-menu`, `uipack-dialog` | `uipack/base.css` |
 
-## Steps
+Use `uipack/charts` for charts on a page. The charts in `uipack/deck` are made for slides and
+don't belong here.
 
-1. Write the one question the screen answers; it becomes the title row.
-2. Pick the three or four numbers that answer it, each with its baseline and source.
-3. Choose the one chart that shows where the numbers come from.
-4. Keep the table's key column pinned or prominent at every width, and drop low-priority columns on narrow viewports before stacking rows into compact records.
-5. Check at 390: the numbers stay first, rows stack, nothing overflows.
+```tsx
+import { SeriesChart, TrendSparkline } from "uipack/charts";
+import { Section, StatTiles } from "uipack/ui";
+import "uipack/charts.css";
+
+<StatTiles
+  items={[
+    { label: "Failed builds today", value: "4", delta: "-5 on yesterday", tone: "pos" },
+    { label: "Median build", value: "4m 10s", trend: medians },
+  ]}
+/>
+
+<Section id="time" title="Build time" note="Median per day, main branch.">
+  <SeriesChart
+    series={[{ id: "main", label: "main", points }]}
+    baseline={null}
+    formatValue={(v) => `${v} min`}
+    ariaLabel="Median build time by day"
+  />
+</Section>
+
+<table className="uipack-table">
+  <thead><tr><th>Pipeline</th><th>State</th><th>Last 14 days</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>checkout</td>
+      <td><span className="uipack-status" data-tone="bad">Failing</span></td>
+      <td><TrendSparkline values={checkout} tone="neutral" label="Build time, rising" /></td>
+    </tr>
+  </tbody>
+</table>
+```
+
+## Layout
+
+- **Weight follows importance.** If one number answers the question, make it large and the others small. A
+  row of equal tiles is right only when they really are equal.
+- **Put things that explain each other side by side,** such as the chart and the rows behind it.
+- **Dense is fine; cramped is not.** Set `--ui-density` below 1 before you shrink the type.
+- **Numbers line up.** Tables align them to the end with tabular digits, under a heading that ends in the
+  same place.
+- **Say how fresh it is,** near the title, and where the data comes from.
+
+## States
+
+Design these before the happy case is polished. People see them first on a new account.
+
+| State | Shows |
+| --- | --- |
+| Loading | The shape of what is coming, at its final size |
+| Empty | Why, and the one way to fill it |
+| Error | What failed and what to do, where it failed; the rest of the page still works |
+| Stale | The last good data, with its time |
+| Zero | `0`, which looks different from "no data" |
+
+## Before you ship
+
+- The question is answered on the first screen, at 1440 and at 390.
+- Every number has a unit, a period and something to compare with.
+- State reads without colour.
+- At 390, rows drop their least useful columns or become short records, and charts keep readable labels.
+- A chart's axis starts at zero when its size is the point, or says that it doesn't.
+- The [quickstart check](../agents/quickstart.md#7-check-before-you-finish) passes.

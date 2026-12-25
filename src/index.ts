@@ -1,4 +1,5 @@
 export { Figure, type FigureProps } from "./Figure";
+export { FigureSignature, type FigureSignatureProps, type SignatureSite } from "./FigureSignature";
 export {
   uiStyles,
   styleBootScript,
@@ -73,6 +74,7 @@ export {
   DiagramThemeScope,
   type DiagramTheme,
   type DiagramThemeInput,
+  type DiagramThemeBrief,
   type DiagramColors,
   type DiagramFonts,
   type DiagramCanvas,

@@ -1,86 +1,63 @@
-# How to write a spec
+# Site specs
 
-UiPack is the design system for every site that uses it. Each website has its own layout,
-writing style, theme, fonts and design direction, all in its spec; the core rules keep only what
-must hold everywhere. The docs are layered so an agent reads any site the same way:
+A site spec is one file, `STYLE.md` at the root of the site's repo, that says how the site looks, is laid
+out and sounds, so the next person or agent keeps it that way. This page says when to write one and how.
 
-| Layer | Holds | Where |
-| --- | --- | --- |
-| **Core rules** | What every site keeps: the role contract a spec fills, contrast and motion timings, the [layout floors](../system/layout/README.md#floors-what-holds-on-every-site), the [core writing rules](../system/writing/README.md#core-and-site) and slot ceilings, component behaviour | [`docs/system/`](../system/README.md) |
-| **Libraries a spec picks from** | Layout [archetypes](../system/layout/README.md#archetype-library) per page type, and each component's named [looks](../components/README.md), `fixed` (the same on every site) or `flex` (taking the site's roles) | `docs/system/layout/`, [`docs/components/`](../components/README.md) |
-| **Site specs** | One per website: palette, faces, radii and ornaments through the roles; density; the page types it has and a layout for each; its writing style; the component looks it picks | This folder, or the site's own repo |
-| **Components** | Read roles, never values, so one component serves every spec | `src/`, documented under Components |
+## Do you need one?
 
-A deck is a page of a site and reads the site's spec; a talk series with its own look has its own
-spec ([presentations](../system/README.md#presentations-are-websites)).
+| Situation | Do |
+| --- | --- |
+| One page, a demo, a prototype | No spec. Set the [brand inputs](../theming.md#inputs) and build from the [quickstart](../agents/quickstart.md) |
+| A page on a site that has a `STYLE.md` | Follow it. Never write a second one |
+| A new site with more pages to come | A short spec, written alongside the first page |
+| A site that should look like another | `extends: <that spec's id>` and only what differs |
+| A talk series with its own look | A spec with `pages: [deck]` |
 
-**One spec per website.** A new site gets its own spec. A site that should look like an existing
-one reuses that spec (`extends: <spec id>` in its frontmatter) instead of copying it. Every site
-and its spec are listed in the [site registry](registry.md).
+A spec records decisions. It does not have to come before the first page: choosing a colour is easier with
+the page in front of you.
 
 ## Writing one
 
-1. Copy [TEMPLATE.md](TEMPLATE.md). In uipack it goes here as `docs/specs/<id>.md`; in a site's own
-   repo it is `STYLE.md` at the repo root, which is where an agent working on that site looks.
-2. Fill the frontmatter: `extends: core` (or another spec's id); `pages:` the page types the site
-   has; `layouts:` an archetype id or `custom` for each; `components:` the looks it picks
-   (`{ diagrams: blueprint }` at least, if it draws figures); and `uipack:` the commit the site pins.
-3. Give every role in the [role contract](../system/style.md#the-role-contract) a light and a dark
-   value. A value you can't determine yet is a `TODO:` line, never a guess.
-4. Choose only what a spec [may set](../system/spec-settings.md): the look through the roles, a
-   layout per page type (`## Layout`, one `###` each), the writing style (`## Writing style`, the
-   five rows) and why each component look fits (`## Component looks`). Everything else is a core
-   rule and holds unchanged. A fixed look's values are
-   not the spec's to change, and a figure's colours come from the spec's
-   [diagram theme](../components/diagrams.md#diagram-themes), never from overrides; in dark it may set the ground a look sits on (card, canvas, surfaces),
-   as [the docs site](docs-site.md#demos-and-fixed-looks) does.
-5. Review it against the [template](TEMPLATE.md) and [What a spec may set](../system/spec-settings.md):
-   confirm every frontmatter key and section is present, every contract role has a value or a
-   `TODO:`, every page type has a layout (and any custom one fills Grid, Regions, Section order and
-   Hero), the Writing style table has all five rows, every picked component look exists, and no
-   fixed look's owned values are overridden.
+1. **Copy the [template](TEMPLATE.md)** to `STYLE.md` at the root of the site's repo.
+2. **Set the inputs** from the brief, the logo or the live site. When a value is missing, choose one that
+   suits the subject. List every value you chose under "Chosen for you", so the owner can change it.
+3. **Leave the rest derived.** `uipack/brand.css` works out the other roles. Write down a role only when you
+   override it, and say why.
+4. **Say what makes the site its own:** the one idea in "Identity", the layouts it uses and its voice. These
+   matter more than the values.
+5. **Build a page with it,** look at it in light and dark, and correct the spec to match what works.
+6. **Add it to the [registry](registry.md)** if it is one of the sites UiPack is kept for. From another repo,
+   report the row instead.
 
-The [Technical spec](technical.md) is the reference: the package's default look, written to the template,
-with its role values kept in sync with `src/styles/technical.css`. Its layout
-picks and writing style are its own choices; a new site makes its own. The UiPack docs site's
-spec, [docs-site](docs-site.md), shows a spec that extends another and sets only its differences.
+Finished means no `TODO` is left. Something only the owner can settle goes under "Open questions", with the
+value in use meanwhile.
+
+What a spec may set, and what holds everywhere: [spec settings](../system/spec-settings.md).
+
+## The specs here
+
+- [Technical](technical.md): the package's own look, and the default.
+- [Motion](motion.md): the talk-deck style.
+- [The docs site](docs-site.md): a spec that extends Technical and lists only its differences.
 
 ## Building a style from a spec
 
-A spec becomes a live style in UiPack when a site needs UiPack to render it (its own pages, decks
-or figures in its look):
+Most sites never need this. Inputs and a few role overrides in the site's CSS are enough. Build a style only
+when UiPack itself must render a look the inputs can't reach, such as a second deck style.
 
-1. **Fill the role contract.** Create `src/styles/<id>.css` with one `[data-ui-style="<id>"]` block
-   inside `@layer uipack.tokens` that sets every role the spec's table lists.
-   [`src/styles/roles.css`](../../src/styles/roles.css) declares the layers and resets the
-   `--tune-*` hooks; [the role contract](../system/style.md#the-role-contract) says what each role
-   means. Colours are `light-dark(light, dark)` pairs. Never edit Technical's values to get a look.
-2. **Fill the treatment slots.** The ornament slots (`--ui-backdrop`, `--ui-marker-*`,
-   `--ui-section-rule`, `--ui-frame-*`, `--ui-cta-shadow`…) and the treatment roles (`--ui-perf`,
-   `--ui-card-*`, `--ui-num-*`, `--ui-stat-divider`, `--ui-quote-*`, `--ui-plan-featured-*`,
-   `--ui-cell-*`, `--ui-window-*`, `--ui-stamp-*`, `--ui-band-*`, `--ui-density`) are values too.
-   They never take space, so the style changes how parts are drawn and never where they sit. Add a
-   component only if the style adds a part.
-3. **Add its faces.** Self-host each new face as a latin-subset woff2 in `src/styles/fonts/` with its
-   SIL OFL licence file (`OFL-<face>.txt`), an `@font-face` with `font-display: swap` and a
-   metric-matched `"<Face> Fallback"` (`size-adjust`, `ascent-override`, `descent-override`,
-   `line-gap-override`) in `src/styles/fonts.css`. A face is fetched only when the active style uses
-   it. Update the style and font checks in `test/style-roles.test.tsx`.
-4. **Register it.** Add the file to `styleFiles` in `scripts/css-bundles.ts`, the id to `UiStyleId`
-   and an entry to `uiStyles` in `src/style.ts` (name, summary, `fonts`, the display face to
-   `preload`, and the opt-in `prefers` order and `layout` defaults from the spec's `## Layout`), and the file to
-   `STYLE_FILES` in `test/style-values.ts`.
-5. **Test it.**
-   - Role completeness: `test/style-roles.test.tsx` fails on a missing core role.
-   - Contrast: 4.5:1 for text (ink, ink-2, ink-3 on every ground, accent text, button and band
-     labels) and 3:1 for flow and data marks, in both themes (`test/style-roles.test.tsx`).
-   - No hex in components: `test/no-hex.test.tsx`; colours live only in `src/styles`.
-   - Label fit with the new faces: check rendered figures and charts in a real browser at 1440 and
-     390 (text inside node boxes, the 11px floor) with the style applied.
-   - Layout equivalence: the same `DeckSlide[]` and the same page in Technical and the new
-     style keep the same regions, columns and reading order.
-   - Screenshots of a page, a deck and a figure at 1440 and 390, light and dark, inspected by
-     eye. Compare them with the spec before calling it done.
-6. **Document it.** Set the spec's `status: implemented` and `values:` to the style file, update its
-   role table to match the code, and update the [site registry](registry.md). Then `npm run verify`
-   to build and run the tests on it.
+1. **Values.** Create `src/styles/<id>.css` with one `[data-ui-style="<id>"]` block inside
+   `@layer uipack.tokens`, setting what `technical.css` sets. A base colour is two values, `--ui-ink--light` and
+   `--ui-ink--dark`; `src/styles/roles.css` joins them and
+   [derives the rest](../system/style.md#derived-roles). Never edit Technical's values to get another look.
+2. **Ornaments.** The [ornament roles](../system/style.md#ornament-and-page-parts) are values too. They never
+   take space, so a style changes how a part is drawn and not where it sits.
+3. **Faces.** Add each face to `src/styles/fonts/` as a latin-subset woff2 with its licence
+   (`OFL-<face>.txt`), and to `src/styles/fonts.css` with `font-display: swap` and a metric-matched
+   fallback.
+4. **Register it.** Add the file to `styleFiles` in `scripts/css-bundles.ts`, the id to `UiStyleId` and
+   `uiStyles` in `src/style.ts`, and the file to `STYLE_FILES` in `test/style-values.ts`.
+5. **Test it.** `test/style-roles.test.tsx` checks that every role is set, and contrast in both themes;
+   `test/no-hex.test.tsx` keeps colours in `src/styles`. Then look at a page, a deck and a figure at 1440
+   and 390, light and dark.
+6. **Write it up.** Set `status: implemented` and `values:` in the spec and add it to the registry. Add the
+   spec to `test/style-docs.test.tsx`, which prints its value table for you to paste in.

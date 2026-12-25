@@ -105,8 +105,9 @@ export interface NoteClusterProps {
   /** The number after the label. Default: how many cards there are. `false` hides it. */
   count?: number | false;
   /**
-   * Break out of the text column to the figure slot: `--uipack-article-wide`,
-   * default min(56rem, 100vw − 2.5rem), centred on the column.
+   * Break out of the text column to the figure slot: `--uipack-article-wide`, default
+   * min(56rem, 100cqi − 2.5rem), centred on the column. It needs `container-type: inline-size` on
+   * the page area the column is centred in; without one the cluster keeps the column's width.
    */
   wide?: boolean;
   id?: string;

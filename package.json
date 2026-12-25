@@ -1,61 +1,71 @@
 {
   "name": "uipack",
-  "version": "2.0.0",
-  "description": "React and SVG figure components for engineering write-ups: framed figures, lanes, nodes, connectors, animated packets, ink 3D objects, charts, article parts, docs layout, and presentation starters.",
+  "version": "3.0.0",
+  "description": "A React design system: page parts, engineering diagrams, charts, article blocks, a docs layout, ink 3D objects and slides, restyled from five CSS variables.",
   "type": "module",
   "types": "./dist/types/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/types/index.d.ts",
-      "development": "./src/index.ts",
+      "react-server": "./dist/server/index.js",
       "default": "./dist/index.js"
+    },
+    "./ui": {
+      "types": "./dist/types/ui/index.d.ts",
+      "react-server": "./dist/server/ui.js",
+      "default": "./dist/ui/index.js"
     },
     "./presets": {
       "types": "./dist/types/presets/index.d.ts",
-      "development": "./src/presets/index.ts",
-      "default": "./dist/presets.js"
+      "react-server": "./dist/server/presets.js",
+      "default": "./dist/presets/index.js"
     },
     "./static": {
       "types": "./dist/types/static/index.d.ts",
-      "development": "./src/static/index.tsx",
-      "default": "./dist/static.js"
+      "default": "./dist/static/index.js"
     },
     "./objects": {
       "types": "./dist/types/objects/index.d.ts",
-      "development": "./src/objects/index.ts",
-      "default": "./dist/objects.js"
+      "react-server": "./dist/server/objects.js",
+      "default": "./dist/objects/index.js"
     },
     "./docs": {
       "types": "./dist/types/docs/index.d.ts",
-      "development": "./src/docs/index.ts",
-      "default": "./dist/docs.js"
+      "react-server": "./dist/server/docs.js",
+      "default": "./dist/docs/index.js"
     },
     "./charts": {
       "types": "./dist/types/charts/index.d.ts",
-      "development": "./src/charts/index.ts",
-      "default": "./dist/charts.js"
+      "react-server": "./dist/server/charts.js",
+      "default": "./dist/charts/index.js"
     },
     "./article": {
       "types": "./dist/types/article/index.d.ts",
-      "development": "./src/article/index.ts",
-      "default": "./dist/article.js"
+      "react-server": "./dist/server/article.js",
+      "default": "./dist/article/index.js"
     },
     "./presentations": {
       "types": "./dist/types/presentations/index.d.ts",
-      "development": "./src/presentations/index.ts",
-      "default": "./dist/presentations.js"
+      "react-server": "./dist/server/presentations.js",
+      "default": "./dist/presentations/index.js"
     },
     "./deck": {
       "types": "./dist/types/deck/index.d.ts",
-      "development": "./src/deck/index.ts",
-      "default": "./dist/deck.js"
+      "react-server": "./dist/server/deck.js",
+      "default": "./dist/deck/index.js"
     },
     "./play": {
       "types": "./dist/types/play/index.d.ts",
-      "development": "./src/play/index.ts",
-      "default": "./dist/play.js"
+      "react-server": "./dist/server/play.js",
+      "default": "./dist/play/index.js"
     },
     "./styles.css": "./dist/styles.css",
+    "./brand.css": "./dist/brand.css",
+    "./base.css": "./dist/base.css",
+    "./ui.css": "./dist/ui.css",
+    "./tailwind.css": "./dist/tailwind.css",
+    "./shadcn.css": "./dist/shadcn.css",
+    "./inherit-shadcn.css": "./dist/inherit-shadcn.css",
     "./theme.css": "./dist/theme.css",
     "./objects.css": "./dist/objects.css",
     "./docs.css": "./dist/docs.css",
@@ -64,13 +74,9 @@
     "./presentations.css": "./dist/presentations.css",
     "./deck.css": "./dist/deck.css",
     "./play.css": "./dist/play.css",
-    "./play/base.css": "./dist/play/base.css",
-    "./play/spoke-dial.css": "./dist/play/spoke-dial.css",
-    "./play/winnow.css": "./dist/play/winnow.css",
-    "./play/race.css": "./dist/play/race.css",
-    "./play/tally.css": "./dist/play/tally.css",
-    "./play/board.css": "./dist/play/board.css",
     "./fonts/*": "./dist/fonts/*",
+    "./parts/*": "./dist/parts/*",
+    "./templates/*": "./templates/*",
     "./package.json": "./package.json"
   },
   "files": [
@@ -81,24 +87,15 @@
     "LICENSE",
     "AGENTS.md",
     "CLAUDE.md",
-    "src/README.md",
     "docs",
-    "skills"
+    "skills",
+    "templates"
   ],
   "sideEffects": [
     "*.css"
   ],
-  "scripts": {
-    "build": "tsx scripts/build.ts",
-    "typecheck": "tsc --noEmit",
-    "lint": "oxlint -c .oxlintrc.json .",
-    "test": "vitest run",
-    "check:deck": "node scripts/check-deck.mjs",
-    "verify": "npm run build && npm run typecheck && npm run lint && npm test",
-    "format": "prettier --write .",
-    "format:check": "prettier --check ."
-  },
   "peerDependencies": {
+    "cmdk": "^1.1.1",
     "react": ">=18",
     "react-dom": ">=18",
     "react-markdown": "^10.1.0",
@@ -106,6 +103,9 @@
     "three": "^0.187.0"
   },
   "peerDependenciesMeta": {
+    "cmdk": {
+      "optional": true
+    },
     "three": {
       "optional": true
     },
@@ -115,27 +115,6 @@
     "remark-gfm": {
       "optional": true
     }
-  },
-  "devDependencies": {
-    "@testing-library/jest-dom": "^6.6.3",
-    "@testing-library/react": "^16.2.0",
-    "@types/node": "^22.20.5",
-    "@types/react": "^19.1.0",
-    "@types/react-dom": "^19.1.0",
-    "@types/three": "^0.187.0",
-    "esbuild": "^0.28.2",
-    "jsdom": "^26.0.0",
-    "oxlint": "^1.59.0",
-    "prettier": "^3.9.10",
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0",
-    "react-markdown": "^10.1.0",
-    "remark-gfm": "^4.0.1",
-    "three": "^0.187.0",
-    "tsup": "^8.4.0",
-    "tsx": "^4.23.15",
-    "typescript": "^5.8.3",
-    "vitest": "^5.1.0"
   },
   "repository": {
     "type": "git",

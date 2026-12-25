@@ -27,7 +27,7 @@ export function Overview({
 }: {
   slides: DeckSlide[];
   index: number;
-  theme: DeckTheme;
+  theme?: DeckTheme;
   findings?: LintFinding[];
   onPick: (index: number) => void;
   onClose: () => void;

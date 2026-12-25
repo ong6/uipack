@@ -9,22 +9,20 @@ the FAQ. It adds to the [general writing rules](general.md). The layout is
 The site's spec chooses the form of its hero headline and section heads (Technical: plain names of
 a few words; [its writing style](../../specs/technical.md#writing-style)). The core ceilings:
 
-<!-- generated:title-forms -->
 - **Short spoken verdict** (a speaker in the room): the check stops at 6 words (`title-length`, `presented` mode).
 - **Full-sentence claim** (read without its author: a pre-read, a forwarded deck, a figure): one sentence; the check stops at 14 words (`read-alone` mode).
 - **Plain name** (a web section head, a docs heading): names what the reader gets, never a sentence; held to the headline slot's 14 words, not linted on the web yet.
-<!-- /generated -->
 
 ## One goal
 
-One primary action, the reader's own next step, placed in the hero, the nav and the closing band.
+One primary action, the reader's own next step, with the same words wherever it appears.
 When the facts' real action is an internal approval, that ask stays in the deck: budgets, pending
 approvals and approvers' names stay off the page.
 
 ## The hero
 
-- The headline says what changed for the reader, in their words and with its scope ("on
-  Android"); the subhead says how. A demo proves it within 15 seconds.
+- The headline says what the reader gets or what changed for them, in their words and with its scope ("on
+  Android"); the line under it says how. Something real on the same screen proves it.
 - An announcement page reads as one: "Pull requests check in about 7 minutes", never a metric
   label ("CI: median 18 → 7").
 - No method sentence in a customer headline or subhead.
@@ -62,5 +60,5 @@ The words inside widgets (native HTML dialogs, toasts, command menus) are short 
 Answer real objections in the asker's words. The answers and their structured data share one
 source (`FAQ`, see [Web discoverability](../../web-discoverability.md)).
 
-The [example landing page](../../examples/landing-page.md) is written to these rules; the full
-numbered web rules, with their sources, are [Web principles](../../web-principles.md).
+How the page comes together: [landing recipe](../../recipes/landing.md). The numbered web rules, with their
+sources: [web principles](../../web-principles.md).

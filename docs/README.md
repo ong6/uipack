@@ -1,33 +1,43 @@
 # UiPack documentation
 
-UiPack (v2.0.0) is the design system shared across my sites ([site registry](specs/registry.md)) and technical write-ups — React and SVG diagrams, ink 3D objects, HTML/CSS charts, static article blocks, a docs layout, presentation starters, and a full slide deck player (`uipack/deck`).
+UiPack is the design system behind my sites: page parts, diagrams, charts, article blocks, a docs
+layout, 3D objects and slides, all drawn from one set of roles.
 
-## Start here
+**Building something?** Read the [quickstart](agents/quickstart.md). It is enough for a landing page, an
+app page or an article. Everything else here is reference.
 
-| Topic | Document |
+## Use it
+
+| For | Read |
 | --- | --- |
-| Install & quick start | [README.md](../README.md) |
-| How agents use UiPack | [docs/agents/README.md](agents/README.md) |
-| Core system rules (style, writing, layout) | [docs/system/README.md](system/README.md) |
-| Style contract & specs | [docs/system/style.md](system/style.md), [docs/specs/technical.md](specs/technical.md), [docs/specs/motion.md](specs/motion.md) |
-| Site registry & spec template | [docs/specs/registry.md](specs/registry.md), [docs/specs/TEMPLATE.md](specs/TEMPLATE.md) |
-| Page-type recipes | [docs/recipes/README.md](recipes/README.md) |
-| Design direction & interaction | [docs/design-direction.md](design-direction.md), [docs/interaction.md](interaction.md) |
+| Install | [README](../README.md) |
+| Build a page | [Quickstart](agents/quickstart.md), then a [recipe](recipes/README.md) if you want the reasoning |
+| Brand it, dark mode, Tailwind, shadcn/ui | [Theming](theming.md) |
+| How my four sites sign their work | [The signature](signature.md) |
+| Agents | [How agents use UiPack](agents/README.md) and the [skills](../skills/README.md) |
 
-## Component guides
+## Parts
 
-- [Architecture diagrams](diagrams.md) & [Figure parts API](figure-api.md) — `uipack`, `uipack/presets`, `uipack/static`
-- [Icons and marks](icons-and-marks.md) — `icons`, `marks`, `Wordmark`
-- [3D object scenes](objects.md) — `uipack/objects`
-- [Charts](charts.md) — `uipack/charts` (`SpanChart`, `LayerStack`)
-- [Playing figures](play.md) — `uipack/play` (`usePlayback`, `SpokeDial`, `TallyMatrix`, `Winnow`, `RaceChart`, `GapBoard`, `Runway`)
-- [Article parts](article.md) — `uipack/article` (`NoteCluster`, `LayerHead`, `Sorter`, `StepSlider`, etc.)
-- [Docs layout](docs-layout.md) — `uipack/docs` (`DocsLayout`, `DocsMarkdown`)
-- [Deck player](deck.md), [Consulting slides](deck-consulting.md) & [Deck storytelling](deck-storytelling.md) — `uipack/deck` (`DeckPlayer`, consulting charts, `lintDeck`)
-- [Slide starters](presentations.md) — `uipack/presentations` (`SlideStarter`, `SpeakerGuide`, `renderSlideSvg`)
+| Entry | Holds | Read |
+| --- | --- | --- |
+| `uipack/ui` | Header, sections, stat tiles, code, command menu, theme, footer parts; and the plain HTML classes | [Page parts](ui.md) |
+| `uipack`, `uipack/presets`, `uipack/static` | Diagrams, ready-made diagrams, static SVG | [Diagrams](diagrams.md), [figure parts](figure-api.md), [icons and marks](icons-and-marks.md) |
+| `uipack/charts` | Time series, sparklines, spans, layers | [Charts](charts.md) |
+| `uipack/play` | Figures that play once | [Playing figures](play.md) |
+| `uipack/article` | Parts for long reads | [Article parts](article.md) |
+| `uipack/docs` | A documentation shell and Markdown | [Docs layout](docs-layout.md) |
+| `uipack/objects` | 3D objects in ink line art | [3D objects](objects.md) |
+| `uipack/deck` | Slides, slide charts, the deck check | [Deck player](deck.md), [consulting slides](deck-consulting.md), [storytelling](deck-storytelling.md), [lint rules](deck-lint-rules.md) |
+| `uipack/presentations` | A slide starter and speaker guide | [Slide starters](presentations.md) |
 
-## Verification & contributing
+## Rules and specs
 
-- [How to grade](grading/README.md) — 3-tier grading framework, mechanical check thresholds, blind rubrics, and regression briefs
-- [Testing](testing.md) — unit, SSR, contract, and visual deck checks, plus browser verification guidelines
-- [Contributing](contributing.md) & [Component-first](component-first.md) — adding entries, styles, slide parts, and figures
+- [The system](system/README.md): the [style contract](system/style.md), [layout](system/layout/README.md), [writing](system/writing/README.md), [do and don't](system/do-and-dont.md)
+- [Site specs](specs/README.md), the [template](specs/TEMPLATE.md) and the [registry](specs/registry.md)
+- [Web principles](web-principles.md), [interaction](interaction.md), [discoverability](web-discoverability.md)
+
+## Changing UiPack
+
+- [Contributing](contributing.md) and [what belongs in UiPack](component-first.md)
+- [Testing](testing.md) and [grading](grading/README.md)
+- [Design direction](design-direction.md)

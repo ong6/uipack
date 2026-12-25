@@ -1,0 +1,139 @@
+/* article.css: layout for article.tsx. Colours, faces and sizes are all uipack roles.
+   One set of named columns carries the page: headings hang in the left column, prose keeps its measure in the
+   middle, notes sit in the right, and the drawing takes all three. */
+.ferry {
+  /* The header reads these two as well, so its edges line up with the page's. */
+  --uipack-page-width: 78rem;
+  --uipack-gutter: clamp(1.25rem, 5vw, 5rem);
+  overflow-x: clip;
+  background: var(--ui-paper);
+  color: var(--ui-ink);
+  font: 400 1.125rem / 1.65 var(--ui-font-text);
+}
+/* No specificity, so every uipack class and every rule below still wins. */
+:where(.ferry) :where(h1, h2, p, ul) {
+  margin: 0;
+}
+/* The page area. The columns below follow its width, and so does any uipack/article part set to `wide`. */
+.ferry-page {
+  container-type: inline-size;
+}
+.ferry-article {
+  padding-block: 0;
+}
+.ferry-head,
+.ferry-part {
+  display: grid;
+  grid-template-columns: [wide-start text-start] minmax(0, 1fr) [text-end wide-end];
+  gap: var(--ui-space-5) var(--ui-space-7);
+}
+.ferry-head {
+  padding-block: clamp(3rem, 8vw, 7rem) var(--ui-space-8);
+}
+.ferry-head h1 {
+  grid-column: wide;
+  max-width: 10em;
+  margin-bottom: var(--ui-space-6);
+  font-size: var(--ui-text-display);
+  line-height: 0.98;
+}
+.ferry-meta {
+  color: var(--ui-ink-2);
+  font-size: var(--ui-text-2);
+  line-height: 1.6;
+}
+.ferry-lede {
+  grid-column: text;
+  font-size: clamp(var(--ui-text-4), 2.2vw, 1.625rem);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.ferry-part {
+  padding-bottom: var(--ui-space-8);
+  scroll-margin-top: var(--ui-space-8);
+}
+.ferry-rule,
+.ferry-wide {
+  grid-column: wide;
+  min-width: 0;
+}
+hr.ferry-rule {
+  height: 0;
+  margin: 0;
+  border: 0;
+  border-block-start: 1px solid var(--ui-line);
+}
+.ferry-prose {
+  grid-column: text;
+  display: grid;
+  gap: 1.15em;
+  min-width: 0;
+}
+.ferry-prose > * {
+  min-width: 0;
+  margin-block: 0;
+}
+.ferry-aside {
+  grid-column: text;
+  color: var(--ui-ink-2);
+  font-size: var(--ui-text-2);
+  line-height: 1.55;
+}
+.ferry-aside > * {
+  margin-block: 0;
+}
+.ferry-wide {
+  margin-block: var(--ui-space-5);
+}
+
+.ferry-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2) var(--ui-space-5);
+  padding: 0;
+  list-style: none;
+  font-size: var(--ui-text-2);
+}
+.ferry-key li {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-3);
+}
+.ferry-key li::before {
+  content: "";
+  width: 28px;
+  border-top: 1px solid var(--uipack-fg);
+}
+.ferry-key li[data-line="missed"]::before {
+  border-top: 2px solid var(--uipack-accent);
+}
+.ferry-key li[data-line="timetable"]::before {
+  border-top: 2px dashed var(--uipack-fg);
+}
+
+.ferry-foot {
+  padding-block-start: var(--ui-space-6);
+}
+
+@container (min-width: 860px) {
+  .ferry-head,
+  .ferry-part {
+    grid-template-columns: [wide-start] minmax(0, 14rem) [text-start] minmax(0, 40rem) [text-end wide-end];
+  }
+  .ferry-part {
+    padding-bottom: calc(var(--ui-space-8) * 1.25);
+  }
+}
+/* From here the notes have 12rem or more beside the prose. */
+@container (min-width: 1320px) {
+  .ferry-head,
+  .ferry-part {
+    grid-template-columns: [wide-start] minmax(0, 14rem) [text-start] minmax(0, 40rem) [text-end] minmax(0, 1fr) [wide-end];
+  }
+  .ferry-aside {
+    grid-column: text-end / wide-end;
+    grid-row: 2;
+    max-width: 17rem;
+  }
+}

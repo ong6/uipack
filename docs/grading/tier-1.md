@@ -28,7 +28,7 @@ in SVG is left to the figure checks for contrast (its background is a sibling, n
 
 ## Running the checks
 
-UiPack v2 does not ship a bundled grading CLI. Implement or run these 13 checks in your site's Playwright or browser automation suite against your local server, across every configured viewport (default 1440×900 and 390×844 touch) in both `light` and `dark` themes with `prefers-reduced-motion: reduce`. A run passes only when every check has zero failures in every view.
+UiPack does not ship a grading command. Implement or run these 13 checks in your site's Playwright or browser automation suite against your local server, across every configured viewport (default 1440×900 and 390×844 touch) in both `light` and `dark` themes with `prefers-reduced-motion: reduce`. A run passes only when every check has zero failures in every view.
 
 For `uipack/deck` slide decks, `packages/uipack` ships a visual slide auditor that checks overflow, chart bounds, SVG text collisions, title line count, and minimum canvas font size at 1920×1080 in both themes:
 
@@ -44,7 +44,7 @@ Each view also records `themeApplied`: whether the dark view's page ground diffe
 
 ## Site values
 
-Allowed font families come from the site's style spec (`STYLE.md`, or [Technical](../specs/technical.md) / [Docs site](../specs/docs-site.md)): the first family of each `--ui-font-*` row in its Role values table, or the faces in its Type table. The numeric floors in the table above are core rules every spec extends, including the 11px floor inside a uipack figure or chart.
+Allowed font families come from the site's style spec (`STYLE.md`, or the `--ui-font-*` inputs the site sets; with neither, [Technical](../specs/technical.md)). The numeric floors in the table above are core rules every spec extends, including the 11px floor inside a uipack figure or chart.
 
 When automating these checks in a site's browser runner, represent site-specific harness settings with a JSON config alongside your spec:
 

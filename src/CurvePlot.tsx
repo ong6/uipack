@@ -1,3 +1,4 @@
+import { labelVoice } from "./label-voice";
 import { useFontFloor } from "./scale";
 
 // One annotated curve, in the Technical chart treatment: two arrowed axes with
@@ -112,8 +113,7 @@ function Pin({
   size: number;
 }) {
   const ink = accent ? "var(--uipack-accent)" : "currentColor";
-  const text = label.toUpperCase();
-  const tw = text.length * size * 0.62 + text.length * size * 0.08;
+  const tw = label.length * size * 0.62 + label.length * size * 0.08;
   const left = back || x + 10 + tw > right;
   const ty = y - rise;
   const tx = left ? x - 10 : x + 10;
@@ -132,12 +132,10 @@ function Pin({
         y={ty + size * 0.36}
         textAnchor={left ? "end" : "start"}
         fontSize={size}
-        fontFamily="var(--uipack-mono)"
-        letterSpacing=".08em"
-        fontWeight={600}
-        fill={ink}
+        fill={accent ? "var(--uipack-accent-ink)" : "currentColor"}
+        {...labelVoice}
       >
-        {text}
+        {label}
       </text>
     </g>
   );
@@ -153,7 +151,6 @@ export function CurvePlot({ x, y, w, h, points, xTitle, yTitle, xEnds, notes = [
     `M${px(points[0][0])},${py(points[0][1])} ` +
     segs.map(([, c1, c2, p]) => `C${px(c1[0])},${py(c1[1])} ${px(c2[0])},${py(c2[1])} ${px(p[0])},${py(p[1])}`).join(" ");
   const head = 6;
-  const tracked = { fontFamily: "var(--uipack-mono)", letterSpacing: ".1em", fontWeight: 400 } as const;
   return (
     <g data-uipack="curve-plot">
       {/* Axes: from the origin up and to the right, each ending in an open arrowhead. */}
@@ -171,14 +168,14 @@ export function CurvePlot({ x, y, w, h, points, xTitle, yTitle, xEnds, notes = [
           textAnchor="middle"
           fontSize={small}
           fill="currentColor"
-          {...tracked}
+          {...labelVoice}
         >
-          {yTitle.toUpperCase()}
+          {yTitle}
         </text>
       ) : null}
       {xTitle ? (
-        <text x={x + w / 2} y={bottom + 26} textAnchor="middle" fontSize={small} fill="currentColor" {...tracked}>
-          {xTitle.toUpperCase()}
+        <text x={x + w / 2} y={bottom + 26} textAnchor="middle" fontSize={small} fill="currentColor" {...labelVoice}>
+          {xTitle}
         </text>
       ) : null}
       {xEnds ? (

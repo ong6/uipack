@@ -1,19 +1,103 @@
 # Charts
 
-`uipack/charts`, with its stylesheet `uipack/charts.css`, provides two article figures built from HTML and CSS rather than SVG:
+`uipack/charts`, with its stylesheet `uipack/charts.css`, has the charts for a page:
 
-- **SpanChart** is a sideways bar chart that places items on the layers of a stack.
-- **LayerStack** is a stacked-layer diagram that walks a stack from the bottom up.
+| You have | Use |
+| --- | --- |
+| Values over time, one or several series | [`SeriesChart`](#serieschart) |
+| A trend inside a table row, a tile or a sentence | [`TrendSparkline`](#trendsparkline) |
+| Items that each cover some layers of a stack | [`SpanChart`](#spanchart) |
+| The layers of a stack, bottom to top | [`LayerStack`](#layerstack) |
+| One curve explained with callouts | `CurvePlot` from `uipack` ([figure parts](figure-api.md)) |
+| Headline numbers | `StatTiles` from `uipack/ui` ([page parts](ui.md)) |
 
-Both are drawn in the same language as the site's diagrams: boxes with a raised fill, a 1.25px edge at 70% ink and the shared radius (`--uipack-radius`, 6px); tracked uppercase labels at 80% ink in `--uipack-label-font`; dashed boxes for groups; an accent edge and accent title for whatever is chosen. Neither has an outer frame: the figure sits on the page.
+The bar, waterfall and other charts in `uipack/deck` are made for slides. One can stand in a page, at 16:9 of its column
+([how](deck-consulting.md#charts)), when you need a chart type that is missing here. For values over time, use `SeriesChart`.
 
-Neither imports Three.js or GSAP, and neither needs JavaScript in the browser. Every behaviour is native form state (`<details>`, radios, checkboxes and a reset button) plus CSS (`:has()`, `:checked` and container queries). The output of `renderToStaticMarkup` therefore works without hydration, and the same markup works when React renders it on the client.
+## SeriesChart
+
+A line chart with a readout. The reader points at it, or focuses it and uses the arrow keys, and sees every
+series' value at that point. It is a client component that also renders on the server.
+
+```tsx
+import { SeriesChart } from "uipack/charts";
+import "uipack/charts.css";
+
+<SeriesChart
+  title="Build time"
+  subtitle="Median per week, main branch"
+  series={[
+    { id: "now", label: "This quarter", points: [{ x: "2026-10-05", y: 4.8 }, { x: "2026-10-12", y: null }, { x: "2026-10-19", y: 4.1 }] },
+    { id: "before", label: "Last quarter", dashed: true, points: [{ x: "2026-10-05", y: 5.6 }, { x: "2026-10-12", y: 5.5 }, { x: "2026-10-19", y: 5.4 }] },
+  ]}
+  markers={[{ x: "2026-10-12", label: "New runners" }]}
+  baseline={null}
+  formatValue={(v) => `${v.toFixed(1)} min`}
+  footer="Source: CI logs, 5 to 19 October"
+/>
+```
+
+| Prop | Default | Does |
+| --- | --- | --- |
+| `series` | required | `{ id, label, points, color?, dashed?, area?, strokeWidth?, hiddenByDefault? }[]`. A point is `{ x: string, y: number \| null }`; `null` breaks the line |
+| `title`, `subtitle` | none | The head. `title` is an `h2`, so leave it out under a heading of your own and pass `ariaLabel` |
+| `controls`, `footer` | none | Your own controls at the top right, such as a range switch; a source or note underneath |
+| `markers` | none | `{ x, label }[]`: a vertical line at a moment that matters. With dates or numbers, one between two points sits on the next point; with names, `x` must match a point. One at either end of the axis is not drawn |
+| `baseline` | `0` | The reference line, always in range. `null` leaves it out and fits the axis to the data |
+| `formatValue` | one decimal | Values on the axis and in the readout. Put the unit here |
+| `formatX`, `formatTooltipX` | as given | Labels on the axis and in the readout |
+| `signedValues` | `false` | Colours the readout green or red by which side of the baseline a value is on. Only for signed numbers |
+| `height` | `276` | Height of the plot in px, axis included, up to 820px of width. Wider, it grows in step with the width. Below 520px it is 80% of this, and at least 210 |
+| `interactiveLegend` | `true` | Lets the reader switch series on and off. The last one stays on |
+| `highlightedId` | none | The id of a series to hold forward while the rest go quiet, for example the row the reader points at in a table beside it |
+| `onVisibleIdsChange` | none | Called with the visible ids |
+| `ariaLabel`, `className` | none | The accessible name; your class |
+
+- **Order.** Keys are drawn in the order you give them, so "Jul", "Aug", "Sep" stay as written. They are sorted only when
+  every key is a number, or every key is an ISO date (`2026-10`, `2026-10-19`, or with a time). Several series share one
+  axis, their keys merged by first appearance.
+- **Colour.** Series take the `--ui-data-*` roles in turn, and a dashed series takes `--ui-data-context`. Put the one that
+  matters first and dash what it is compared with. Four lines is about the most a reader can follow.
+- **Baseline.** Keep zero when the size of a value is the point. When you leave it out, say so if the change could look
+  larger than it is.
+- **Keyboard.** Focus the plot, then Left and Right, Home and End; Escape returns to the latest value.
+- **Width.** The plot is drawn at the width it is shown at, so its text keeps one size. Below 520px it has fewer labels.
+
+## TrendSparkline
+
+A small line for the shape of a trend. The number beside it carries the value.
+
+```tsx
+import { TrendSparkline } from "uipack/charts";
+
+<td>
+  4.1 min <TrendSparkline values={[4.8, 4.6, 4.4, 4.1]} tone="neutral" label="Build time, falling over four weeks" />
+</td>
+```
+
+| Prop | Default | Does |
+| --- | --- | --- |
+| `values` | required | The numbers, oldest first. One that is not finite is left out; with fewer than two, a flat line is drawn |
+| `label` | none | The accessible name. Without it the line is decoration and hidden from screen readers, so the text beside it must say the same thing |
+| `tone` | `"auto"` | `"auto"` is green or red by whether the last value is above or below `baseline`, or the first value. Pass `"neutral"` or `"accent"` when up is not simply good |
+| `baseline` | none | A dotted reference line, always in range |
+| `width`, `height` | `76`, `22` | Size in px |
+| `fill`, `strokeWidth` | `true`, `1.5` | The soft area between the line and the baseline, or the lowest value; the line's weight |
+| `className` | none | Your class |
+
+In a table, give every sparkline in a column the same number of points and the same period.
+
+## SpanChart
+
+SpanChart and [LayerStack](#layerstack) are figures for articles, built from HTML and CSS. They need no JavaScript in the
+browser: every behaviour is native form state (`<details>`, radios, checkboxes and a reset button) plus CSS. The output of
+`renderToStaticMarkup` works without hydration, and the same markup works when React renders it on the client. Neither has
+an outer frame.
 
 ```tsx
 import { renderToStaticMarkup } from "react-dom/server";
 import { LayerStack, SpanChart } from "uipack/charts";
-// Ship this stylesheet once on the page (import it, or copy dist/charts.css).
-import "uipack/charts.css";
+import "uipack/charts.css"; // once on the page
 
 const html = renderToStaticMarkup(
   <>
@@ -23,11 +107,9 @@ const html = renderToStaticMarkup(
 );
 ```
 
-Each SpanChart carries a small scoped `<style>` element with its own filter and layout rules, keyed by its `id`. Give every chart on a page a unique `id`.
-
-The demos below render each chart inside a frame at a host's real figure width: 896px by default, or `?frame=720|390|320|full` (live previews at `ui.junxiong.dev/gallery`). The data is the AI-stack example in [`test/fixtures/aiStack.ts`](../test/fixtures/aiStack.ts).
-
-## SpanChart
+Each SpanChart carries a small scoped `<style>` element with its own filter and layout rules, keyed by its `id`. Give every
+chart on a page a unique `id`. The demos below use the AI-stack example in
+[`test/fixtures/aiStack.ts`](../test/fixtures/aiStack.ts).
 
 Rows are items, and columns are ordered layers, with the bottom of the stack on the left. Each item has one primary layer and zero or more other layers. Use it for a comparison across the same layers; its filters keep one selection at a time.
 
@@ -35,7 +117,7 @@ Rows are items, and columns are ordered layers, with the bottom of the stack on 
 The AI-stack span chart at a host's figure width, with its layer, size and deals filters.
 ```
 
-- **Bars.** A row draws one flat bar per contiguous run of covered layers, with a 1px end radius. The primary cell is solid accent, the other cells are a tint with a 1px accent edge and 1px dividers, and gaps stay empty.
+- **Bars.** A row draws one flat bar per contiguous run of covered layers, with slightly rounded ends. The primary cell is solid accent, the other cells are a tint with a 1px accent edge and 1px dividers, and gaps stay empty.
 - **Groups.** Rows are grouped by primary layer in column order, so the chart reads as a staircase. Each group heading is a tracked uppercase label ("CHIPS AND MEMORY 2 OF 6"). Beside a name column it carries a 3px accent underline on its line across the group's own column (inset 6px a side), so the staircase reads even when a group shows one row; the stacked layouts leave the mark out rather than give it a line of its own. Uppercase labels keep units and names as written: a word with a digit beside a letter, or a capital after its first letter ("32k", "TB/s", "GPUs"), is not uppercased.
 - **Order.** Within a group, rows sort by `value` (largest first, rows without a value last), then by name.
 - **Scale.** Add rows by adding data. The chart is tested with 160 rows, and each row costs about 0.9–1.2 KB of HTML.
@@ -97,8 +179,8 @@ The notes site's 56rem (896px) figure slot gets the name column, the short words
 
 - **Short labels.** These are one word, and a hyphenated short breaks after its hyphen ("Post-/train"), with an explicit `<wbr>` because WebKit does not break there on its own. Single-line and two-line labels share a bottom edge. A short label that is too wide for its neighbours moves the layout breakpoint, rather than crowding them. The example uses "Gateway", not "Gateways", for that reason.
 - **Phones.** Phones get codes, and the codes also appear in the filter chips.
-- **Names and values.** The name and its value share one flexible line. At 896px a name has about 13 characters before it wraps ("Arista Networks" fits; "Dell Technologies" takes two lines). The name gives way first, wrapping to two lines but never narrower than 9ch (about 82px). Only then does the value shrink: it is capped at 72px and cut with an ellipsis, so a long value ("part of ByteDance") can never crush a name, and its full text is in the row's sentence and its opened detail. In the wide layout values sit at the cell's right edge. Names over 18 characters also carry a hover title.
-- **Status badges and tags.** These sit on a line under the name as square tags (2px radius, 11px mono). Badges wrap inside the tag; they are never cut.
+- **Names and values.** The name and its value share one flexible line. At 896px a name has about 13 characters before it wraps ("Arista Networks" fits; "Dell Technologies" takes two lines). The name gives way first, wrapping to two lines but never narrower than 9ch (about 82px). Only then does the value shrink: it is capped at 72px and cut with an ellipsis, so a long value ("part of Acme Corp") can never crush a name, and its full text is in the row's sentence and its opened detail. In the wide layout values sit at the cell's right edge. Names over 18 characters also carry a hover title.
+- **Status badges and tags.** These sit on a line under the name as square tags (`--ui-radius-xs`, 11px mono). Badges wrap inside the tag; they are never cut.
 - **Row height.** Rows are 44px in the wide layout whether or not they have a badge line, unless a name wraps.
 - **Readability.** Every label is at least 11px, and nothing overflows the page at 320px.
 
@@ -221,7 +303,12 @@ function enhanceLayerStack(root: HTMLElement): () => void; // optional; returns 
 
 ## Theming
 
-Both components read the shared `--uipack-*` properties, with the Technical defaults and the theme switching of `theme.css`: `prefers-color-scheme` unless `data-theme="light"` is on `<html>`, and `data-theme="dark"` on an ancestor or the root. Each value falls back to the default for the current theme. A host remaps colours by setting the variables on any ancestor, and its own light/dark switching flows through.
+Every chart reads the page's [roles](theming.md#roles) and follows the nearest [theme host](theming.md#light-and-dark), so with
+your brand inputs set there is nothing more to do. SeriesChart and TrendSparkline take their series colours from
+`--ui-data-*`.
+
+SpanChart and LayerStack also read the older `--uipack-*` properties. A host with a figure palette of its own can set them on any
+ancestor:
 
 | Property | Used for |
 |---|---|
@@ -257,7 +344,7 @@ Both components read the shared `--uipack-*` properties, with the Technical defa
 }
 ```
 
-All rules are scoped under `.uipack-span` and `.uipack-stack`, and neither stylesheet has a global element rule. The components reset their own headings, paragraphs, lists, labels and buttons with a doubled root class (`.uipack-span.uipack-span :where(…)`). That reset outranks prose rules such as `.prose ul` and `.prose p` whichever stylesheet loads last; a browser test loads the host's prose CSS after `charts.css` to prove it. The roots also reset `overflow-wrap` and `word-break`, so a host's `overflow-wrap: anywhere` cannot split a code. Transitions are 120ms chevron turns, disabled under `prefers-reduced-motion`. Under `prefers-reduced-motion: no-preference` hover also eases in: a SpanChart row's background (160ms), its chips' and the foot toggle's borders (120ms), and a LayerStack band's or node's edge and title and a rail's colour (160ms), with a band's "↓" nudging 2px down. Where the browser supports scroll-driven animations (`animation-timeline: view()`), LayerStack bands settle in as they scroll into view (fade and rise 8px, a step apart within a zone) and SpanChart rows fade in (opacity only, so nothing moves under the sticky header); in print and under reduced motion they are simply there.
+All rules are scoped under `.uipack-span` and `.uipack-stack`, and neither stylesheet has a global element rule. The components reset their own headings, paragraphs, lists, labels and buttons with a doubled root class (`.uipack-span.uipack-span :where(…)`). That reset outranks prose rules such as `.prose ul` and `.prose p` whichever stylesheet loads last; a browser test loads the host's prose CSS after `charts.css` to prove it. The roots also reset `overflow-wrap` and `word-break`, so a host's `overflow-wrap: anywhere` cannot split a code. Chevrons turn and hover eases in over `--ui-dur-quick`, and neither moves under `prefers-reduced-motion`. A LayerStack band's "↓" nudges 2px down on hover. Where the browser supports scroll-driven animations (`animation-timeline: view()`), LayerStack bands settle in as they scroll into view: they rise 8px, a step apart within a zone, and never fade. SpanChart rows have no entrance. In print and under reduced motion everything is simply there.
 
 ## Limits
 

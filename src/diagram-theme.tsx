@@ -8,9 +8,10 @@
 // reads each carrier first and falls back to the page's --ui-* role, so a figure outside every
 // scope renders exactly as before, the nearest scope wins (custom properties inherit), and a role a
 // theme leaves out falls through to the enclosing theme, then the page. Each colour is one
-// light-dark() pair, resolved by the figure's own color-scheme: the host's dark switch
-// ([data-theme="dark"] by default, or `darkSelector`) flips every theme at once, with no flash.
+// light-dark() pair, resolved by the color-scheme the figure sits in: any theme host of the page
+// (src/styles/roles.css) flips every theme at once, with no flash.
 import type { CSSProperties, ReactNode } from "react";
+import { hexContrast, hexToOklch, isHex, oklchToHex, readableOn } from "./styles/color-math";
 import { technicalValues } from "./styles/technical-values";
 
 /**
@@ -32,7 +33,7 @@ export interface DiagramColors {
   line?: string;
   /** The canvas pattern and faint rules (`--ui-line-soft`). Default ink at 13%. */
   "line-soft"?: string;
-  /** The one accent: the claim's path, numbered steps, the outcome (`--ui-accent`). */
+  /** The one accent, as a line or a mark: the claim's path, numbered steps, the outcome (`--ui-accent-stroke`). */
   accent: string;
   /** Accent used as text, when the stroke accent is too light to read (`--ui-accent-ink`). Default the accent. */
   "accent-ink"?: string;
@@ -61,6 +62,24 @@ export interface DiagramThemeInput {
   name: string;
   light: DiagramColors;
   dark: DiagramColors;
+  fonts?: DiagramFonts;
+  /** Default "grid". */
+  canvas?: DiagramCanvas;
+}
+
+/**
+ * The short form of a theme: your accent, and optionally your ink and paper. The rest is worked out.
+ * Colours are hex, because the static export needs literals.
+ */
+export interface DiagramThemeBrief {
+  /** kebab-case id; the value of `data-diagram-theme`. */
+  name: string;
+  /** Your brand colour. It is darkened or lightened only where it would be too faint to see or read. */
+  accent: string;
+  /** Text and strokes on the light canvas; the dark canvas takes its hue. Default Technical's Prussian blue. */
+  ink?: string;
+  /** The light canvas. Default Technical's. */
+  paper?: string;
   fonts?: DiagramFonts;
   /** Default "grid". */
   canvas?: DiagramCanvas;
@@ -116,9 +135,14 @@ export const DIAGRAM_CARRIERS: readonly string[] = [
   diagramCarrier("canvas"),
 ];
 
-/** Checks a theme (name, every required role in both modes) and fills its defaults. Throws on a mistake. */
-export function defineDiagramTheme(input: DiagramThemeInput): DiagramTheme {
-  if (!NAME.test(input.name)) throw new Error(`diagram theme "${input.name}": the name must be kebab-case`);
+/**
+ * A theme from your accent alone, `defineDiagramTheme({ name: "mine", accent: "#6d28d9" })`, with an
+ * optional `ink` and `paper`; or from every role in both modes, when each one is chosen by hand.
+ * Checks what it is given, fills the defaults and throws on a mistake.
+ */
+export function defineDiagramTheme(theme: DiagramThemeInput | DiagramThemeBrief): DiagramTheme {
+  if (!NAME.test(theme.name)) throw new Error(`diagram theme "${theme.name}": the name must be kebab-case`);
+  const input = isBrief(theme) ? fromBrief(theme) : theme;
   for (const mode of ["light", "dark"] as const) {
     const colors = input[mode];
     if (!colors) throw new Error(`diagram theme "${input.name}": no ${mode} colours`);
@@ -127,6 +151,49 @@ export function defineDiagramTheme(input: DiagramThemeInput): DiagramTheme {
         throw new Error(`diagram theme "${input.name}": ${mode} has no "${role}"`);
   }
   return Object.freeze({ ...input, canvas: input.canvas ?? "grid", __diagramTheme: true as const });
+}
+
+const isBrief = (theme: DiagramThemeInput | DiagramThemeBrief): theme is DiagramThemeBrief =>
+  !("light" in theme) && !("dark" in theme);
+
+/**
+ * The full theme behind a short one. Lightness steps match uipack/brand.css, so a figure and the page
+ * round it agree. The flow hues stay Technical's: their meaning is fixed.
+ */
+function fromBrief({ accent, ink, paper, ...rest }: DiagramThemeBrief): DiagramThemeInput {
+  for (const [key, value] of Object.entries({ accent, ink, paper }))
+    if (value !== undefined ? !isHex(value) : key === "accent")
+      throw new Error(`diagram theme "${rest.name}": "${key}" must be a hex colour (#rgb or #rrggbb)`);
+
+  const light = { ...technical("light") };
+  const dark = { ...technical("dark") };
+  if (paper) {
+    const { l, c, h } = hexToOklch(paper);
+    light.surface = paper;
+    light["surface-raised"] = oklchToHex({ l: Math.min(1, l + 0.024), c: c * 0.5, h });
+    light["surface-2"] = oklchToHex({ l: l - 0.05, c: c * 1.6, h });
+  }
+  if (ink) {
+    const { c, h } = hexToOklch(ink);
+    const tint = Math.min(c, 0.07);
+    light.ink = ink;
+    light["ink-2"] = oklchToHex({ l: 0.385, c: tint * 0.88, h });
+    dark.ink = oklchToHex({ l: 0.962, c: tint * 0.19, h });
+    dark["ink-2"] = oklchToHex({ l: 0.895, c: tint * 0.63, h });
+    dark.surface = oklchToHex({ l: 0.285, c: tint * 1.07, h });
+    dark["surface-raised"] = oklchToHex({ l: 0.338, c: tint * 1.22, h });
+    dark["surface-2"] = oklchToHex({ l: 0.372, c: tint * 1.28, h });
+  }
+  const grounds = (colors: DiagramColors) => [colors.surface, colors["surface-raised"], colors["surface-2"]];
+  if (grounds(light).some((ground) => hexContrast(light.ink, ground) < 4.5))
+    throw new Error(`diagram theme "${rest.name}": the ink does not read on the paper (paper is the light canvas)`);
+  light["ink-2"] = readableOn(light["ink-2"], grounds(light), 4.5, "darker");
+  // A stroke needs 3:1, a word 4.5:1; a strong brand colour passes both unchanged.
+  light.accent = readableOn(accent, grounds(light), 3, "darker");
+  light["accent-ink"] = readableOn(accent, grounds(light), 4.5, "darker");
+  dark.accent = readableOn(accent, grounds(dark), 3, "lighter");
+  dark["accent-ink"] = readableOn(accent, grounds(dark), 4.5, "lighter");
+  return { ...rest, light, dark };
 }
 
 /** True for a theme object (from defineDiagramTheme or the same shape), false for a legacy static palette. */
@@ -149,7 +216,8 @@ const technical = (m: DiagramMode): DiagramColors => {
     surface: v.surface,
     "surface-raised": v["surface-raised"],
     "surface-2": v["surface-2"],
-    accent: v.accent,
+    accent: v["accent-stroke"],
+    "accent-ink": v.accent,
     "flow-request": v["flow-request"],
     "flow-response": v["flow-response"],
     "flow-change": v["flow-change"],
@@ -201,8 +269,8 @@ const pair = (light: string, dark: string) => (light === dark ? light : `light-d
 function canvasPattern(canvas: DiagramCanvas, ink: string, lineSoft: string) {
   if (canvas === "plain") return "none";
   if (canvas === "dots") return `radial-gradient(${lineSoft} 1px, transparent 1.2px) 0 0 / 12px 12px`;
-  const major = mix(ink, 12);
-  const minor = mix(ink, 5);
+  const major = mix(ink, 6);
+  const minor = mix(ink, 3);
   return [
     `linear-gradient(90deg, ${major} 1px, transparent 1px) -1px -1px / 60px 60px`,
     `linear-gradient(${major} 1px, transparent 1px) -1px -1px / 60px 60px`,
@@ -241,27 +309,6 @@ export function diagramThemeVars(theme: DiagramThemeInput): Record<string, strin
 export interface DiagramThemeCssOptions {
   /** Where the theme applies. Default `[data-diagram-theme="<name>"]`; `:root` makes it the site default. */
   scope?: string;
-  /**
-   * The host's dark switch, when it is not uipack's own (`[data-theme="dark"]` on any ancestor, or the
-   * OS setting). Figures under it draw their dark half.
-   */
-  darkSelector?: string;
-  /** The host's explicit light switch, when the OS may be dark (wins over prefers-color-scheme). */
-  lightSelector?: string;
-}
-
-/** The figure roots a mode rule reaches: figures, the HTML charts and the open-canvas dialog. */
-const ROOTS = [".uipack", ".uipack-span", ".uipack-stack", ".uipack-canvas-dialog"];
-
-/** A rule that sets the dark (or light) half on every figure root under a host selector, above uipack's own mode rules. */
-function modeRule(selector: string, mode: DiagramMode) {
-  // Three repeats of the root class out-rank `:root:not([data-theme="light"]) .uipack` (0,3,0).
-  const sel = ROOTS.map((r) => `:is(${selector}) ${r}${r}${r}`).join(",\n");
-  const chips =
-    mode === "dark"
-      ? " --uipack-chip-tint: 0.28; --uipack-chip-soft: 0.12;"
-      : " --uipack-chip-tint: initial; --uipack-chip-soft: initial;";
-  return `${sel} {\n  color-scheme: ${mode};${chips}\n}`;
 }
 
 /**
@@ -274,15 +321,12 @@ export function diagramThemeCss(theme: DiagramThemeInput, opts: DiagramThemeCssO
   const vars = Object.entries(diagramThemeVars(theme))
     .map(([k, v]) => `  ${k}: ${v};`)
     .join("\n");
-  const out = [`/* uipack diagram theme: ${theme.name} */\n${scope} {\n${vars}\n}`];
-  if (opts.darkSelector) out.push(modeRule(opts.darkSelector, "dark"));
-  if (opts.lightSelector) out.push(modeRule(opts.lightSelector, "light"));
-  return out.join("\n") + "\n";
+  return `/* uipack diagram theme: ${theme.name} */\n${scope} {\n${vars}\n}\n`;
 }
 
 export interface DiagramThemeScopeProps {
   theme: DiagramThemeInput;
-  /** Hold one mode for every figure inside (data-diagram-mode); omitted, the host's mode applies. */
+  /** Hold one mode for everything inside (the scope becomes a theme host); omitted, the page's mode applies. */
   mode?: DiagramMode;
   children?: ReactNode;
   className?: string;
@@ -300,6 +344,7 @@ export function DiagramThemeScope({ theme, mode, children, className, style }: D
       className={className}
       data-diagram-theme={theme.name}
       data-diagram-mode={mode}
+      data-ui-theme={mode}
       style={{ display: "contents", ...(diagramThemeVars(theme) as CSSProperties), ...style }}
     >
       {children}

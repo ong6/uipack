@@ -11,6 +11,7 @@
 import type { PointerEvent } from "react";
 import { useFigureHover, hoverAttrs, isPointer, flowList, type Flow } from "./hover";
 import { icons } from "./icons";
+import { labelVoice } from "./label-voice";
 import { useFontFloor } from "./scale";
 
 /** A part's 1.25 stroke at 70% ink: the Node edge. */
@@ -34,7 +35,7 @@ export interface ActorProps {
   cy: number;
   /** Circle radius. Default 28. */
   r?: number;
-  /** Who: drawn in mono caps. */
+  /** Who: drawn in mono, in the style's label case. */
   role: string;
   /** A second mono line: "per tenant", "staff". */
   sub?: string;
@@ -65,17 +66,8 @@ export function Actor({ cx, cy, r = 28, role, sub, labelSide = "below", flow }: 
       >
         {icons.user}
       </g>
-      <text
-        x={tx}
-        y={ty}
-        textAnchor={below ? "middle" : "start"}
-        fontFamily="var(--uipack-mono)"
-        fontSize={size}
-        fontWeight={700}
-        letterSpacing=".08em"
-        fill="currentColor"
-      >
-        {role.toUpperCase()}
+      <text x={tx} y={ty} textAnchor={below ? "middle" : "start"} fontSize={size} fill="currentColor" {...labelVoice}>
+        {role}
       </text>
       {sub ? (
         <text

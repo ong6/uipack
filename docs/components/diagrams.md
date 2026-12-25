@@ -11,13 +11,11 @@ the HTML charts. A spec picks the look with
 `components: { diagrams: blueprint }` and declares its themes with `diagram-themes:`
 ([below](#declaring-themes-in-a-spec)).
 
-<!-- generated:component-look-list -->
 A spec picks one look: `components: { diagrams: blueprint }`.
 
 | Look | Name | Mode | The same on every site | Takes from the site |
 | --- | --- | --- | --- | --- |
-| `blueprint` | Blueprint | `flex` | The grammar: geometry and the 8px grid, node shapes and 6px node radius, type sizes and the 11px floor, stroke widths, packet shapes, what each flow kind means, one accent path per figure | Colours, faces and canvas ground from a diagram theme: the site's default, optionally one per page (`diagram-themes:`); the built-in `blueprint` theme is Technical's |
-<!-- /generated -->
+| `blueprint` | Blueprint | `flex` | The grammar: geometry and the 8px grid, node shapes, type sizes and the 11px floor, stroke widths, packet shapes, what each flow kind means, one accent path per figure | Colours, faces and canvas ground from a diagram theme: the site's default, optionally one per page (`diagram-themes:`); the built-in `blueprint` theme is Technical's |
 
 Consulting deck charts (`BarChart`, `Waterfall` in `uipack/deck`) are slide parts, not members:
 they take the site's data roles like the rest of the slide.
@@ -26,7 +24,7 @@ they take the site's data roles like the rest of the slide.
 
 | A theme sets (varies per site or page) | The core keeps (the same everywhere) |
 | --- | --- |
-| Colours: ink, secondary ink, the canvas surface, node fill, raised fill, line weights, the accent (and its text ink), the four flow colours | Geometry: the 8px grid, node shapes, 6px node radius, the square frame |
+| Colours: ink, secondary ink, the canvas surface, node fill, raised fill, line weights, the accent (and its text ink), the four flow colours | Geometry: the 8px grid and node shapes. Corners and label case come from the page's style, not from a diagram theme |
 | Faces: text, label and heading stacks | Type sizes and the 11px rendered floor |
 | The canvas ground: drafting grid, dots or plain | Stroke widths (1.25 connector, 1 hairline), one arrowhead in the request direction, dash meanings |
 | Light and dark halves of every colour | What each flow kind means (request main flow, response return, change async, error declined) and its packet shape |
@@ -41,15 +39,27 @@ A theme never adds a colour job or a second accent. The core rules are in
 One figure in three diagram themes (blueprint, warm paper with cobalt, terracotta), light and dark.
 ```
 
-A theme is one object, `defineDiagramTheme({ name, light, dark, fonts?, canvas? })` from `uipack`,
-and the same object feeds every renderer:
+A theme is one object from `defineDiagramTheme` in `uipack`. An accent is enough:
+
+```ts
+const mine = defineDiagramTheme({ name: "mine", accent: "#6d28d9" });
+const warm = defineDiagramTheme({ name: "warm", accent: "#1f4fbf", ink: "#2b2520", paper: "#faf6ee" });
+```
+
+`ink` is the text and strokes on the light canvas, and `paper` is that canvas; without them they are
+Technical's. The rest is worked out, light and dark. The accent moves only where it would be too faint: a
+stroke holds 3:1 and a word 4.5:1. The three colours are hex, because a static file needs literals. An ink
+that can't be read on the paper throws. To choose every colour by hand, pass
+`{ name, light, dark }` instead, with the keys below. Both forms take `fonts` and `canvas`.
+
+The same object feeds every renderer:
 
 | Renderer | How it takes the theme |
 | --- | --- |
 | Live React, site default | `diagramThemeCss(theme, { scope: ":root" })` in a `<style>` in the document head (SSR, no flash) |
 | Live React, one page | `<DiagramThemeScope theme={compoze}>` around the page, or `<div data-diagram-theme="compoze">` with `diagramThemeCss(compoze)` injected once |
 | Static SVG (`uipack/static`) | `renderStatic(fig, { theme, mode: "dark" })` |
-| Open canvas | The dialog copies the theme from where the figure sits |
+| Open canvas | The dialog copies the theme, and light or dark, from where the figure sits |
 
 The colour keys are the `--ui-*` roles they stand in for: `ink`, `ink-2`, `surface` (the canvas),
 `surface-raised` (node fill), `surface-2` (raised and hover fill), `line` and `line-soft` (default
@@ -62,10 +72,10 @@ inside a `blueprint` scope draws exactly what it draws with no scope.
 How it resolves: a scope sets private carriers (`--uipack-diagram-<role>`); each figure token reads
 its carrier first and the page's role second, so the nearest scope wins, a page scope nested in the
 site's overrides it, and a figure outside every scope is unchanged. Each colour is a
-`light-dark()` pair resolved by the figure's own colour scheme, so the host's dark switch flips
-every theme at once: UiPack follows `[data-theme="dark"]` on any ancestor and the OS setting; a host
-with another switch passes `darkSelector` (and `lightSelector`) to `diagramThemeCss`.
-`DiagramThemeScope mode="dark"` holds one mode for what it wraps. Remove any old `--uipack-*`
+`light-dark()` pair, resolved by the nearest [theme host](../theming.md#light-and-dark), so one dark switch
+flips every theme at once. A site with another switch sets `data-ui-theme` next to it.
+`DiagramThemeScope mode="dark"` holds one mode for what it wraps, and `theme="dark"` on a `Figure` does it for one
+figure. Remove any old `--uipack-*`
 overrides on `.uipack` when adopting a theme: a host rule on the figure root still wins.
 
 ### Declaring themes in a spec
@@ -82,36 +92,35 @@ every custom theme. A spec without `diagram-themes` draws `blueprint`.
 
 ## Tokens
 
-Each token a figure reads: its theme role, the role it reads outside every theme, and the
-`blueprint` theme's value (mirroring `src/theme.css` and `src/styles/technical.css`). `blueprint`
-leaves faces to the page.
+Each token a figure reads, its theme role, and the role it reads outside every theme. The `blueprint` theme has
+Technical's values ([the table](../specs/technical.md#role-values)) and leaves faces to the page.
 
-<!-- generated:diagram-family -->
-| Token | Theme role | Outside a theme, reads | Blueprint light | Blueprint dark |
-| --- | --- | --- | --- | --- |
-| `--uipack-fg` | `ink` | `--ui-ink` | `#0b2748` | `#edf3fb` |
-| `--uipack-muted` | `ink-2` | `--ui-ink-2` | `#3d5878` | `#acc2dc` |
-| `--uipack-bg` | `surface` | `--ui-surface` | `#fcfdfe` | `#0d2a4f` |
-| `--uipack-surface` | `surface-raised` | `--ui-surface-raised` | `#ffffff` | `#12345f` |
-| `--uipack-surface-raised` | `surface-2` | `--ui-surface-2` | `#e2e9f1` | `#11315a` |
-| `--uipack-grid` | `line-soft` | `--ui-line-soft` | `color-mix(in srgb, var(--ui-ink) 13%, transparent)` | `color-mix(in srgb, var(--ui-ink) 13%, transparent)` |
-| `--uipack-border` | `line` | `--ui-line` | `color-mix(in srgb, var(--ui-ink) 26%, transparent)` | `color-mix(in srgb, var(--ui-ink) 26%, transparent)` |
-| `--uipack-accent` | `accent` | `--ui-accent-stroke` | `var(--ui-accent)` | `var(--ui-accent)` |
-| `--uipack-accent-ink` | `accent-ink` | `--uipack-accent` | `as the accent` | `as the accent` |
-| `--uipack-token-request` | `flow-request` | `--ui-flow-request` | `#0b77a3` | `#8fd6ff` |
-| `--uipack-token-response` | `flow-response` | `--ui-flow-response` | `#2b7a4b` | `#8be6ae` |
-| `--uipack-token-change` | `flow-change` | `--ui-flow-change` | `#7048c0` | `#d2b4ff` |
-| `--uipack-token-error` | `flow-error` | `--ui-flow-error` | `#c2392b` | `#ff8c7a` |
-| `--uipack-mono` | `font-label` | `--ui-font-label` | `"IBM Plex Mono", "IBM Plex Mono Fallback", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace` | `"IBM Plex Mono", "IBM Plex Mono Fallback", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace` |
-| `--uipack-sans` | `font-text` | `--ui-font-text` | `"IBM Plex Sans", "IBM Plex Sans Fallback", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif` | `"IBM Plex Sans", "IBM Plex Sans Fallback", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif` |
-| `--uipack-radius` | not themed | `--ui-radius` | `0px` | `0px` |
-| `--uipack-stroke` | not themed | `--ui-stroke` | `1` | `1` |
-<!-- /generated -->
+| Token | Theme role | Outside a theme, reads |
+| --- | --- | --- |
+| `--uipack-fg` | `ink` | `--ui-ink` |
+| `--uipack-muted` | `ink-2` | `--ui-ink-2` |
+| `--uipack-bg` | `surface` | `--ui-surface` |
+| `--uipack-surface` | `surface-raised` | `--ui-surface-raised` |
+| `--uipack-surface-raised` | `surface-2` | `--ui-surface-2` |
+| `--uipack-grid` | `line-soft` | `--ui-line-soft` |
+| `--uipack-border` | `line` | `--ui-line` |
+| `--uipack-accent` | `accent` | `--ui-accent-stroke` |
+| `--uipack-accent-ink` | `accent-ink` | `--ui-accent-ink` |
+| `--uipack-token-request` | `flow-request` | `--ui-flow-request` |
+| `--uipack-token-response` | `flow-response` | `--ui-flow-response` |
+| `--uipack-token-change` | `flow-change` | `--ui-flow-change` |
+| `--uipack-token-error` | `flow-error` | `--ui-flow-error` |
+| `--uipack-mono` | `font-label` | `--ui-font-label` |
+| `--uipack-sans` | `font-text` | `--ui-font-text` |
+| `--uipack-radius` | not themed | `--ui-radius` |
+| `--uipack-node-radius` | not themed | `--ui-node-radius` |
+| `--uipack-label-case`, `-weight`, `-tracking` | not themed | `--ui-label-case`, `-weight`, `-tracking` |
+| `--uipack-stroke` | not themed | `--ui-stroke` |
 
-Figures also fix, in their component code: a 6px node radius inside the drawing, a 1.25 connector
+Figures also fix, in their component code: a 1.25 connector
 stroke with one arrowhead in the request direction, the shape of each flow (square request, circle
-response, diamond change), an 11px rendered type floor and the filled-chip wash (28% in dark,
-`--uipack-chip-tint`). The full drawing rules are in the core
+response, diamond change), an 11px rendered type floor and the filled-chip wash (55% in light, 28%
+in dark). The full drawing rules are in the core
 [style rules, Diagrams](../system/style.md#diagrams) and [layout rules](../system/layout/README.md#figures);
 the words a figure carries are in [figure labels and captions](../system/writing/figures.md).
 
@@ -134,7 +143,7 @@ The user-flow parts and the sequence parts, once each, in the page's theme.
 | `Message` | Numbered arrow, label above, optional `packet` | One message; the number sits on the sender's lifeline |
 | `Lost` | Dashed line ending in a `Cross` | A message that never arrives |
 | `SelfLoop` | Dashed loop off a lifeline | A retry or poll |
-| `Note` | Dashed card, mono caps title | A budget or invariant beside a lifeline |
+| `Note` | Dashed card, mono title | A budget or invariant beside a lifeline |
 
 They draw from the theme tokens like every part, render in `uipack/static`, and take `flow` for
 hover tracing. The catalogue's [user flow](../diagrams.md#user-flow) and

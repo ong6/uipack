@@ -24,8 +24,9 @@ export interface ObjectSceneSubject {
    */
   build: (kit: { THREE: any }) => object;
   /**
-   * The labelled 2D fallback's marks: SVG children in a 360 × 214 viewBox, stroked in the ink
-   * colour (`className="soft"` for the faint lines). Without it the fallback is the label alone.
+   * The labelled 2D drawing's marks: SVG children in a 360 × 214 viewBox, stroked in the ink
+   * colour (`className="soft"` for the faint lines, `"accent"` for the one accent part). It shows
+   * until the scene paints, and when none can. Without it the drawing is the label alone.
    */
   drawing?: ReactNode;
 }
@@ -45,16 +46,16 @@ export interface ObjectSceneProps {
    */
   preload?: boolean;
   /**
-   * What stands in where the scene has not painted. `"none"` (default): nothing, so no picture is
-   * swapped for the scene; it fades in on its own, and the labelled 2D drawing shows only when the
-   * scene cannot be drawn (no WebGL, a lost context, scripting off). `"drawing"`: the 2D drawing
-   * shows until the scene paints; use it for a tile that never mounts a scene (`active={false}`
-   * with no `preload`), such as a catalogue thumbnail.
+   * What stands in where the scene has not painted. `"drawing"` (default): the still 2D line
+   * drawing, which the scene fades in over; a tile that never mounts a scene (`active={false}` with
+   * no `preload`) keeps it. `"none"`: nothing until the scene paints. Either way the drawing shows
+   * when the scene cannot be drawn (no WebGL, a lost context, scripting off).
    */
   placeholder?: "none" | "drawing";
   /**
-   * The colour theme the stage resolves its roles in. The scene is drawn in the page's paper, ink
-   * and accent (`--object-paper`, `--object-ink`, `--object-accent`), re-read when this changes.
+   * Light or dark for this scene, whatever the page is. Omitted, it follows the page: the scene is
+   * drawn in the page's paper, ink and accent (`--object-paper`, `--object-ink`, `--object-accent`)
+   * and redrawn when they change.
    */
   theme?: "light" | "dark";
   /** Compact embeds can keep playback while leaving Open canvas to the library page. */
@@ -79,7 +80,8 @@ const Fallback = ({ kind, drawing, label }: { kind?: ObjectKind; drawing?: React
         <rect x="20" y="56" width="42" height="48" rx="5" />
         <path d="M32 72l-6 8 6 8m16-16l6 8-6 8M62 102l32 43" />
         <rect x="298" y="56" width="42" height="48" rx="5" />
-        <path d="M306 80l8 8 16-19M298 104l-32 40" />
+        <path className="accent" d="M306 80l8 8 16-19" />
+        <path d="M298 104l-32 40" />
       </>
     ),
     contact: (
@@ -88,7 +90,7 @@ const Fallback = ({ kind, drawing, label }: { kind?: ObjectKind; drawing?: React
         <rect x="28" y="86" width="76" height="42" rx="6" />
         <rect x="28" y="144" width="76" height="42" rx="6" />
         <path className="soft" d="M104 49c62 0 76 50 126 58M104 107h126M104 165c62 0 76-50 126-58" />
-        <circle cx="142" cy="58" r="6" fill="currentColor" />
+        <circle className="accent" cx="142" cy="58" r="6" fill="currentColor" />
         <path d="M48 42l18 13 18-13M48 42v17h36V42M49 101h34v17H61l-8 7 2-7h-6z" />
         <circle cx="66" cy="165" r="12" />
         <path d="M54 165h24m-12-12v24" />
@@ -109,7 +111,7 @@ const Fallback = ({ kind, drawing, label }: { kind?: ObjectKind; drawing?: React
         <circle cx="213" cy="42" r="7" />
         <path d="M202 53h21l4 23h-29zM202 77l-9 17m27-17l8 17M202 57l-18 9-10-8" />
         <ellipse cx="165" cy="50" rx="8" ry="12" transform="rotate(-40 165 50)" />
-        <circle cx="190" cy="90" r="5" />
+        <circle className="accent" cx="190" cy="90" r="5" fill="currentColor" />
       </>
     ),
     trading: (
@@ -118,19 +120,19 @@ const Fallback = ({ kind, drawing, label }: { kind?: ObjectKind; drawing?: React
         <path d="M161 176v18h38v-18m-60 22h82" />
         <path className="soft" d="M43 70h268M43 100h268M43 130h268M43 151h268" />
         {/* Candles stay inside the plot (y 44–140): rising in the accent, falling in ink; the caption is HTML below. */}
-        <path d="M62 98V131M55 108h14v16h-14zM109 89V130M102 102h14v20h-14zM170 86V108M163 95h14v22h-14zM218 80V102M211 86h14v11h-14zM55 163v-8h14v8m33 0v-11h14v11m54 0v-14h14v14m41 0v-18h14v18" />
         <path
-          className="ink"
-          d="M85 109V140M78 116h14v16h-14zM135 93V125M128 102h14v15h-14zM193 70V100M186 79h14v13h-14zM243 44V78M236 54h14v16h-14zM78 163v-6h14v6m36 0v-9h14v9m51 0v-11h14v11m43 0v-8h14v8"
+          className="accent"
+          d="M62 98V131M55 108h14v16h-14zM109 89V130M102 102h14v20h-14zM170 86V108M163 95h14v22h-14zM218 80V102M211 86h14v11h-14zM55 163v-8h14v8m33 0v-11h14v11m54 0v-14h14v14m41 0v-18h14v18"
         />
+        <path d="M85 109V140M78 116h14v16h-14zM135 93V125M128 102h14v15h-14zM193 70V100M186 79h14v13h-14zM243 44V78M236 54h14v16h-14zM78 163v-6h14v6m36 0v-9h14v9m51 0v-11h14v11m43 0v-8h14v8" />
       </>
     ),
     server: (
       <>
         <path d="M78 38h204v142H78zM96 58h168v26H96zM96 96h168v26H96zM96 134h168v26H96z" />
         <path className="soft" d="M114 66h112m-112 38h112m-112 38h112" />
-        <circle cx="246" cy="71" r="5" fill="currentColor" />
-        <circle cx="246" cy="109" r="5" fill="currentColor" />
+        <circle className="accent" cx="246" cy="71" r="5" fill="currentColor" />
+        <circle className="accent" cx="246" cy="109" r="5" fill="currentColor" />
         <path d="M58 28l20 10m204 0l20-10M58 190l20-10m204 0l20 10" />
       </>
     ),
@@ -138,16 +140,16 @@ const Fallback = ({ kind, drawing, label }: { kind?: ObjectKind; drawing?: React
       <>
         <path d="M34 46l96-24 100 28 96-24v142l-96 24-100-28-96 24zM130 22v142m100-114v142" />
         <path className="soft" d="M62 78l52 28m36 16l56-34m44 20l48 30" />
-        <path d="M62 78c36 30 68 18 88 44s70 18 100-14 48 30 48 30" />
-        <circle cx="62" cy="78" r="7" fill="currentColor" />
-        <circle cx="298" cy="138" r="7" fill="currentColor" />
+        <path className="accent" d="M62 78c36 30 68 18 88 44s70 18 100-14 48 30 48 30" />
+        <circle className="accent" cx="62" cy="78" r="7" fill="currentColor" />
+        <circle className="accent" cx="298" cy="138" r="7" fill="currentColor" />
       </>
     ),
     reading: (
       <>
         <path d="M34 52c54-20 102-16 146 8v132c-44-24-92-28-146-8zM326 52c-54-20-102-16-146 8v132c44-24 92-28 146-8z" />
         <path className="soft" d="M58 84h88m-88 24h96m-96 24h78m166-48h-88m88 24h-96m96 24h-78" />
-        <path d="M180 60v132" />
+        <path className="accent" d="M180 60v132" />
       </>
     ),
   };
@@ -163,7 +165,7 @@ const Fallback = ({ kind, drawing, label }: { kind?: ObjectKind; drawing?: React
         aria-hidden="true"
         fill="none"
         stroke="currentColor"
-        strokeWidth="3"
+        strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
       >
@@ -194,11 +196,11 @@ function ObjectStage({
   label,
   active = true,
   preload = false,
-  theme = "light",
+  theme,
   zoom = 1,
   controls = "full",
   surface = "styled",
-  placeholder = "none",
+  placeholder = "drawing",
 }: ObjectSceneProps & { zoom?: number }) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -326,7 +328,7 @@ export function ObjectScene(props: ObjectSceneProps) {
   const opener = useRef<HTMLButtonElement>(null);
   const controls = props.controls ?? "full";
   return (
-    <div className="uipack-object-frame" data-theme={props.theme ?? "light"} data-controls={controls}>
+    <div className="uipack-object-frame" data-theme={props.theme} data-controls={controls}>
       {controls === "full" && (
         <button ref={opener} type="button" className="uipack-object-open" onClick={() => setOpen(true)} title="Open canvas">
           <ControlIcon name="expand" />

@@ -45,7 +45,7 @@ export function Presenter({
 }: {
   slides: DeckSlide[];
   index: number;
-  theme: DeckTheme;
+  theme?: DeckTheme;
   stage: ReactNode;
   /** What the next press does: a build, a tour stop or the next slide. */
   cue?: string;

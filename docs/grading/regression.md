@@ -12,12 +12,12 @@ regression set is 3 briefs for each of 5 page types, with frozen facts, reused e
 | Deck slide | [1](regression/deck/brief-1.v1.json), [2](regression/deck/brief-2.v1.json), [3](regression/deck/brief-3.v1.json) |
 | Dashboard | [1](regression/dashboard/brief-1.v1.json), [2](regression/dashboard/brief-2.v1.json), [3](regression/dashboard/brief-3.v1.json) |
 | Diagram | [1](regression/diagram/brief-1.v1.json), [2](regression/diagram/brief-2.v1.json), [3](regression/diagram/brief-3.v1.json) |
-| UiPack's own docs, read by an agent ([how](agent-docs.md)) | [1](regression/agent-docs/brief-1.v2.json) (v2 since 2026-11-13: Blueprint is `flex`, coloured by a diagram theme), [2](regression/agent-docs/brief-2.v1.json), [3](regression/agent-docs/brief-3.v1.json), [4](regression/agent-docs/brief-4.v2.json) (v2 since 2026-11-10: dist/ is no longer committed) |
+| UiPack's own docs, read by an agent ([how](agent-docs.md)) | [1](regression/agent-docs/brief-1.v2.json) (v2 since 2026-11-13: Blueprint is `flex`, coloured by a diagram theme), [2](regression/agent-docs/brief-2.v2.json) (v2 since 2026-12-24: a missing value is chosen and reported), [3](regression/agent-docs/brief-3.v1.json), [4](regression/agent-docs/brief-4.v3.json) (v3 since 2026-12-24: page parts live in `uipack/ui`), [5](regression/agent-docs/brief-5.v1.json) (new on 2026-12-24: build a page from the quickstart alone) |
 
 Each brief names its product, audience, task, rubric, the facts to use (and no others), what it
 must include and what is out of scope. Render the brief JSON to `brief.md` when preparing a judge
 packet. Briefs are frozen once published: never edit a brief in place—a fact that turns out wrong
-makes a `.v2.json`, and rounds on v1 and v2 are not compared.
+makes a new version in a new file, and rounds on v1 and v2 are not compared.
 
 ## A round
 

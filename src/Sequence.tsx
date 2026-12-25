@@ -15,6 +15,7 @@ import { Cross } from "./Cross";
 import type { Point } from "./geometry";
 import { useFigureHover, hoverAttrs, type Flow } from "./hover";
 import { Label } from "./Label";
+import { labelVoice } from "./label-voice";
 import { Packet } from "./Packet";
 import { useFontFloor } from "./scale";
 
@@ -210,7 +211,7 @@ export interface NoteProps {
   y: number;
   w: number;
   h: number;
-  /** Mono caps title: "Budget", "Idempotent". */
+  /** Mono title in the style's label case: "Budget", "Idempotent". */
   title: string;
   lines?: string[];
   accent?: boolean;
@@ -238,13 +239,11 @@ export function Note({ x, y, w, h, title, lines = [], accent }: NoteProps) {
       <text
         x={x + 12}
         y={y + 20}
-        fontFamily="var(--uipack-mono)"
         fontSize={titleSize}
-        fontWeight={700}
-        letterSpacing=".06em"
         fill={accent ? "var(--uipack-accent-ink)" : "currentColor"}
+        {...labelVoice}
       >
-        {title.toUpperCase()}
+        {title}
       </text>
       {lines.map((t, i) => (
         <text

@@ -1,10 +1,10 @@
 # Contributing
 
-Recipes for the common additions to UiPack, with every file each one touches. Read [AGENTS.md](../AGENTS.md), [design direction](design-direction.md) and [component-first](component-first.md) first; this page is the file list, not the design rules. Where a list must be kept in step with another, a unit test names the one you missed.
+Recipes for the common additions to UiPack, with every file each one touches. Read [AGENTS.md](../AGENTS.md), [what belongs here](component-first.md) and [design direction](design-direction.md) first; this page is the file list, not the design rules. Where a list must be kept in step with another, a unit test names the one you missed.
 
 ## Built files
 
-`dist/` is built, never committed (gitignored). Run `npm run build` before the unit tests and typecheck, which read it; `npm run verify` runs `build`, `typecheck`, `lint`, and `test` together.
+In the development repository, `dist/` is built and gitignored; the public mirror (`ong6/uipack`) holds the built `dist/` files so npm can install a tag archive without running a build step. Inside the development repository, run `npm run build` before the unit tests and typecheck, which read `dist/`; `npm run verify` runs `build`, `typecheck`, `lint`, and `test` together. (The published `package.json` strips `scripts` and `devDependencies`.)
 
 ## The shape of an entry
 
@@ -15,7 +15,7 @@ Every package entry (`uipack`, `uipack/deck`, `uipack/article`…) has the same 
 | A barrel that lists every export by name (no `export *`) | `src/<entry>/index.ts` | `test/exports.test.tsx` (no name in two entries) |
 | A main component that renders on the server | the entry | `test/ssr.test.tsx` (node environment, no React warnings) |
 | CSS scoped under one root class (`.uipack-<entry>`), tokens on that class, no bare element rules | `src/<entry>/<entry>.css` | review & `test/no-hex.test.tsx` |
-| A doc with the import, the props table and the limits | `docs/<entry>.md`, indexed in `apps/ui/src/docs-manifest.ts`, and a row in the root README's Entries table | `files` ships `docs/`, `test/docs-links.test.tsx` |
+| A doc with the import, the props table and the limits | `docs/<entry>.md`, indexed in `apps/ui/src/docs-manifest.ts`, and a row in the root README | `files` ships `docs/`, `test/docs-links.test.tsx` |
 | A live showcase page or section in the docs site, registered in the catalog | `apps/ui/src/catalog.ts` | `apps/ui` typecheck & build |
 | Unit tests for the pure parts, SSR, and contracts | `test/<entry>.test.tsx` | `npm test` |
 
@@ -24,30 +24,13 @@ Shared building blocks, so a new part does not grow its own copy:
 - `src/env.ts`: `useIsoLayoutEffect` (SSR-safe layout effect), `usePrefersReducedMotion()` (the one reduced-motion subscription; a new part uses it rather than its own `matchMedia`), `prefersReducedMotion()` and `onReducedMotionChange()` for code outside React, `REDUCED_MOTION_QUERY`, `useLatest`, `useHydrated`, and `keepFocusedInView` (onFocus for a horizontally scrolling row, so a focused item and its ring are never half hidden).
 - `src/zoom-math.ts`: the fixed-point zoom (`zoomFrame`, `zoomSamples`, `easeInOutCubic`, `smoothstep`).
 - `src/presets/shared.tsx`: `textPx`, `fits`, `fit` and `nodeWidthFor`, the text-width estimates presets size boxes with.
-- Prop names: `theme` (`"light" | "dark"`; omitted, follow an ancestor's `data-theme`), `motion` (`"auto" | "none"`), `interactive` (`false` renders one still frame: thumbnails), `alt` (the accessible description), `number` (the figure number), `className`. Use these names for the same ideas.
+- Prop names: `theme` (`"light" | "dark"`; omitted, follow the nearest [theme host](theming.md#light-and-dark), and never default it to `"light"`), `motion` (`"auto" | "none"`), `interactive` (`false` renders one still frame: thumbnails), `alt` (the accessible description), `number` (the figure number), `className`. Use these names for the same ideas.
 
 ## A new visual style
 
-Each website has one spec ([how to write one](specs/README.md)); Technical is the package's default look
-(the docs site's own spec extends it); Motion is the second implemented style ([its spec](specs/motion.md)). UiPack renders another site's look by adding one value set in
-`src/styles`, registering it in `uiStyles`, and testing it. The full recipe, with every file and
-test, is in [Building a style from a spec](specs/README.md#building-a-style-from-a-spec); the contract is
-[docs/system/style.md](system/style.md#the-role-contract). In short:
-
-1. **The value set**: `src/styles/<id>.css`, one `[data-ui-style="<id>"]` block inside
-   `@layer uipack.tokens` that sets every role (`test/style-values.ts` lists them;
-   `test/style-roles.test.tsx` fails on a missing one), ornament slots and treatment roles
-   included. Never edit Technical's values to get a look; add a component only for a new part.
-2. **Faces**, if the style brings one: a latin-subset woff2 in `src/styles/fonts/` with its OFL
-   licence, and an `@font-face` (`font-display: swap`) with a metric-matched `… Fallback` face in
-   `src/styles/fonts.css`.
-3. **Register it**: `styleFiles` in `scripts/css-bundles.ts`, `UiStyleId` and `uiStyles` in
-   `src/style.ts` (summary, fonts, the face to preload, its opt-in `prefers` order and `layout`),
-   `STYLE_FILES` in `test/style-values.ts`.
-4. **Test it**: role completeness and contrast in both themes (`test/style-roles.test.tsx`), no hex
-   outside `src/styles` (`test/no-hex.test.tsx`), label fit with the new faces (`test/geometry.test.tsx`,
-   `test/charts.test.tsx`), and screenshots at 1440 and 390 in both themes, inspected by eye.
-5. Mark the spec implemented, add the style to `docs/system/style.md`, then run `npm run verify`.
+Rarely the right answer: a site's brand is five [inputs](theming.md#inputs) and a few role overrides in its own CSS.
+A style is for a look the inputs can't reach and that UiPack itself must render. The steps, files and tests are in
+[building a style from a spec](specs/README.md#building-a-style-from-a-spec).
 
 ## A new docs-site page
 
@@ -88,24 +71,31 @@ Two entries draw slides. New slide work goes in `uipack/deck`; `uipack/presentat
 5. Document it in the parts table of `docs/deck-consulting.md` (or `docs/deck.md`), and use it on a slide of an example deck.
 6. Run `npm run verify` and `npm run check:deck -- <deck.tsx>`.
 
-## A new web part
+## A new page part
 
-For a site page part (a stat strip, a product surface, a closing block) built in site CSS on top of `uipack/styles.css` roles. A significant visual follows [component-first](component-first.md) first.
+For `uipack/ui`. It belongs here once a second site needs it ([component first](component-first.md)); until then it
+lives in the site.
 
-1. The part: read only `var(--ui-*)` roles and site tokens; no hex literal (`test/no-hex.test.tsx`). Anything a style should draw differently is a treatment role ([style contract](system/style.md), "Treatment roles"), never a new layout per style.
-2. Styles scoped to the site surface, with the interaction polish in [design direction](design-direction.md#interaction-polish-the-standard-for-every-new-part-figure-and-page), a real 390px layout and 44px targets.
-3. Add unit tests including the server render (`test/ssr.test.tsx`).
-4. Document any rule changes in [web principles](web-principles.md).
-5. Run `npm run verify`.
+1. The part: `src/ui/`, exported by name from `src/ui/index.ts`. It reads only roles, renders on the server, and
+   carries `"use client"` only if it needs the browser. Content, links and sites arrive as props; a framework's link
+   component arrives as `linkAs`. If plain HTML with a class would do, add the class to `base.css` instead.
+2. Styles in the entry's stylesheet, scoped to the part's own class. No hex (`test/no-hex.test.tsx`), no
+   `color-scheme`, sizes from the [scales](theming.md#scales).
+3. The finish in [design direction](design-direction.md#interaction-polish-the-standard-for-every-new-part-figure-and-page),
+   an authored form at 390, and 44px touch targets.
+4. Tests: its markup, its keyboard use, and a server render (`test/ssr.test.tsx`).
+5. Docs: its props and one example in [ui.md](ui.md). Add it to the [quickstart](agents/quickstart.md) only if an
+   ordinary page needs it, since that page has a size limit.
+6. Move every site that had its own copy, then run `npm run verify`.
 
 ## A new figure pattern
 
-The diagrams page shows each pattern once, simplest first. Add one the first time a published figure (notes, homepage) uses a pattern the page does not show.
+The diagrams page shows each pattern once, simplest first. Add one the first time a published figure uses a pattern the page does not show. The published figure itself stays in its site; what moves here is the neutral pattern and any mark it shares.
 
 1. The figure: `apps/ui/src/figures/<pattern>.tsx`, a `Figure` built from library parts, with a wide drawing and an authored `narrow` drawing below 720px, neutral content (no real systems), and `controls={false}` if nothing moves.
 2. Register the figure in `apps/ui/src/figure-rows.ts` (and `apps/ui/src/figures/index.tsx`) with an `intro` that starts "Use when…" and names the parts it is built from, placed by complexity.
 3. If the figure needs a mark that published figures share (as `Wall` and `Cross` were), promote it to `src/` with a test and a line in [docs/figure-api.md](figure-api.md#parts) instead of drawing it locally, then run `npm run verify`. Candidates still drawn locally are listed at the end of this page.
-4. Check geometry invariants (`test/geometry.test.tsx`) and inspect at 1440 and 390: arrowheads clear of nodes, packets clear of heads, text inside node boxes, the 11px text floor, and no motion controls on a still figure.
+4. Inspect at 1440 and 390: arrowheads clear of nodes, packets clear of heads, text inside node boxes, the 11px text floor, and no motion controls on a still figure.
 
 ## A new package entry
 
@@ -114,7 +104,7 @@ The diagrams page shows each pattern once, simplest first. Add one the first tim
 3. `package.json` `exports`: `"./<entry>": { "types": "./dist/types/<entry>/index.d.ts", "development": "./src/<entry>/index.ts", "default": "./dist/<entry>.js" }`, with `types` first (TypeScript takes the first condition that matches). There is no `require` condition: the package is ES modules only.
 4. If it has styles: a line in `scripts/css-bundles.ts` (`{ out: "<entry>.css", ...withStyles(...) }`) and `"./<entry>.css": "./dist/<entry>.css"` in `exports`. `test/package.test.tsx` fails until `scripts/entries.ts`, `scripts/css-bundles.ts`, and `package.json` `exports` agree.
 5. Keep heavy dependencies out of the default entry: Three.js stays behind an optional, lazy entry (`uipack/objects`). A heavy dependency an entry needs goes in `peerDependencies` in `package.json` and in `peerDependenciesMeta` with `{ "optional": true }` (so consumers who skip the entry never install it).
-6. Docs: `docs/<entry>.md` (shipped via `docs` in `files`), a page in `apps/ui/src/docs-manifest.ts`, a row in the root README's Entries table, and a line in `src/README.md`.
+6. Docs: `docs/<entry>.md` (shipped via `docs` in `files`), a page in `apps/ui/src/docs-manifest.ts`, a row in the root README and in [docs/README.md](README.md#parts), and a line in `src/README.md`.
 7. Run `npm run verify` and `node scripts/load-entries.mjs` (imports every built entry and resolves every file export).
 
 ## Formatting & linting

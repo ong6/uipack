@@ -155,53 +155,86 @@ export interface PolyhedronSpec {
   dots?: boolean;
 }
 
+/** The slide's own padding (deck.css .uipack-deck-slide): the words sit inside it, the solids outside. */
+export const SLIDE_MARGINS = { top: 112, right: 144, bottom: 88, left: 144 } as const;
+export type Margins = { top: number; right: number; bottom: number; left: number };
+
+/** How far a solid drifts from its home (`poseAt`), canvas pixels each way. */
+export const DRIFT = { x: 26, y: 18 } as const;
+/** Clear air kept between a solid at the end of its drift and the words. */
+const GAP = 8;
+
 /**
- * A scattered field of solids round the canvas edges, off the centre where a slide's words sit:
- * one bolder icosahedron with accent vertices (top right), one accent wireframe (low left), two
- * large faint ones half off an edge, and the rest small and faint.
+ * A scattered field of solids in the canvas margins, never over a slide's words: each one's circle,
+ * its drift and a little air stay outside the box `margins` leaves, and what does not fit runs off
+ * the canvas edge. One bolder icosahedron with accent vertices (the top right corner), one accent
+ * wireframe (low left), two large faint ones mostly off either side, and the rest small and faint,
+ * kept apart from one another.
  */
-export function scatter(count: number, seed = 1, width = 1920, height = 1080): PolyhedronSpec[] {
+export function scatter(
+  count: number,
+  seed = 1,
+  width = 1920,
+  height = 1080,
+  margins: Margins = SLIDE_MARGINS,
+): PolyhedronSpec[] {
   const rand = seeded(seed);
   const pick = () => SOLID_NAMES[Math.floor(rand() * SOLID_NAMES.length)];
+  // A centre in one margin, as close to the words as its size allows. `along` runs down a side
+  // margin, or across the top or bottom one.
+  const beside = (side: "left" | "right", size: number, along: number) => {
+    const reach = size + DRIFT.x + GAP;
+    return { x: side === "left" ? margins.left - reach : width - margins.right + reach, y: along * height };
+  };
+  const over = (side: "top" | "bottom", size: number, along: number) => {
+    const reach = size + DRIFT.y + GAP;
+    return { x: along * width, y: side === "top" ? margins.top - reach : height - margins.bottom + reach };
+  };
   const out: PolyhedronSpec[] = [];
   for (let i = 0; i < count; i++) {
     if (i === 0) {
-      // The bolder one, its near vertices in the accent: top right, clear of the headline.
+      // The bolder one, its near vertices in the accent. A corner has both margins to give, so it
+      // sits on the diagonal, its distance from the words' corner covering the drift both ways.
+      const size = 64 + rand() * 12;
+      const reach = (size + Math.hypot(DRIFT.x, DRIFT.y) + GAP) * Math.SQRT1_2;
       out.push({
         solid: "icosahedron",
-        x: width * (0.8 + rand() * 0.08),
-        y: height * (0.16 + rand() * 0.1),
-        size: 84 + rand() * 20,
+        x: width - margins.right + reach,
+        y: margins.top - reach,
+        size,
         tone: "ink",
         dots: true,
       });
     } else if (i === 1) {
       // The accent wireframe: low on the left.
-      out.push({
-        solid: pick(),
-        x: width * (0.04 + rand() * 0.08),
-        y: height * (0.76 + rand() * 0.1),
-        size: 64 + rand() * 22,
-        tone: "accent",
-      });
+      const size = 58 + rand() * 18;
+      out.push({ solid: pick(), ...beside("left", size, 0.72 + rand() * 0.14), size, tone: "accent" });
     } else if (i < 4) {
-      // Two large faint solids, half off an edge.
+      // Two large faint solids, mostly off the canvas: mid right and upper left.
       const right = i === 2;
-      out.push({
-        solid: pick(),
-        x: right ? width * (0.97 + rand() * 0.04) : width * (0.18 + rand() * 0.5),
-        y: right ? height * (0.4 + rand() * 0.3) : height * (0.98 + rand() * 0.04),
-        size: 170 + rand() * 70,
-        tone: "faint",
-      });
+      const size = 120 + rand() * 50;
+      const along = right ? 0.42 + rand() * 0.26 : 0.2 + rand() * 0.2;
+      out.push({ solid: pick(), ...beside(right ? "right" : "left", size, along), size, tone: "faint" });
     } else {
-      // The rest small and faint, in a band round the edges.
-      const band = i % 4;
-      const along = rand();
-      const into = 0.03 + rand() * 0.14;
-      const x = band === 0 ? into * width : band === 1 ? width - into * width : along * width;
-      const y = band === 2 ? into * height : band === 3 ? height - into * height : along * height;
-      out.push({ solid: pick(), x, y, size: 28 + rand() * 38, tone: "faint" });
+      // The rest small and faint, taking the four margins in turn. The first of a few tries that
+      // touches no other solid wins; in a crowded margin, the one with the most air.
+      const solid = pick();
+      const size = 28 + rand() * 38;
+      const place = () => {
+        const along = 0.04 + rand() * 0.92;
+        const side = i % 4;
+        if (side === 0) return over("bottom", size, along);
+        if (side === 1) return over("top", size, along);
+        return beside(side === 2 ? "right" : "left", size, along);
+      };
+      const air = (at: { x: number; y: number }) =>
+        Math.min(...out.map((other) => Math.hypot(other.x - at.x, other.y - at.y) - other.size - size));
+      let best = place();
+      for (let tries = 0; tries < 12 && air(best) < 2 * DRIFT.x; tries++) {
+        const next = place();
+        if (air(next) > air(best)) best = next;
+      }
+      out.push({ solid, ...best, size, tone: "faint" });
     }
   }
   return out;
@@ -219,7 +252,7 @@ export function poseAt(spec: PolyhedronSpec, index: number, t: number) {
     rx: 0.6 + k * 0.7 + t * speed * 0.8 * dir,
     ry: 0.3 + k * 1.1 + t * speed * dir,
     rz: k * 0.4 + t * speed * 0.35,
-    x: spec.x + Math.sin(t * 0.07 + k) * 26,
-    y: spec.y + Math.cos(t * 0.05 + k * 1.7) * 18,
+    x: spec.x + Math.sin(t * 0.07 + k) * DRIFT.x,
+    y: spec.y + Math.cos(t * 0.05 + k * 1.7) * DRIFT.y,
   };
 }

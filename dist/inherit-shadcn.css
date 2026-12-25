@@ -1,0 +1,127 @@
+/* uipack/inherit-shadcn.css: the pack's figures, charts and parts in the look your shadcn/ui app
+   already has. The roles are filled from the app's variables (--background, --primary, --radius),
+   light and dark, so nothing in the app changes.
+
+   Paste into globals.css, with a line for each set of parts you use:
+
+     @import "tailwindcss";
+     @import "uipack/inherit-shadcn.css";
+     @import "uipack/parts/base.css" layer(components);
+     @import "uipack/parts/ui.css" layer(components);
+     @import "uipack/parts/theme.css" layer(components);
+
+   Import nothing of the pack's from JavaScript.
+
+   Needs the variables as whole colours, as shadcn writes them for Tailwind v4 (oklch(...) or #hex),
+   not the older bare "0 0% 100%" triplets. Flow hues, signed values and warnings keep the pack's own
+   colours, because their meaning is fixed. Faces come from --font-sans and --font-mono, or from
+   next/font's Geist variables; if yours are named another way, say so:
+
+     :root { --ui-font-text: var(--font-inter); --ui-font-label: var(--font-code); }
+
+   The other way round, the app in the pack's look, is uipack/shadcn.css. Use one of the two, never
+   both: each reads what the other writes. Leave out uipack/tailwind.css and the brand as well, because
+   here the app's own colours and faces are the source. */
+
+/* Tailwind's own layer order, so either import can come first. */
+@layer theme, base, components, utilities;
+@import "./styles.css";
+
+@layer uipack.brand {
+  /* The root and every theme inside it, because .dark changes the variables there. A part that names
+     its own style keeps it. */
+  :root,
+  :is(.dark, .light, [data-theme="dark"], [data-theme="light"], [data-ui-theme]):where(
+    :not([data-ui-style], [data-ui-style]:not(:root) *)
+  ) {
+    --ui-paper: var(--background);
+    --ui-surface: var(--card, var(--background));
+    --ui-surface-raised: var(--popover, var(--background));
+    --ui-surface-2: var(--muted);
+    --ui-ink: var(--foreground);
+    --ui-ink-2: color-mix(in oklab, var(--foreground) 78%, var(--background));
+    /* shadcn's muted text is just under 4.5:1 on its own muted ground; a little ink fixes that. */
+    --ui-ink-3: color-mix(in oklab, var(--muted-foreground) 85%, var(--foreground));
+    --ui-ink-disabled: color-mix(in oklab, var(--foreground) 40%, var(--muted));
+    --ui-line: var(--border);
+    --ui-line-soft: color-mix(in oklab, var(--border) 60%, transparent);
+    --ui-line-solid: color-mix(in oklab, var(--foreground) 16%, var(--background));
+    --ui-accent: var(--primary);
+    --ui-accent-stroke: var(--primary);
+    --ui-on-accent: var(--primary-foreground);
+    --ui-accent-fill: var(--primary);
+    --ui-on-accent-fill: var(--primary-foreground);
+    --ui-alert: var(--destructive);
+    --ui-data-context: color-mix(in oklab, var(--muted-foreground) 80%, var(--background));
+    --ui-data-4: var(--muted-foreground);
+    --ui-on-data-1: var(--background);
+    --ui-on-data-2: var(--primary-foreground);
+    --ui-on-data-4: var(--background);
+
+    /* The inverse is the app's own foreground, in both themes. */
+    --ui-inv-paper: var(--foreground);
+    --ui-inv-surface: color-mix(in oklab, var(--foreground) 91%, var(--background));
+    --ui-inv-ink: var(--background);
+    --ui-inv-ink-2: color-mix(in oklab, var(--background) 76%, var(--foreground));
+    --ui-inv-line: color-mix(in oklab, var(--background) 28%, var(--foreground));
+    --ui-inv-accent: var(--background);
+    --ui-band-fill: light-dark(var(--foreground), color-mix(in oklab, var(--background) 82%, black));
+    --ui-band-ink: light-dark(var(--background), var(--foreground));
+    --ui-band-ink-2: light-dark(
+      color-mix(in oklab, var(--background) 76%, var(--foreground)),
+      color-mix(in oklab, var(--foreground) 76%, var(--background))
+    );
+    --ui-band-cta: light-dark(var(--background), var(--primary));
+    --ui-on-band-cta: light-dark(var(--foreground), var(--primary-foreground));
+    --ui-shade--light: var(--foreground);
+    --ui-shade--dark: #000000;
+    /* Halves a derived role still reads: a headline's key phrase, a full-screen deck's backdrop. */
+    --ui-em-color--light: var(--foreground);
+    --ui-em-line--light: var(--primary);
+    --ui-paper--dark: #000000;
+  }
+
+  /* The app's primary as text and lines: the same hue, dark enough in light and light enough in
+     dark. A neutral shadcn primary is already both. */
+  @supports (color: oklch(from red min(l, 0.5) calc(c * 0.5) h)) {
+    :root,
+    :is(.dark, .light, [data-theme="dark"], [data-theme="light"], [data-ui-theme]):where(
+      :not([data-ui-style], [data-ui-style]:not(:root) *)
+    ) {
+      --ui-accent: light-dark(
+        oklch(from var(--primary) min(l, 0.47) min(c, calc(c * 1.2 * min(l, 0.47) / max(l, 0.01))) h),
+        oklch(from var(--primary) max(l, 0.8) min(c, 0.13) h)
+      );
+      --ui-accent-stroke: light-dark(
+        oklch(from var(--primary) min(l, 0.6) min(c, calc(c * 1.2 * min(l, 0.6) / max(l, 0.01))) h),
+        oklch(from var(--primary) max(l, 0.8) min(c, 0.13) h)
+      );
+      --ui-on-accent: light-dark(white, black);
+      --ui-on-data-2: light-dark(white, black);
+    }
+  }
+
+  :root {
+    --ui-font-text: var(--font-sans, var(--font-geist-sans, ui-sans-serif, system-ui, sans-serif));
+    --ui-font-label: var(--font-mono, var(--font-geist-mono, ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace));
+    --ui-font-display: var(--ui-font-text);
+    --ui-font-heading: var(--ui-font-text);
+    --ui-slide-font-display: var(--ui-font-text);
+    --ui-slide-font-text: var(--ui-font-text);
+    --ui-slide-font-label: var(--ui-font-label);
+    --ui-display-weight: 600;
+    --ui-display-tracking: -0.02em;
+    --ui-slide-display-tracking: -0.02em;
+    --ui-label-weight: 500;
+    --ui-label-tracking: 0;
+    --ui-label-case: none;
+    --ui-radius: var(--radius, 0.5rem);
+    --ui-radius-sm: max(0px, calc(var(--radius, 0.5rem) - 2px));
+    --ui-radius-xs: max(0px, calc(var(--radius, 0.5rem) - 4px));
+    --ui-radius-pill: 999px;
+    --ui-node-radius: min(12px, var(--radius, 0.5rem));
+    --ui-canvas-pattern: radial-gradient(color-mix(in srgb, currentColor 12%, transparent) 1px, transparent 1.2px) 0 0 / 16px 16px;
+    --ui-backdrop: none;
+    --ui-backdrop-mask: none;
+  }
+}

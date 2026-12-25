@@ -8,7 +8,7 @@
   "audience": "A fresh agent with no prior context, starting from README.md and AGENTS.md",
   "task": "The owner asks for a pricing section on the junxiong.dev homepage. Without writing code, say what you would read, how the pricing section should be built with UiPack, where its colours and faces come from, what blocks you before building, and how you would check the result.",
   "facts": [
-    "The site is junxiong.dev (apps/homepage in ong6/junxiong-web)",
+    "The site is junxiong.dev (the owner's personal site)",
     "The section shows plans with prices",
     "The owner has not said which colours to use"
   ],

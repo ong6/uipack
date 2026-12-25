@@ -10,7 +10,7 @@ import { ObjectScene, objectScenes } from "uipack/objects";
 import "uipack/objects.css";
 
 <div style={{ height: 420 }}>
-  <ObjectScene kind="travel" label="Travel" theme="light" active />
+  <ObjectScene kind="travel" label="Travel" active />
 </div>;
 ```
 
@@ -23,21 +23,29 @@ Every 3D subject in the one style, ink line art, on the page: each held on its f
 Every scene is one clean physical object per subject, floating on the page, drawn as a line
 drawing: unlit faces in the page's paper tone, a constant 2px ink silhouette round every part, 1px
 crease lines on hard edges, and one accent part per subject. In dark mode the lines are light and
-the faces sit on a slightly lifted ground. There are no lights, environment maps, shadow maps,
+three quarters as wide, since light lines read heavier on a dark ground, and the faces take the page's raised surface. There are no lights, environment maps, shadow maps,
 transmission, clearcoat or post-processing; a faint ink ellipse grounds a part where it meets the
 table. The owner chose it on 2026-11-15 from five prototype treatments of the Studio subjects ("lets
 do the ink line art… lock in one for our main design"), and it is the 3D style for anything 3D.
 
-**Colours come from the page.** A scene reads three roles on its stage, at mount and again whenever
-the theme changes: `--object-paper` (the faces; `--ui-surface` on the styled stage, `--ui-paper` on
-`surface="page"`), `--object-ink` (the lines; `--ui-ink`) and `--object-accent` (the accent part;
-`--ui-accent`). A site that sets its roles gets its own paper, ink and accent with no prop; a site
-that keeps its colours elsewhere points the three stage variables at them:
+**Colours come from the page.** A scene reads four variables on its stage, at mount and again whenever
+the theme changes:
+
+| Variable | Paints | Default |
+| --- | --- | --- |
+| `--object-paper` | The faces on a light page | `--ui-surface` on the styled stage, `--ui-paper` on `surface="page"` |
+| `--object-face` | The faces on a dark page | `--ui-surface-raised` |
+| `--object-ink` | The lines | `--ui-ink` |
+| `--object-accent` | The one accent part | `--ui-accent` |
+
+A site that sets its roles gets its own colours with no prop. A site that keeps its colours elsewhere points the
+variables at them:
 
 ```css
 .uipack-object,
 :root .uipack-object[data-theme] {
   --object-paper: var(--site-page-bg);
+  --object-face: var(--site-raised-bg);
   --object-ink: var(--site-page-text);
   --object-accent: var(--site-brand-solid);
 }
@@ -71,10 +79,10 @@ built in code; there is no model file, texture download or font dependency.
 | `kind` | — | The built-in subject. Pass `kind` or `subject`. |
 | `subject` | — | A subject the site builds itself ([a site's own subject](#a-sites-own-subject)); it takes precedence over `kind`. |
 | `label` | — | The accessible name; the fallback drawing is "`label` illustration". |
-| `placeholder` | `"none"` | What stands in where the scene has not painted. `"none"`: nothing, so no picture is swapped for the scene, and the 2D drawing shows only when the scene cannot be drawn (no WebGL, a lost context, scripting off). `"drawing"`: the drawing shows until the scene paints, for a tile that never mounts one (`active={false}` with no `preload`). |
-| `active` | `true` | Plays. `false` holds no WebGL renderer and loads no Three.js; with `placeholder="drawing"` it shows the labelled SVG drawing. |
+| `placeholder` | `"drawing"` | What stands in where the scene has not painted. `"drawing"`: the still 2D line drawing, which the scene fades in over; a tile that never mounts a scene (`active={false}` with no `preload`) keeps it. `"none"`: nothing until the scene paints. Either way the drawing shows when the scene cannot be drawn (no WebGL, a lost context, scripting off). |
+| `active` | `true` | Plays. `false` holds no WebGL renderer and loads no Three.js, and shows the labelled drawing. |
 | `preload` | `false` | Builds the scene and paints its first frame while not `active`, and keeps it when `active` goes false. |
-| `theme` | `"light"` | The colour theme the stage resolves its roles in; a change recolours in place. |
+| `theme` | follows the page | Holds the stage in `"light"` or `"dark"`; a change recolours in place. |
 | `controls` | `"full"` | `"playback"` keeps Pause/Resume/Replay and drops Open canvas, for compact embeds. |
 | `surface` | `"styled"` | `"page"` makes the stage transparent: the page shows behind the drawing and the faces take `--ui-paper`. |
 
@@ -111,9 +119,8 @@ The canvas reports what it drew for tests and reviews: `data-renderer` (`webgl` 
 ## Budgets
 
 These run as small cards, in slides, on phones and on CI's software WebGL (Mesa llvmpipe).
-`e2e/ink.spec.ts` holds every subject, in both themes at 390 and 1440, under 100 draw calls,
-100,000 triangles and 10 shader programs at rest, and the heaviest subject (server) over 15 paints a
-second at 390 (13 on CI) under its 30 cap.
+Every subject stays under 100 draw calls, 100,000 triangles and 10 shader programs at rest, in both themes at
+390 and 1440, and the heaviest (server) paints at least 15 times a second at 390.
 
 Measured on an Apple Silicon laptop (Chrome, ANGLE Metal) at 573 × 558 with a cold shader cache, against the
 photographic Studio the style replaced:
@@ -134,8 +141,9 @@ include the silhouette pass, which draws each part's geometry a second time.
 ## A site's own subject
 
 For a subject uipack does not have, a site passes `subject` instead of `kind`: an `id`, a `build`
-function and, optionally, the fallback `drawing` (SVG children in the same 360 × 214 frame). The
-builder stays in the site; when a second site needs the subject, it moves into uipack as a kind
+function and, optionally, a `drawing`: SVG children in the same 360 × 214 frame, shown until the scene paints and
+whenever it can't. Its lines take the ink colour; give a faint line `className="soft"` and the one accent part
+`className="accent"`. The builder stays in the site; when a second site needs the subject, it moves into uipack as a kind
 (decided 2026-11-19).
 
 ```tsx
@@ -156,7 +164,12 @@ const coffee: ObjectSceneSubject = {
     };
     return root;
   },
-  drawing: <path d="M128 70h88l-6 98h-76z" />,
+  drawing: (
+    <>
+      <path d="M128 70h88l-6 98h-76z" />
+      <path className="accent" d="M116 176h112" />
+    </>
+  ),
 };
 
 <ObjectScene subject={coffee} label="Coffee" />;
@@ -167,9 +180,8 @@ A subject built outside uipack, which imports no three, drawn and played by Obje
 ```
 
 - **The site owns no renderer.** `build` is handed the Three.js module uipack loaded (`{ THREE }`),
-  so the site imports no `three` (not even its types) and draws no canvas: it passes a
-  no-local-renderer check such as junxiong.dev's `scripts/check-ui-ownership.mjs`. That check also
-  blocks `three/addons`, so a builder uses core Three.js only.
+  so the site imports no `three` (not even its types) and draws no canvas: a builder uses core
+  Three.js only, never `three/addons`.
 - **Same contract as a built-in subject.** The group follows the [role contract and recipe in
   LOOK.md](../src/objects/LOOK.md#adding-a-subject): every mesh tagged with `userData.inkRole`, one
   accent part, sitting on `y = -1`, motion in `userData.animate(ms)` with `loopDuration` (or a
@@ -177,8 +189,8 @@ A subject built outside uipack, which imports no three, drawn and played by Obje
   in the page's colours like every subject; there is no other look.
 - **Same lifecycle.** `active`, `preload`, the one-at-a-time build queue, the off-screen and
   hidden-tab pause, reduced motion, recolouring on a theme change, the labelled fallback on context
-  loss or no WebGL, and disposal on unmount all work as for a `kind`. Without `drawing` the fallback
-  is the label alone.
+  loss or no WebGL, and disposal on unmount all work as for a `kind`. Without `drawing` the label stands
+  alone.
 - **Identity is the `id`.** The builder is read when the scene builds, so a new `subject` object or
   an inline `build` on every render never rebuilds the scene; a new `id` does. The stage's
   `data-kind` is the `id` and the canvas reports `data-subject="site"`.

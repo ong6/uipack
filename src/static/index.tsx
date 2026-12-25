@@ -8,11 +8,13 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { FigureScaleProvider, DEFAULT_RENDER_WIDTH, fontFloor } from "../scale";
 import { FigureMotionContext, type FigureMotion } from "../context";
 import type { FigureProps } from "../Figure";
+import type { SignatureSite } from "../FigureSignature";
 import type { LegendItem } from "../Legend";
 import type { FigureMeta, PresetFigureProps } from "../presets/shared";
 import { Token, TOKEN_SHAPE } from "../tokens";
 import { isDiagramTheme, type DiagramCanvas, type DiagramMode, type DiagramThemeInput } from "../diagram-theme";
 import { inlineVars, resolvePalette } from "./palette";
+import { staticSignature } from "./signature";
 import { wrapText } from "./wrap";
 
 export type StaticTheme = "light" | "dark";
@@ -26,6 +28,7 @@ export interface Palette {
   "surface-raised": string;
   grid: string;
   border: string;
+  /** Accent as a line or a mark. */
   accent: string;
   /** Accent as text (Node, Label, Badge, Outcome words). Default the accent. */
   "accent-ink": string;
@@ -71,18 +74,25 @@ export interface StaticOptions {
   minFont?: number;
   /** Paint the canvas background (and the dotted grid). False leaves it transparent so the page shows through. */
   background?: boolean;
+  /**
+   * Sign the drawing with a small mark and a site's address, at the right of a strip added under it.
+   * At the width the file is shown at, the strip is 40 CSS px tall, or 28 with neither `frame` nor
+   * `background`. A link where a page inlines the file. Default none. The object `FigureSignature` takes.
+   */
+  signature?: SignatureSite;
 }
 
 /**
- * The drafting-film grid as an SVG pattern: 12px minor hairlines at 5% ink, 60px major at 12%, the
- * same ground src/theme.css paints behind a live figure. Anchored to the canvas's top-left corner.
+ * The drafting-film grid as an SVG pattern: 12px minor hairlines at 3% ink, 60px major at 6%, the
+ * ground Technical paints behind a live figure (--ui-canvas-pattern). Anchored to the canvas's
+ * top-left corner and, as there, pulled back 1px: a line is the last unit of its tile.
  */
 function draftingGrid(id: string, ink: string, y: number) {
   const line = (size: number, opacity: number) =>
-    `<path d="M ${size} 0 V ${size} M 0 ${size} H ${size}" fill="none" stroke="${ink}" stroke-opacity="${opacity}" stroke-width="1"/>`;
+    `<path d="M ${size - 0.5} 0 V ${size} M 0 ${size - 0.5} H ${size}" fill="none" stroke="${ink}" stroke-opacity="${opacity}" stroke-width="1"/>`;
   return (
-    `<pattern id="${id}-minor" width="12" height="12" patternUnits="userSpaceOnUse">${line(12, 0.05)}</pattern>` +
-    `<pattern id="${id}" width="60" height="60" patternUnits="userSpaceOnUse" y="${y}"><rect width="60" height="60" fill="url(#${id}-minor)"/>${line(60, 0.12)}</pattern>`
+    `<pattern id="${id}-minor" width="12" height="12" patternUnits="userSpaceOnUse">${line(12, 0.03)}</pattern>` +
+    `<pattern id="${id}" width="60" height="60" patternUnits="userSpaceOnUse" y="${y}"><rect width="60" height="60" fill="url(#${id}-minor)"/>${line(60, 0.06)}</pattern>`
   );
 }
 
@@ -135,6 +145,18 @@ function svgMarkup(children: ReactNode): string {
 }
 
 /**
+ * The label case written into the words: many places that show SVG files know no `text-transform`,
+ * and a page that inlines one reads its text. Character references (`&amp;`) stay as they are.
+ */
+function bakeCase(markup: string): string {
+  return markup.replace(
+    /(<text\b[^>]*?) style="text-transform:uppercase"([^>]*>)([^<]*)/g,
+    (_, open: string, rest: string, words: string) =>
+      open + rest + words.replace(/&[^;\s]+;|[^&]+/g, (run) => (run.startsWith("&") ? run : run.toUpperCase())),
+  );
+}
+
+/**
  * Render a Figure element (what a preset returns) or a bare {children, viewBox}
  * to an SVG string. The result needs no CSS, no JavaScript and no fonts from
  * the page; drop it in an <img>, a README or a slide.
@@ -153,6 +175,7 @@ export function renderStatic(input: ReactElement<FigureProps> | StaticFigure, op
   const frame = opts.frame ?? true;
   const paint = opts.background ?? true;
   const [vx, vy, vw, vh] = fig.viewBox.split(/\s+/).map(Number);
+  const shownAt = opts.width ?? DEFAULT_RENDER_WIDTH;
 
   const ctx: FigureMotion = {
     playing: motion,
@@ -167,14 +190,16 @@ export function renderStatic(input: ReactElement<FigureProps> | StaticFigure, op
   g.__UIPACK_PRERENDER__ = motion;
   let drawing: string;
   try {
-    const floor = fontFloor(vw, opts.width ?? DEFAULT_RENDER_WIDTH, opts.minFont ?? 11);
-    drawing = inlineVars(
-      svgMarkup(
-        <FigureMotionContext.Provider value={ctx}>
-          <FigureScaleProvider floor={floor}>{fig.children}</FigureScaleProvider>
-        </FigureMotionContext.Provider>,
+    const floor = fontFloor(vw, shownAt, opts.minFont ?? 11);
+    drawing = bakeCase(
+      inlineVars(
+        svgMarkup(
+          <FigureMotionContext.Provider value={ctx}>
+            <FigureScaleProvider floor={floor}>{fig.children}</FigureScaleProvider>
+          </FigureMotionContext.Provider>,
+        ),
+        p,
       ),
-      p,
     );
   } finally {
     g.__UIPACK_PRERENDER__ = prev;
@@ -191,7 +216,7 @@ export function renderStatic(input: ReactElement<FigureProps> | StaticFigure, op
     if (eyebrow) {
       hy += 11;
       head.push(
-        `<text x="${pad}" y="${hy}" font-family="${p.mono}" font-size="11" font-weight="700" letter-spacing=".08em" fill="${p.fg}">${esc(eyebrow.toUpperCase())}</text>`,
+        `<text x="${pad}" y="${hy}" font-family="${p.mono}" font-size="11" font-weight="500" letter-spacing=".06em" fill="${p.fg}">${esc(eyebrow.toUpperCase())}</text>`,
       );
       hy += 8;
     }
@@ -229,11 +254,16 @@ export function renderStatic(input: ReactElement<FigureProps> | StaticFigure, op
     hy += 20;
   }
 
-  const H = hy + vh;
+  const bare = !frame && !paint;
+  const signature = opts.signature && staticSignature(opts.signature, { p, unit: vw / shownAt, bare, markup: svgMarkup, esc });
+  // The signature's strip is a line of the frame under the ground or, with no frame, more ground.
+  const base = signature ? signature.height : 0;
+  const H = hy + vh + base;
+  const gh = frame ? vh : vh + base;
   const bgId = "uipack-static-dots";
-  const fill = `<rect x="0" y="${hy}" width="${vw}" height="${vh}" fill="${p.bg}"/>`;
+  const fill = `<rect x="0" y="${hy}" width="${vw}" height="${gh}" fill="${p.bg}"/>`;
   const patterned = (pattern: string) =>
-    `<defs>${pattern}</defs>${fill}<rect x="0" y="${hy}" width="${vw}" height="${vh}" fill="url(#${bgId})"/>`;
+    `<defs>${pattern}</defs>${fill}<rect x="0" y="${hy}" width="${vw}" height="${gh}" fill="url(#${bgId})"/>`;
   const canvas = !paint
     ? ""
     : ground === "plain"
@@ -251,20 +281,25 @@ export function renderStatic(input: ReactElement<FigureProps> | StaticFigure, op
     ? `<rect x="0.5" y="0.5" width="${vw - 1}" height="${H - 1}" rx="4" fill="${paint ? p.bg : "none"}" stroke="${p.border}"/>` +
       (hy ? `<line x1="0" y1="${hy}" x2="${vw}" y2="${hy}" stroke="${p.border}"/>` : "")
     : "";
+  const rule = frame ? `<line x1="0" y1="${hy + vh}" x2="${vw}" y2="${hy + vh}" stroke="${p.border}"/>` : "";
+  const signed = signature ? rule + signature.draw(hy + vh, bare ? vw : vw - pad) : "";
   const width = opts.width ?? vw;
   const height = Math.round((width / vw) * H);
   const label = fig.alt ? ` role="img" aria-label="${esc(fig.alt)}"` : "";
+  // An image has no parts a reader can reach. Signed, only the drawing is the image, so the link stays out of it.
+  const [rootLabel, drawingLabel] = signature ? ["", label] : [label, ""];
 
   // The colours theme.css's hover rules read when a page inlines the file (enhanceFigure).
   const live = `--uipack-accent:${p.accent};--uipack-surface-raised:${p["surface-raised"]}`;
 
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vw} ${H}" width="${width}" height="${height}" color="${p.fg}" font-family="${esc(p.sans)}" style="${esc(live)}"${label}>` +
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vw} ${H}" width="${width}" height="${height}" color="${p.fg}" font-family="${esc(p.sans)}" style="${esc(live)}"${rootLabel}>` +
     `<style>text{user-select:none}</style>` +
     border +
     canvas +
     head.join("") +
-    `<g transform="translate(${-vx},${hy - vy})">${drawing}</g>` +
+    `<g transform="translate(${-vx},${hy - vy})"${drawingLabel}>${drawing}</g>` +
+    signed +
     `</svg>\n`
   );
 }

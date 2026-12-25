@@ -4,27 +4,25 @@
   min-height: 260px;
 }
 .uipack-object {
-  /* The scene's three colours (src/objects/ink.ts reads them here, at mount and on every theme
-     change): the paper its faces take, the ink its lines take, and its one accent part. A site
-     points them at its own roles; on a page surface the paper is the page's. */
-  --object-paper: var(--tune-object-paper, var(--ui-surface));
-  --object-ink: var(--tune-object-ink, var(--ui-ink));
+  /* The scene's colours (src/objects/ink.ts reads them here, at mount and on every theme change):
+     the paper its faces take, the ink its lines take, its one accent part, and the raised surface
+     its faces take on a dark page. A site that maps the roles has nothing to set; on a page surface
+     the paper is the page's. */
+  --object-paper: var(--ui-surface);
+  --object-ink: var(--ui-ink);
   --object-accent: var(--ui-accent);
+  --object-face: var(--ui-surface-raised);
   --object-bg: var(--object-paper);
-  --object-rule: var(--tune-object-line, var(--ui-line));
-  color-scheme: light;
+  --object-rule: var(--ui-line);
   position: relative;
   width: 100%;
   height: 100%;
   min-height: 260px;
   overflow: hidden;
   border: 1px solid var(--object-rule);
-  border-radius: 6px;
+  border-radius: var(--ui-radius);
   background: var(--object-bg);
   color: var(--object-ink);
-}
-.uipack-object[data-theme="dark"] {
-  color-scheme: dark;
 }
 .uipack-object__canvas,
 .uipack-object__fallback {
@@ -35,7 +33,7 @@
 }
 .uipack-object__canvas {
   opacity: 0;
-  transition: opacity 200ms ease;
+  transition: opacity var(--ui-dur-base) var(--ui-ease-settle);
 }
 .uipack-object__canvas[data-ready="true"] {
   opacity: 1;
@@ -43,11 +41,11 @@
 .uipack-object:has(canvas[data-ready="true"]) .uipack-object__fallback {
   opacity: 0;
 }
-/* No stand-in picture (placeholder="none", the default): the 2D drawing is the fallback for a
-   scene that cannot be drawn, when the canvas reports data-renderer="fallback" (no WebGL, a lost
-   context, a kind with no subject). It is not shown while a scene loads or before it mounts, so
-   nothing is swapped for the scene. It stays in the page for screen readers, and shows when
-   scripting is off, since no scene will come. */
+/* The still 2D drawing stands in until the scene has painted, then fades under it (the default,
+   placeholder="drawing"). With placeholder="none" it is only the fallback for a scene that cannot be
+   drawn, when the canvas reports data-renderer="fallback" (no WebGL, a lost context, a kind with no
+   subject). It stays in the page for screen readers, and shows when scripting is off, since no scene
+   will come. */
 @media (scripting: enabled) {
   .uipack-object[data-placeholder="none"] .uipack-object__fallback {
     opacity: 0;
@@ -61,11 +59,14 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  color: var(--object-accent);
+  gap: var(--ui-space-3);
+  /* Ink lines and one accent part, like the scene that takes its place. */
+  color: var(--object-ink);
+  transition: opacity var(--ui-dur-base) var(--ui-ease-settle);
 }
 .uipack-object__fallback-caption {
-  font: 600 12px/1.2 var(--uipack-mono, var(--ui-font-label, ui-monospace, monospace));
+  color: var(--object-accent);
+  font: 600 var(--ui-text-1)/1.2 var(--uipack-mono, var(--ui-font-label, ui-monospace, monospace));
   letter-spacing: 0.06em;
 }
 .uipack-object__illustration {
@@ -77,6 +78,10 @@
 }
 .uipack-object__illustration .ink {
   stroke: var(--object-ink);
+}
+.uipack-object__illustration .accent {
+  color: var(--object-accent);
+  stroke: var(--object-accent);
 }
 .uipack-object__illustration text {
   stroke: none;
@@ -91,7 +96,7 @@
 .uipack-object-open {
   --object-chip-ink: color-mix(in srgb, currentColor 58%, transparent);
   position: absolute;
-  z-index: 2;
+  z-index: var(--ui-z-raised);
   top: 8px;
   right: 8px;
   display: inline-grid;
@@ -103,7 +108,7 @@
   border-radius: 50%;
   color: inherit;
   background: transparent;
-  font: 400 12px/1 var(--uipack-mono, var(--ui-font-label, ui-monospace, monospace));
+  font: 400 var(--ui-text-1)/1 var(--uipack-mono, var(--ui-font-label, ui-monospace, monospace));
   cursor: pointer;
 }
 .uipack-object-open {
@@ -125,8 +130,8 @@
   border-radius: 50%;
   background: transparent;
   transition:
-    background-color 140ms ease,
-    border-color 140ms ease;
+    background-color var(--ui-dur-quick) var(--ui-ease-settle),
+    border-color var(--ui-dur-quick) var(--ui-ease-settle);
 }
 .uipack-object__motion svg,
 .uipack-object-open svg {
@@ -137,7 +142,7 @@
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
-  transition: color 140ms ease;
+  transition: color var(--ui-dur-quick) var(--ui-ease-settle);
 }
 .uipack-object__motion:is(:hover, :focus-visible) svg,
 .uipack-object-open:is(:hover, :focus-visible) svg {
@@ -147,6 +152,10 @@
 .uipack-object-open:is(:hover, :focus-visible)::before {
   border-color: color-mix(in srgb, currentColor 45%, transparent);
   background: color-mix(in srgb, var(--object-bg, var(--ui-surface)) 82%, transparent);
+}
+.uipack-object__motion:active,
+.uipack-object-open:active {
+  transform: var(--ui-press);
 }
 .uipack-object__motion:focus-visible,
 .uipack-object-open:focus-visible {
@@ -166,19 +175,16 @@
 .uipack-object-frame {
   --object-control-bg: var(--uipack-surface, var(--ui-surface-raised));
   --object-control-fg: var(--uipack-fg, var(--ui-ink));
-  --object-control-muted: var(--uipack-muted, var(--tune-object-control-ink-2, var(--ui-ink-2)));
+  --object-control-muted: var(--uipack-muted, var(--ui-ink-2));
   --object-control-border: var(--uipack-border, var(--ui-line));
-  color-scheme: light;
-}
-.uipack-object-frame[data-theme="dark"] {
-  color-scheme: dark;
 }
 .uipack-canvas-content .uipack-object {
   height: 100%;
   min-height: 60vh;
 }
 @media (prefers-reduced-motion: reduce) {
-  .uipack-object__canvas {
+  .uipack-object__canvas,
+  .uipack-object__fallback {
     transition: none;
   }
 }
@@ -186,20 +192,16 @@
 /* Gallery furniture remains quiet so each authored world owns the stage. */
 .uipack-animation-workspace {
   --gallery-ink: var(--ui-ink);
-  --gallery-muted: var(--tune-object-ink-2, var(--ui-ink-2));
-  --gallery-rule: var(--tune-object-line, var(--ui-line));
+  --gallery-muted: var(--ui-ink-2);
+  --gallery-rule: var(--ui-line);
   --gallery-surface: var(--ui-surface-raised);
   --gallery-accent: var(--ui-accent);
-  color-scheme: light;
   display: grid;
   grid-template-columns: 200px minmax(0, 1fr);
   border: 1px solid var(--gallery-rule);
-  border-radius: 8px;
+  border-radius: var(--ui-radius);
   color: var(--gallery-ink);
   overflow: hidden;
-}
-.uipack-animation-workspace[data-theme="dark"] {
-  color-scheme: dark;
 }
 /* One left edge: the title, field labels and every box start at the 16px padding; text inside a box
    (search field, scene buttons) starts 12px further in. */
@@ -211,7 +213,7 @@
 }
 .uipack-animation-library h3 {
   margin: 0 0 14px;
-  font: 600 13px var(--ui-font-text, system-ui, sans-serif);
+  font: 600 var(--ui-text-2) var(--ui-font-text, system-ui, sans-serif);
 }
 .uipack-scene-list {
   display: flex;
@@ -223,16 +225,19 @@
   align-items: center;
   justify-content: space-between;
   text-align: left;
-  gap: 8px;
+  gap: var(--ui-space-2);
   width: 100%;
   min-height: 44px;
   padding: 10px 12px;
   border: 1px solid transparent;
-  border-radius: 4px;
+  border-radius: var(--ui-radius-sm);
   background: transparent;
   color: inherit;
   cursor: pointer;
-  font: 14px var(--ui-font-text, system-ui, sans-serif);
+  font: var(--ui-text-2) var(--ui-font-text, system-ui, sans-serif);
+}
+.uipack-scene-list button:active {
+  transform: var(--ui-press);
 }
 .uipack-scene-list button span {
   opacity: 0;
@@ -248,23 +253,23 @@
 }
 .uipack-animation-detail {
   min-width: 0;
-  padding: 24px;
+  padding: var(--ui-space-5);
 }
 .uipack-animation-heading {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--ui-space-3);
   margin-bottom: 20px;
 }
 .uipack-animation-heading h3 {
   margin: 0;
-  font: 600 24px var(--ui-font-text, system-ui, sans-serif);
-  letter-spacing: -0.6px;
+  font: 600 var(--ui-text-5) var(--ui-font-text, system-ui, sans-serif);
+  letter-spacing: var(--ui-display-tracking);
 }
 .uipack-animation-heading > span {
   color: var(--gallery-muted);
-  font-size: 12px;
+  font-size: var(--ui-text-1);
 }
 .uipack-gallery-stage {
   height: 460px;
@@ -273,7 +278,7 @@
 .uipack-gallery-description {
   margin: 18px 0 0;
   max-width: 70ch;
-  font: 13px/1.65 var(--ui-font-text, system-ui, sans-serif);
+  font: var(--ui-text-2)/1.65 var(--ui-font-text, system-ui, sans-serif);
   color: var(--gallery-muted);
 }
 .uipack-animation-workspace button:focus-visible,
@@ -316,7 +321,7 @@
     padding: 14px;
   }
   .uipack-animation-heading h3 {
-    font-size: 21px;
+    font-size: var(--ui-text-4);
   }
   .uipack-animation-heading > span {
     display: none;
@@ -327,9 +332,10 @@
 }
 
 /* Embedded artwork shares its host page surface in either theme: the canvas is transparent and the
-   scene's faces take the page's paper. */
-.uipack-object[data-theme][data-surface="page"] {
-  --object-paper: var(--tune-object-paper, var(--ui-paper));
+   scene's faces take the page's paper. No theme attribute is asked for (a scene usually inherits
+   one), and :where() keeps this at one class, so a host's own `.uipack-object` rule still wins. */
+.uipack-object:where([data-surface="page"]) {
+  --object-paper: var(--ui-paper);
   background: transparent;
   border-color: transparent;
   --object-bg: transparent;

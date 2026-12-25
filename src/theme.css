@@ -13,7 +13,7 @@
   --uipack-grid: var(--uipack-diagram-line-soft, var(--ui-line-soft));
   --uipack-border: var(--uipack-diagram-line, var(--ui-line));
   --uipack-accent: var(--uipack-diagram-accent, var(--ui-accent-stroke, var(--ui-accent)));
-  --uipack-accent-ink: var(--uipack-diagram-accent-ink, var(--uipack-accent));
+  --uipack-accent-ink: var(--uipack-diagram-accent-ink, var(--ui-accent-ink));
   --uipack-token-request: var(--uipack-diagram-flow-request, var(--ui-flow-request));
   --uipack-token-response: var(--uipack-diagram-flow-response, var(--ui-flow-response));
   --uipack-token-change: var(--uipack-diagram-flow-change, var(--ui-flow-change));
@@ -22,8 +22,11 @@
   --uipack-sans: var(--uipack-diagram-font-text, var(--ui-font-text));
   --uipack-radius: var(--ui-radius);
   --uipack-stroke: var(--ui-stroke);
+  --uipack-node-radius: var(--ui-node-radius, 6px);
+  --uipack-label-case: var(--ui-label-case, uppercase);
+  --uipack-label-weight: var(--ui-label-weight, 500);
+  --uipack-label-tracking: var(--ui-label-tracking, 0.06em);
 
-  color-scheme: light;
   color: var(--uipack-fg);
   background: var(--uipack-bg);
   font-family: var(--uipack-sans);
@@ -34,37 +37,14 @@
   box-sizing: border-box;
 }
 
-/* Dark: the same roles, their dark halves. Follows the OS unless the page says light, and a
-   data-theme on the page or the figure. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .uipack {
-    color-scheme: dark;
-    --uipack-chip-tint: 0.28;
-    --uipack-chip-soft: 0.12;
-  }
-}
-[data-theme="dark"] .uipack,
-.uipack[data-theme="dark"] {
+/* Light or dark is never the figure's own choice: it inherits the nearest theme host's color-scheme
+   (.dark, [data-theme], [data-ui-theme]), and Figure's theme prop makes the figure one, by setting
+   data-theme. A diagram theme scope that holds a mode (DiagramThemeScope mode) is a host as well. */
+[data-diagram-mode="dark"] {
   color-scheme: dark;
-  /* Filled chips (a busy slot, an overloaded flag) are a 28% wash here, so their pale label holds
-     4.5:1 or better on every token hue. */
-  --uipack-chip-tint: 0.28;
-  --uipack-chip-soft: 0.12;
 }
-.uipack[data-theme="light"] {
+[data-diagram-mode="light"] {
   color-scheme: light;
-}
-/* A theme scope that holds one mode (DiagramThemeScope mode): above the host's and the OS's rule,
-   below the figure's own theme prop. */
-[data-diagram-mode="dark"] .uipack:not([data-theme]) {
-  color-scheme: dark;
-  --uipack-chip-tint: 0.28;
-  --uipack-chip-soft: 0.12;
-}
-[data-diagram-mode="light"] .uipack:not([data-theme]) {
-  color-scheme: light;
-  --uipack-chip-tint: initial;
-  --uipack-chip-soft: initial;
 }
 
 .uipack *,
@@ -73,105 +53,192 @@
   box-sizing: border-box;
 }
 
-/* Frame spacing sits on the 8px grid. */
+/* The frame is quiet so the drawing leads: the eyebrow and the controls share the first line, the
+   title and caption take the full width under it. */
 .uipack__head {
-  padding: 24px 32px;
+  padding: var(--ui-space-4, 16px) 32px;
   display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 8px 16px;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 16px;
+  align-items: center;
 }
 .uipack__eyebrow {
-  grid-column: 1 / -1;
+  grid-column: 1;
   margin: 0;
   /* The host's shell eyebrow when it has one (the playground's --show-eyebrow-*), else the same. */
-  font: var(--show-eyebrow-font, 600 12px/1.3 var(--uipack-mono));
-  letter-spacing: var(--show-eyebrow-tracking, 0.08em);
-  text-transform: uppercase;
-  color: var(--uipack-fg);
+  font: var(--show-eyebrow-font, var(--uipack-label-weight) var(--ui-text-1, 12px) / 1.3 var(--uipack-mono));
+  letter-spacing: var(--show-eyebrow-tracking, var(--uipack-label-tracking));
+  text-transform: var(--uipack-label-case);
+  color: var(--uipack-muted);
 }
 .uipack__title {
-  grid-column: 1;
-  margin: 8px 0 0;
-  font-size: 20px;
+  grid-column: 1 / -1;
+  margin: 4px 0 0;
+  /* A card-level title, below the page's section headings, in the style's heading face and weight
+     (--ui-font-heading, --ui-display-weight), so page, slide and figure share one voice. */
+  font-size: var(--ui-text-4, 20px);
   line-height: 1.25;
-  /* A card-level title: 600, below the page's section headings. The style's heading face
-     (--ui-font-heading: Technical's display face, so page, slide and figure share one). */
   font-family: var(--uipack-diagram-font-heading, var(--ui-font-heading, inherit));
-  font-weight: 600;
+  font-weight: var(--ui-display-weight, 600);
   letter-spacing: -0.01em;
   /* A wrapped title splits evenly instead of leaving one word on its last line. */
   text-wrap: balance;
 }
 .uipack__caption {
-  grid-column: 1;
-  margin: 6px 0 0;
+  grid-column: 1 / -1;
+  margin: 4px 0 0;
   max-width: 68ch;
-  font-size: 14px;
-  line-height: 1.55;
-  color: var(--uipack-fg);
+  font-size: var(--ui-text-2, 14px);
+  line-height: 1.5;
+  color: var(--uipack-muted);
 }
+/* Without an eyebrow, whatever comes first shares the line with the controls. */
+.uipack__head > :is(.uipack__title, .uipack__caption):first-child {
+  grid-column: 1;
+  margin-top: 0;
+}
+/* One row of icon buttons. The negative margins let the targets overlap the header's padding, so
+   they set neither its height nor its right edge: they take one line of text (--uipack-ctl-line),
+   and the last icon ends where the drawing does. */
 .uipack__controls {
-  grid-row: 2 / span 2;
+  --uipack-ctl-size: 32px;
+  --uipack-ctl-line: 16px;
+  grid-row: 1;
   grid-column: 2;
   align-self: start;
   display: flex;
-  gap: 8px;
-  margin-top: 4px;
+  margin: calc((var(--uipack-ctl-line) - var(--uipack-ctl-size)) / 2) calc((14px - var(--uipack-ctl-size)) / 2)
+    calc((var(--uipack-ctl-line) - var(--uipack-ctl-size)) / 2) 0;
+}
+.uipack__title:first-child ~ .uipack__controls {
+  --uipack-ctl-line: 25px;
 }
 .uipack__ctl {
-  min-height: 44px;
-  padding: 0 12px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border: 1px solid var(--uipack-border);
-  /* A host names its own control radius on an ancestor (--uipack-ctl-radius); 6px without one. */
-  border-radius: var(--uipack-ctl-radius, 6px);
-  background: var(--uipack-surface);
-  color: var(--uipack-fg);
-  /* Controls are mono, like the rest of the Technical chrome (labels, IDs, the shell's buttons). */
-  font: 400 12px/1 var(--uipack-mono);
+  width: var(--uipack-ctl-size);
+  height: var(--uipack-ctl-size);
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  /* A host names its own control radius on an ancestor (--uipack-ctl-radius); the style's without one. */
+  border-radius: var(--uipack-ctl-radius, var(--ui-radius-sm, 6px));
+  background: transparent;
+  color: var(--uipack-muted);
   cursor: pointer;
+  transition:
+    color var(--ui-dur-quick, 160ms) var(--ui-ease-settle, ease-out),
+    background-color var(--ui-dur-quick, 160ms) var(--ui-ease-settle, ease-out),
+    transform var(--ui-dur-quick, 160ms) var(--ui-ease-settle, ease-out);
 }
-.uipack__ctl:hover {
-  border-color: var(--uipack-fg);
+.uipack__ctl:is(:hover, :focus-visible) {
+  background: var(--uipack-surface-raised);
+  color: var(--uipack-fg);
 }
 .uipack__ctl:focus-visible {
   outline: 2px solid var(--uipack-accent);
-  outline-offset: 2px;
+  /* Flush, so the frame's overflow never clips it on a phone. */
+  outline-offset: 0;
+}
+.uipack__ctl:active {
+  transform: var(--ui-press, none);
 }
 .uipack__ctl svg {
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   fill: currentColor;
 }
+/* A finger has no hover to bring the controls forward, and needs more room. */
+@media (hover: none) {
+  .uipack__ctl {
+    color: var(--uipack-fg);
+  }
+}
+@media (pointer: coarse) {
+  .uipack__controls {
+    --uipack-ctl-size: 44px;
+  }
+}
 
+/* The key, on the canvas's bottom edge: a slim line under the drawing it explains. */
 .uipack__legend {
-  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 24px;
-  margin: 12px 0 0;
-  padding: 0;
+  gap: 4px 20px;
+  margin: 0;
+  padding: 10px 32px;
+  border-top: 1px solid var(--uipack-grid);
   list-style: none;
+  font-size: var(--ui-text-1, 12px);
+  line-height: 1.4;
+  color: var(--uipack-muted);
 }
 .uipack__legend li {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-size: 13px;
+  gap: 6px;
 }
 .uipack__legend svg {
   width: 14px;
   height: 14px;
   display: block;
+  /* An outlined or neutral token is drawn in currentColor: ink, as it is in the drawing. */
+  color: var(--uipack-fg);
+}
+
+/* A signed figure's last line (FigureSignature): the key, and the signature at the right. It takes
+   its own space, never the drawing's, and drops under the key when the two do not fit side by side. */
+.uipack__base {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  border-top: 1px solid var(--uipack-grid);
+}
+.uipack__base > .uipack__legend {
+  flex: 0 1 auto;
+  border-top: 0;
+}
+/* Under .uipack, so a page's own rule for the links in its prose does not restyle it. */
+.uipack .uipack__signature {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 36px;
+  margin-inline: auto 32px;
+  color: var(--uipack-muted);
+  font: var(--uipack-label-weight) max(12px, var(--ui-text-1, 12px)) / 1.4 var(--uipack-mono);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+.uipack__signature svg {
+  flex: none;
+  display: block;
+}
+.uipack .uipack__signature:is(:hover, :focus-visible) {
+  color: var(--uipack-fg);
+}
+.uipack .uipack__signature:focus-visible {
+  outline: 2px solid var(--uipack-accent);
+  /* Inside, so the frame's overflow never clips it. */
+  outline-offset: -4px;
+}
+/* Never on a slide. */
+:is(.uipack-deck, .uipack-slide-starter) .uipack .uipack__signature {
+  display: none;
+}
+:is(.uipack-deck, .uipack-slide-starter) .uipack__base:not(:has(> .uipack__legend)) {
+  display: none;
+}
+@media (pointer: coarse) {
+  .uipack .uipack__signature {
+    min-height: 44px;
+  }
 }
 
 .uipack__canvas {
   position: relative;
-  padding: 24px 32px 32px;
-  border-top: 1px solid var(--uipack-border);
+  padding: 24px 32px;
+  border-top: 1px solid var(--uipack-grid);
   /* The style's canvas ground (--ui-canvas-pattern): Technical's drafting-film grid, a dot grid
      elsewhere. */
   background:
@@ -208,15 +275,16 @@
 
 @media (max-width: 720px) {
   .uipack__head {
-    padding: 16px;
-    grid-template-columns: 1fr;
-  }
-  .uipack__controls {
-    grid-row: auto;
-    grid-column: 1;
+    padding: 14px 16px;
   }
   .uipack__canvas {
     padding: 16px;
+  }
+  .uipack__legend {
+    padding: 10px 16px;
+  }
+  .uipack .uipack__signature {
+    margin-inline-end: 16px;
   }
   /* Before the figure has measured itself (server HTML, no script), the window decides. */
   .uipack--has-narrow:not([data-layout]) .uipack__canvas > svg.uipack--wide {
@@ -249,27 +317,73 @@
   .uipack__ctl--motion {
     display: none;
   }
+  .uipack__ctl:active {
+    transform: none;
+  }
+}
+
+/* A box's corners are the style's (--ui-node-radius). The drawing's own rx, 6, is the fallback, and
+   what a static file keeps. A dashed region is softer than a node by the same step as before, 10 to 6. */
+.uipack [data-uipack="node"] > rect:first-of-type,
+.uipack [data-uipack="sheet"] > rect:first-of-type,
+.uipack [data-uipack="screen"] > rect:first-of-type,
+.uipack .uipack__group-frame > rect {
+  rx: var(--uipack-node-radius);
+}
+.uipack .uipack__group-frame > rect[stroke-dasharray] {
+  rx: calc(var(--uipack-node-radius) * 5 / 3);
+}
+.uipack :is([data-uipack="node"], [data-uipack="sheet"], .uipack__group-frame) > .uipack__focus-ring > rect {
+  rx: calc(var(--uipack-node-radius) + 4px);
+}
+
+/* A tinted chip is a wash of its token hue: 55% on paper, 28% in the dark, where a stronger one takes
+   its pale label under 4.5:1; soft, 20% and 12%. src/static/palette.ts prints the same numbers. */
+.uipack [data-wash] {
+  --uipack-wash: var(--uipack-accent);
+  fill: light-dark(
+    color-mix(in srgb, var(--uipack-wash) 55%, transparent),
+    color-mix(in srgb, var(--uipack-wash) 28%, transparent)
+  );
+  fill-opacity: 1;
+}
+.uipack [data-wash][data-soft] {
+  fill: light-dark(
+    color-mix(in srgb, var(--uipack-wash) 20%, transparent),
+    color-mix(in srgb, var(--uipack-wash) 12%, transparent)
+  );
+}
+.uipack [data-wash="request"] {
+  --uipack-wash: var(--uipack-token-request);
+}
+.uipack [data-wash="response"] {
+  --uipack-wash: var(--uipack-token-response);
+}
+.uipack [data-wash="change"] {
+  --uipack-wash: var(--uipack-token-change);
 }
 
 /* Interaction. Every element that names a flow or a kind carries a data-state
-   set by the figure: "hit" for the hovered flow or kind, "dim" for the rest.
+   set by the figure: "hit" for the hovered flow or kind, "dim" for the rest. In a drawing of one
+   flow (and in any static one) the hovered box and its links are the hit instead, and with one flow
+   the boxes they lead to are "near": left as drawn, so an emphasised box still reads (src/highlight.ts).
    Only pointer devices get any of this. A drawing from uipack/static, inlined in a page inside a
    .uipack-static element, takes the same rules; its root carries the colours they read. */
 @media (hover: hover) {
   :is(.uipack__canvas, .uipack-static) [data-uipack] {
     transition:
-      opacity 160ms ease,
-      stroke 160ms ease,
-      fill 160ms ease;
+      opacity var(--ui-dur-quick, 160ms) var(--ui-ease-settle, ease-out),
+      stroke var(--ui-dur-quick, 160ms) var(--ui-ease-settle, ease-out),
+      fill var(--ui-dur-quick, 160ms) var(--ui-ease-settle, ease-out);
   }
   :is(.uipack__canvas, .uipack-static) [data-uipack="node"] > rect,
   :is(.uipack__canvas, .uipack-static) [data-uipack="connector"],
   :is(.uipack__canvas, .uipack-static) [data-uipack="group"] > .uipack__group-frame > rect {
     transition:
-      opacity 160ms ease,
-      stroke 160ms ease,
-      fill 160ms ease,
-      stroke-opacity 160ms ease;
+      opacity var(--ui-dur-quick, 160ms) var(--ui-ease-settle, ease-out),
+      stroke var(--ui-dur-quick, 160ms) var(--ui-ease-settle, ease-out),
+      fill var(--ui-dur-quick, 160ms) var(--ui-ease-settle, ease-out),
+      stroke-opacity var(--ui-dur-quick, 160ms) var(--ui-ease-settle, ease-out);
   }
   :is(.uipack__canvas, .uipack-static) [data-uipack="node"][data-flow] {
     cursor: default;
@@ -298,14 +412,14 @@
     stroke: var(--uipack-accent);
     stroke-opacity: 1;
   }
-  /* Files, tag chips, Sankey bands and bars, curve callouts: the same 160ms
+  /* Files, tag chips, Sankey bands and bars, curve callouts: the same quick
      language as a Node. Hover changes stroke, fill and opacity, never a glow. */
   :is(.uipack__canvas, .uipack-static) [data-uipack="sheet"] > rect,
   :is(.uipack__canvas, .uipack-static) [data-uipack="chip"] > rect {
     transition:
-      stroke 160ms ease,
-      stroke-opacity 160ms ease,
-      fill 160ms ease;
+      stroke var(--ui-dur-quick, 160ms) var(--ui-ease-settle, ease-out),
+      stroke-opacity var(--ui-dur-quick, 160ms) var(--ui-ease-settle, ease-out),
+      fill var(--ui-dur-quick, 160ms) var(--ui-ease-settle, ease-out);
   }
   :is(.uipack__canvas, .uipack-static) [data-uipack="sheet"]:hover > rect {
     stroke: var(--uipack-accent);
@@ -317,16 +431,16 @@
     stroke: var(--uipack-accent);
     stroke-opacity: 1;
   }
-  /* User-flow parts (Actor, Screen, Action, Decision): the Node's hover, an accent edge in 160ms. */
+  /* User-flow parts (Actor, Screen, Action, Decision): the Node's hover, an accent edge. */
   :is(.uipack__canvas, .uipack-static) [data-uipack="actor"] > circle,
   :is(.uipack__canvas, .uipack-static) [data-uipack="screen"] > rect:first-child,
   :is(.uipack__canvas, .uipack-static) [data-uipack="action"] > rect,
   :is(.uipack__canvas, .uipack-static) [data-uipack="decision"] > path,
   :is(.uipack__canvas, .uipack-static) [data-uipack="outcome"] > rect {
     transition:
-      stroke 160ms ease,
-      stroke-opacity 160ms ease,
-      fill 160ms ease;
+      stroke var(--ui-dur-quick, 160ms) var(--ui-ease-settle, ease-out),
+      stroke-opacity var(--ui-dur-quick, 160ms) var(--ui-ease-settle, ease-out),
+      fill var(--ui-dur-quick, 160ms) var(--ui-ease-settle, ease-out);
   }
   :is(.uipack__canvas, .uipack-static) [data-uipack="actor"]:hover > circle,
   :is(.uipack__canvas, .uipack-static) [data-uipack="screen"]:hover > rect:first-child,
@@ -348,9 +462,9 @@
   }
   :is(.uipack__canvas, .uipack-static) [data-uipack="band"] {
     transition:
-      opacity 160ms ease,
-      fill-opacity 160ms ease,
-      stroke-opacity 160ms ease;
+      opacity var(--ui-dur-quick, 160ms) var(--ui-ease-settle, ease-out),
+      fill-opacity var(--ui-dur-quick, 160ms) var(--ui-ease-settle, ease-out),
+      stroke-opacity var(--ui-dur-quick, 160ms) var(--ui-ease-settle, ease-out);
   }
   :is(.uipack__canvas, .uipack-static) [data-uipack="band"][data-state="hit"] {
     fill-opacity: 0.3;
@@ -358,8 +472,8 @@
   }
   :is(.uipack__canvas, .uipack-static) [data-uipack="curve-note"] path {
     transition:
-      stroke-opacity 160ms ease,
-      stroke-width 160ms ease;
+      stroke-opacity var(--ui-dur-quick, 160ms) var(--ui-ease-settle, ease-out),
+      stroke-width var(--ui-dur-quick, 160ms) var(--ui-ease-settle, ease-out);
   }
   :is(.uipack__canvas, .uipack-static) [data-uipack="curve-note"]:hover path,
   :is(.uipack__canvas, .uipack-static) [data-uipack="curve-measure"]:hover path {
@@ -373,7 +487,7 @@
     opacity: 0.45;
   }
   .uipack__legend li {
-    transition: opacity 160ms ease;
+    transition: opacity var(--ui-dur-quick, 160ms) var(--ui-ease-settle, ease-out);
   }
 }
 .uipack__link {
@@ -406,12 +520,6 @@
   }
 }
 
-.uipack__controls {
-  flex-wrap: wrap;
-}
-.uipack__ctl {
-  min-height: 44px;
-}
 .uipack__canvas {
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -449,7 +557,7 @@
 /* Selection note: a short card beside the selected item, placed by Figure. */
 .uipack__note {
   position: absolute;
-  z-index: 2;
+  z-index: var(--ui-z-raised, 1);
   width: max-content;
   max-width: min(280px, calc(100% - 16px));
   padding: 10px 12px;
@@ -459,15 +567,15 @@
   border-radius: var(--uipack-radius);
   background: var(--uipack-surface);
   color: var(--uipack-fg);
-  font: 400 13px/1.5 var(--uipack-sans);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+  font: 400 var(--ui-text-2, 14px) / 1.45 var(--uipack-sans);
+  box-shadow: var(--ui-shadow-2, none);
   pointer-events: auto;
 }
 .uipack__note:not([data-placed]) {
   visibility: hidden;
 }
 .uipack__note[data-placed] {
-  animation: uipack-note-in 140ms cubic-bezier(0.23, 1, 0.32, 1);
+  animation: uipack-note-in var(--ui-dur-quick, 160ms) var(--ui-ease-settle, ease-out);
 }
 .uipack__note strong {
   font-weight: 600;
@@ -505,7 +613,8 @@
   display: none !important;
 }
 @media (hover: none) {
-  .uipack__canvas [data-state="hit"] > rect {
+  /* A label's rect is only its underlay. */
+  .uipack__canvas [data-state="hit"]:not([data-uipack="label"]) > rect {
     stroke: var(--uipack-accent);
   }
 }
@@ -520,7 +629,8 @@
 }
 .uipack--expanded .uipack__head {
   display: flex;
-  padding: 8px 16px;
+  justify-content: flex-end;
+  padding: 12px 16px;
 }
 .uipack--expanded .uipack__eyebrow,
 .uipack--expanded .uipack__title,
@@ -536,24 +646,23 @@
   touch-action: pan-x pan-y;
 }
 
-/* Entrance. The finished drawing always paints first; nothing waits hidden. A figure
-   that starts below the fold plays this once when its first pixel scrolls in
-   (data-enter="in", set by src/entrance.ts): each part fades up 6px from a 2px
-   blur, delayed by where its top edge sits (--uipack-d, 0–240ms), so the
-   drawing washes in from the top down in about 0.6s. Without JavaScript, under
-   reduced motion, in a static export or a capture that never scrolls, it is
-   simply the finished drawing. */
+/* Entrance. The finished drawing always paints first; nothing waits hidden, and nothing painted is
+   hidden again. When a figure that starts below the fold first meets the window, each part still
+   outside it gets data-enter="in" (src/entrance.ts) and fades up 6px from a 2px blur, delayed by
+   where its top edge sits (--uipack-d, 0-240ms), so the rest of the drawing washes in from the top
+   down. A figure jumped to is already in view, so it plays nothing. Without JavaScript, under
+   reduced motion, in a static export or a capture that never scrolls, it is simply the finished
+   drawing. `translate`, not `transform`: a part may be placed by a transform of its own. */
 @keyframes uipack-enter {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    translate: 0 6px;
     filter: blur(2px);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .uipack__canvas[data-enter="in"] > svg > *,
-  .uipack-static[data-enter="in"] > svg > g > * {
-    animation: uipack-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) var(--uipack-d, 0ms) backwards;
+  :is(.uipack__canvas, .uipack-static) [data-enter="in"] {
+    animation: uipack-enter var(--ui-dur-slow, 560ms) var(--ui-ease-settle, ease-out) var(--uipack-d, 0ms) backwards;
   }
 }
 
@@ -573,17 +682,18 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  :is(.uipack__canvas, .uipack-static)[data-enter="in"] .uipack-exploded__layer {
-    animation: uipack-explode 480ms cubic-bezier(0.2, 0.7, 0.2, 1) calc(min(var(--i, 0) * 60ms, 240ms)) backwards;
+  [data-enter="in"] .uipack-exploded__layer {
+    animation: uipack-explode var(--ui-dur-slow, 560ms) var(--ui-ease-travel, ease-in-out) calc(min(var(--i, 0) * 60ms, 240ms))
+      backwards;
   }
-  :is(.uipack__canvas, .uipack-static)[data-enter="in"] .uipack-exploded__leader {
-    animation: uipack-leader 320ms cubic-bezier(0.2, 0.7, 0.2, 1) 400ms backwards;
+  [data-enter="in"] .uipack-exploded__leader {
+    animation: uipack-leader var(--ui-dur-base, 320ms) var(--ui-ease-settle, ease-out) 400ms backwards;
   }
 }
 .uipack-exploded__layer {
   transition:
-    transform 160ms ease,
-    opacity 160ms ease;
+    transform var(--ui-dur-quick, 160ms) var(--ui-ease-settle, ease-out),
+    opacity var(--ui-dur-quick, 160ms) var(--ui-ease-settle, ease-out);
 }
 @media (hover: hover) {
   .uipack-exploded:hover .uipack-exploded__layer {
@@ -600,7 +710,7 @@
    live text. */
 .uipack__foot {
   padding: 16px 32px 20px;
-  border-top: 1px solid var(--uipack-border);
+  border-top: 1px solid var(--uipack-grid);
   /* Its content lays out by the frame's width, not the window's. */
   container: uipack-foot / inline-size;
 }
@@ -609,11 +719,12 @@
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: 8px 24px;
-  font: 400 12px/1.3 var(--uipack-mono);
+  font: 400 var(--ui-text-1, 12px) / 1.3 var(--uipack-mono);
 }
 .uipack-explore__label {
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-weight: var(--uipack-label-weight);
+  letter-spacing: var(--uipack-label-tracking);
+  text-transform: var(--uipack-label-case);
   color: var(--uipack-muted);
 }
 .uipack-explore__track {
@@ -663,7 +774,7 @@
   border-radius: 50%;
   border: 2px solid var(--uipack-accent);
   background: var(--uipack-bg);
-  transition: transform 140ms ease;
+  transition: transform var(--ui-dur-quick, 160ms) var(--ui-ease-settle, ease-out);
 }
 .uipack-explore__input::-moz-range-thumb {
   width: 14px;
@@ -674,6 +785,9 @@
 }
 .uipack-explore__input:hover::-webkit-slider-thumb {
   transform: scale(1.15);
+}
+.uipack-explore__input:active::-webkit-slider-thumb {
+  transform: var(--ui-press, none);
 }
 .uipack-explore__input:focus-visible {
   outline: 2px solid var(--uipack-accent);
@@ -693,8 +807,9 @@
 }
 .uipack-explore__result {
   color: var(--uipack-accent-ink);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-weight: var(--uipack-label-weight);
+  letter-spacing: var(--uipack-label-tracking);
+  text-transform: var(--uipack-label-case);
 }
 /* A narrow frame stacks the label, the slider and the result. */
 @container uipack-foot (max-width: 640px) {

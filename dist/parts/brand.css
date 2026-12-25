@@ -1,0 +1,141 @@
+/* uipack/brand.css: the pack in your own brand. You set about five inputs; every colour, corner and
+   face the pack uses is worked out from them, in light and dark.
+
+   Paste into your stylesheet:
+
+     @import "uipack/brand.css";
+
+     :root {
+       --ui-brand: #6d28d9;
+       --ui-neutral: #1f1633;
+       --ui-radius-base: 6px;
+       --ui-font-text: "Inter", system-ui, sans-serif;
+       --ui-font-label: ui-monospace, Menlo, monospace;
+     }
+
+   With Tailwind, the import is "uipack/parts/brand.css", last (see uipack/tailwind.css).
+
+   Inputs
+     --ui-brand         Your brand colour, as it is on the logo. Filled areas use it almost unchanged;
+                        text and lines get a darker (dark theme: lighter) version of the same hue.
+     --ui-neutral       The ink. A near-black in the hue the greys should lean to.
+     --ui-radius-base   The corner of a control, with a unit: 0px, 4px, 8px. Cards and marks follow.
+     --ui-font-text     Text, and headlines unless you name --ui-font-display.
+     --ui-font-label    Labels, code and small captions.
+     --ui-font-display  Optional. Headlines.
+     --ui-tint          Optional, 0 to 1.5, default 1. How much of the neutral's hue the grounds carry;
+                        0 is plain grey. It stops where text would stop reading.
+     --ui-density       Optional, default 1. Scales the spacing steps.
+
+   For a second brand inside a page, put data-ui-brand on its element and set the inputs there.
+   Any opaque colour can be the brand: text made from it, and text on it, holds 4.5:1, and a line or a
+   mark in it 3:1. Flow hues,
+   signed values, alerts and warnings keep their own colours, because their meaning is fixed.
+   A part with its own data-ui-style (a deck in "motion") keeps that style.
+
+   Needs relative colours: Chrome 119, Safari 18, Firefox 128. An older browser shows Technical's
+   colours with your corners and faces. */
+@layer uipack.tokens, uipack.brand, uipack.base;
+
+/* Typed as a length, so a plain 0 works too: calc() on an untyped 0 gives a number, not a corner. */
+@property --ui-radius-base {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@layer uipack.brand {
+  :root {
+    --ui-brand: #f2a93b;
+    --ui-neutral: #0b2748;
+    --ui-radius-base: 0px;
+    --ui-tint: 1;
+  }
+
+  :root,
+  [data-ui-brand] {
+    --ui-font-display: var(--ui-font-text);
+    --ui-font-heading: var(--ui-font-display);
+    --ui-slide-font-display: var(--ui-font-display);
+    --ui-slide-font-text: var(--ui-font-text);
+    --ui-slide-font-label: var(--ui-font-label);
+
+    --ui-radius: calc(var(--ui-radius-base) * 1.5);
+    --ui-radius-sm: var(--ui-radius-base);
+    --ui-radius-xs: calc(var(--ui-radius-base) * 0.5);
+    /* Square stays square; anything rounder makes a full pill. */
+    --ui-radius-pill: min(999px, calc(var(--ui-radius-base) * 999));
+    --ui-node-radius: min(12px, calc(var(--ui-radius-base) + 6px));
+  }
+
+  @supports (color: oklch(from red min(l, 0.5) calc(c * 0.5) h)) and (color: color(from red xyz-d65 x calc(y * 0.5) z)) {
+    :root,
+    [data-ui-brand] {
+      /* Grounds and inks: a fixed lightness each, in the neutral's hue. The lightness decides the
+         contrast, so it holds whatever the hue is. */
+      --ui-paper--light: oklch(from var(--ui-neutral) 0.946 calc(min(c * var(--ui-tint), 0.07) * 0.145) h);
+      --ui-paper--dark: oklch(from var(--ui-neutral) 0.232 calc(min(c * var(--ui-tint), 0.07) * 0.88) h);
+      --ui-surface--light: oklch(from var(--ui-neutral) 0.976 calc(min(c * var(--ui-tint), 0.07) * 0.07) h);
+      --ui-surface--dark: oklch(from var(--ui-neutral) 0.285 calc(min(c * var(--ui-tint), 0.07) * 1.07) h);
+      --ui-surface-raised--light: #ffffff;
+      --ui-surface-raised--dark: oklch(from var(--ui-neutral) 0.338 calc(min(c * var(--ui-tint), 0.07) * 1.22) h);
+      --ui-surface-2--light: oklch(from var(--ui-neutral) 0.908 calc(min(c * var(--ui-tint), 0.07) * 0.26) h);
+      --ui-surface-2--dark: oklch(from var(--ui-neutral) 0.372 calc(min(c * var(--ui-tint), 0.07) * 1.28) h);
+      --ui-ink--light: oklch(from var(--ui-neutral) 0.272 min(c, 0.07) h);
+      --ui-ink--dark: oklch(from var(--ui-neutral) 0.962 calc(min(c, 0.07) * 0.19) h);
+      --ui-ink-2--light: oklch(from var(--ui-neutral) 0.385 calc(min(c, 0.07) * 0.88) h);
+      --ui-ink-2--dark: oklch(from var(--ui-neutral) 0.895 calc(min(c, 0.07) * 0.63) h);
+      --ui-ink-3--light: oklch(from var(--ui-neutral) 0.485 calc(min(c, 0.07) * 0.85) h);
+      --ui-ink-3--dark: oklch(from var(--ui-neutral) 0.76 calc(min(c, 0.07) * 0.63) h);
+      --ui-ink-disabled--light: oklch(from var(--ui-neutral) 0.585 calc(min(c, 0.07) * 0.85) h);
+      --ui-ink-disabled--dark: oklch(from var(--ui-neutral) 0.65 calc(min(c, 0.07) * 0.65) h);
+      --ui-line-solid--light: oklch(from var(--ui-neutral) 0.81 calc(min(c * var(--ui-tint), 0.07) * 0.45) h);
+      --ui-line-solid--dark: oklch(from var(--ui-neutral) 0.46 calc(min(c * var(--ui-tint), 0.07) * 1.25) h);
+
+      /* The accent as text. Light: the brand, no lighter than 0.47, its colour strength falling in
+         step so a yellow or a coral darkens without going muddy. Dark: no darker than 0.8. */
+      --ui-accent--light: oklch(from var(--ui-brand) min(l, 0.47) min(c, calc(c * 1.2 * min(l, 0.47) / max(l, 0.01))) h);
+      --ui-accent--dark: oklch(from var(--ui-brand) max(l, 0.8) min(c, 0.13) h);
+      --ui-on-accent--light: #ffffff;
+      --ui-on-accent--dark: var(--ui-paper--dark);
+      --ui-accent-ink--light: initial;
+      --ui-accent-ink--dark: initial;
+
+      /* The accent as a line or a mark: the brand at a lightness of 0.6 at most, then, for a hue that
+         is bright for its lightness (a green), scaled down until its luminance leaves 3:1. */
+      --ui-accent-stroke--light: color(
+        from oklch(from var(--ui-brand) min(l, 0.6) min(c, calc(c * 1.2 * min(l, 0.6) / max(l, 0.01))) h) xyz-d65
+          calc(x * min(1, 0.198 / max(y, 0.001))) calc(y * min(1, 0.198 / max(y, 0.001))) calc(z * min(1, 0.198 / max(y, 0.001)))
+      );
+      --ui-accent-stroke--dark: initial;
+
+      /* The accent as a fill: in light, the brand itself, moved only out of the middle lightnesses
+         where neither white nor dark text is readable. `clamp(0, (0.64 - l) * 1000000, 1)` is a switch:
+         1 for a deep brand, which takes white text, and 0 for a light one, which takes a dark shade of
+         its own hue. The big factor makes it a step, so no real colour lands between the two. In dark,
+         deep brands are lifted to at least 0.72 so filled controls hold 3:1 against dark surfaces while
+         dark ink on them holds 4.5:1. */
+      --ui-accent-fill--light: oklch(
+        from var(--ui-brand)
+          calc(clamp(0, (0.64 - l) * 1000000, 1) * min(l, 0.54) + (1 - clamp(0, (0.64 - l) * 1000000, 1)) * max(l, 0.68))
+          calc(c * (clamp(0, (0.64 - l) * 1000000, 1) * min(l, 0.54) / max(l, 0.01) + 1 - clamp(0, (0.64 - l) * 1000000, 1))) h
+      );
+      --ui-accent-fill--dark: oklch(from var(--ui-brand) max(l, 0.72) min(c, 0.18) h);
+      --ui-on-accent-fill--light: oklch(
+        from var(--ui-brand) calc(0.2 + 0.8 * clamp(0, (0.64 - l) * 1000000, 1))
+          calc(min(c, 0.045) * (1 - clamp(0, (0.64 - l) * 1000000, 1))) h
+      );
+      --ui-on-accent-fill--dark: oklch(from var(--ui-brand) 0.2 min(c, 0.045) h);
+      --ui-em-color--light: var(--ui-ink--light);
+      --ui-em-line--light: var(--ui-accent-fill--light);
+
+      /* The quiet data colours lean to the neutral too. */
+      --ui-data-context--light: oklch(from var(--ui-neutral) 0.645 calc(min(c, 0.07) * 0.65) h);
+      --ui-data-context--dark: oklch(from var(--ui-neutral) 0.655 calc(min(c, 0.07) * 0.8) h);
+      --ui-data-4--light: oklch(from var(--ui-neutral) 0.535 calc(min(c, 0.07) * 0.72) h);
+      --ui-data-4--dark: oklch(from var(--ui-neutral) 0.7 calc(min(c, 0.07) * 0.8) h);
+      --ui-shade--light: var(--ui-ink--light);
+      --ui-shade--dark: oklch(from var(--ui-neutral) 0.13 calc(min(c, 0.07) * 0.45) h);
+    }
+  }
+}

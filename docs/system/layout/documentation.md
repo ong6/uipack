@@ -9,14 +9,12 @@ and the narrow form. A site's spec picks it for its `documentation` page type
 [read-alone documents](../writing/documents.md); the build steps are the
 [documentation recipe](../../recipes/documentation.md).
 
-<!-- generated:layout-archetype -->
 - **Archetype:** `docs-shell` (Docs shell), for the `documentation` page type.
 - **Grid:** Sidebar, article column at the reading measure, On this page; one column below 900px.
 - **Regions:** Header, sidebar, context row, article, On this page, pager.
 - **Section order:** h1, what the page is for, the values table, the detail, related pages.
 - **Hero:** None: the page's h1 and its first line.
 - **Rendered by:** `DocsLayout`, `DocsMarkdown` (`uipack/docs`).
-<!-- /generated -->
 
 **Extending it.** A spec may change the measure, which regions it shows (no "On this page", no
 pager) and the context row's links, and says so under its `### Documentation`.

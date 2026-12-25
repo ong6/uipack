@@ -2,6 +2,7 @@ import type { PresentationTheme, SlideStarterData } from "./types";
 import { technicalFonts, technicalValues } from "../styles/technical-values";
 
 export interface RenderSlideSvgOptions {
+  /** The theme "resolved" colours are written in (default light); "css" paint follows the page instead. */
   theme?: PresentationTheme;
   width?: number;
   /**
@@ -12,7 +13,7 @@ export interface RenderSlideSvgOptions {
   paint?: "resolved" | "css";
 }
 
-type Colors = { paper: string; surface: string; ink: string; muted: string; accent: string; rule: string };
+type Colors = { paper: string; surface: string; ink: string; muted: string; accent: string; accentInk: string; rule: string };
 
 const palettes: Record<PresentationTheme, Colors> = {
   light: {
@@ -21,7 +22,8 @@ const palettes: Record<PresentationTheme, Colors> = {
     ink: technicalValues.light.ink,
     muted: technicalValues.light["ink-2"],
     accent: technicalValues.light.accent,
-    rule: technicalValues.light["slide-line"],
+    accentInk: technicalValues.light.accent,
+    rule: technicalValues.light.line,
   },
   dark: {
     paper: technicalValues.dark.paper,
@@ -29,18 +31,20 @@ const palettes: Record<PresentationTheme, Colors> = {
     ink: technicalValues.dark.ink,
     muted: technicalValues.dark["ink-2"],
     accent: technicalValues.dark.accent,
-    rule: technicalValues.dark["slide-line"],
+    accentInk: technicalValues.dark.accent,
+    rule: technicalValues.dark.line,
   },
 };
 
-/** The same slots as roles; the host's color-scheme picks the light or dark half. */
+/** The same slots as roles; the nearest color-scheme picks the light or dark half. */
 const cssColors: Colors = {
   paper: "var(--ui-paper)",
   surface: "var(--ui-surface-raised)",
   ink: "var(--ui-ink)",
   muted: "var(--ui-ink-2)",
   accent: "var(--ui-accent)",
-  rule: "var(--tune-slide-line, var(--ui-line))",
+  accentInk: "var(--ui-accent-ink)",
+  rule: "var(--ui-line)",
 };
 
 const resolvedFaces = { sans: technicalFonts.sans, mono: technicalFonts.mono };
@@ -126,7 +130,8 @@ export function renderSlideSvgWithFloor(slide: SlideStarterData, options: Render
     values.map((value, i) => draw(value, i * step)).join("");
   // The deck's optional eyebrow and footer (deck.css .uipack-deck-eyebrow, .uipack-deck-footer), scaled from
   // its 1920 canvas to this 1200 one: tracked mono caps, the eyebrow in the accent.
-  const eyebrow = (value?: string) => (value ? text(64, 105, value, 15, colors.accent, 600, true, "start", "label", 0.14) : "");
+  const eyebrow = (value?: string) =>
+    value ? text(64, 105, value, 15, colors.accentInk, 600, true, "start", "label", 0.14) : "";
   const foot = (x: number, value: string, anchor: "start" | "end") =>
     text(x, 635, value, 13, colors.muted, 500, true, anchor, "label", 0.06);
   const rule = (x1: number, y: number, x2: number) =>
@@ -168,7 +173,7 @@ export function renderSlideSvgWithFloor(slide: SlideStarterData, options: Render
       eyebrow(slide.content.eyebrow) +
       text(64, 196, slide.content.headline, 52, colors.ink, 600) +
       `<rect x="64" y="264" width="${boxWidth}" height="${boxHeight}"${paint({ fill: colors.surface, stroke: colors.rule })}/>` +
-      text(96, 328, foundation.title, 22, colors.accent, 700, true, "start", "label") +
+      text(96, 328, foundation.title, 22, colors.accentInk, 700, true, "start", "label") +
       lines(detailLines, detailStep, (line, dy) => text(96, 399 + dy, line, 30, colors.ink, 600, false, "start", "boxed")) +
       text(column, 310, first.title, 30, colors.ink, 600, false, "start", "boxed") +
       text(column, 310 + gap, first.detail, 24, colors.muted, 400, false, "start", "fine") +

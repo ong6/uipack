@@ -30,7 +30,11 @@ export interface DeckRenderContext {
   active: boolean;
   /** True in the overview grid and presenter previews. Render something cheap and still. */
   thumbnail: boolean;
-  theme: DeckTheme;
+  /**
+   * The deck's explicit theme, or undefined when it follows the page. Pass it straight on
+   * (`<ObjectScene theme={theme} />`); colours come from the `--ui-*` roles either way.
+   */
+  theme?: DeckTheme;
   /** True when the viewer prefers reduced motion or `motion="none"` was passed. */
   reducedMotion: boolean;
 }

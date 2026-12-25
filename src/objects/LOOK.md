@@ -23,6 +23,8 @@ paint:
 - **Silhouette:** an inverted hull (the part's back faces pushed out along its averaged normals) a
   constant 2 CSS px wide on screen, at every canvas size and pixel ratio. A part scaled to exactly
   zero draws nothing, which is how a builder hides an instance.
+- **On a dark page** every line is three quarters of its width (`INK_DARK_WIDTH`; a 1.5 px
+  silhouette): light lines on dark read heavier than dark lines on light.
 - **Creases:** fat lines (`LineSegments2`) where faces meet at 65° or more, 1.1 px (1 px, in the
   paper colour, on accent and dark parts). Parts under 0.05 units take none (screws, LEDs, holes),
   nor do spheres, tubes and tori, whose silhouette is their drawing.
@@ -38,6 +40,10 @@ paint:
 Colours are uniforms shared by every material of a role, so `setColors` (a theme change) restyles a
 running scene without compiling anything. A typical subject compiles 4 to 8 programs.
 
+The stage follows the page's theme. `readInkColors` reads the colours from computed style, so it
+gets whichever half the nearest theme host picked, and `mount.ts` reads them again when any ancestor
+changes theme or the system does.
+
 ## The role contract
 
 A mesh may carry `userData.inkRole`, one of four roles; when present it decides the face's tone.
@@ -45,7 +51,7 @@ Only otherwise is the role read from the mesh's original material colour.
 
 | `inkRole` | Use it for | Light page | Dark page |
 | --- | --- | --- | --- |
-| `paper` | Most bodies: panels, frames, paper, felt, plates | The paper itself | Paper lifted 10% toward the ink |
+| `paper` | Most bodies: panels, frames, paper, felt, plates | The paper itself | The raised surface (`--object-face`), so a face keeps the page's hue |
 | `shade` | Secondary bodies that should read as a different surface: housings, a desk, a lid, a falling bar's bead | Paper 13% toward the ink | The paper itself (darker than `paper` faces) |
 | `dark` | Small dense parts drawn as solid ink: holes, wells, LEDs, a can's open mouth, a racket's collar | The ink | The ink (light on a dark page) |
 | `accent` | The subject's one accent part | The accent | The accent |

@@ -12,7 +12,7 @@ const paletteOf = (c: TechnicalColors): Palette => ({
   "surface-raised": c["surface-2"],
   grid: c["line-soft"],
   border: c.line,
-  accent: c.accent,
+  accent: c["accent-stroke"],
   "accent-ink": c.accent,
   "token-request": c["flow-request"],
   "token-response": c["flow-response"],
@@ -52,8 +52,8 @@ export function themePalette(theme: DiagramThemeInput, mode: DiagramMode = "ligh
 
 /**
  * A palette plus the chip washes (`Chip`'s fill-opacity). Light leaves them unset, so the chip's own
- * fallbacks (0.55, soft 0.2) apply as they do live; dark sets the 28% and 12% washes theme.css and a
- * diagram theme's dark rule give a live figure, which keep a chip's pale label at 4.5:1.
+ * fallbacks (0.55, soft 0.2) apply; dark sets 28% and 12%, which keep a chip's pale label at 4.5:1.
+ * They are the percentages theme.css washes a live chip with (`data-wash`).
  */
 export type StaticPalette = Palette & { "chip-tint"?: string; "chip-soft"?: string };
 

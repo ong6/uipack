@@ -41,7 +41,7 @@ interface LayerProps {
   step: number;
   active: boolean;
   thumbnail?: boolean;
-  theme: DeckTheme;
+  theme?: DeckTheme;
   reducedMotion: boolean;
 }
 
@@ -77,7 +77,7 @@ export function SlideThumbnail({
   slide,
   index,
   count,
-  theme = "light",
+  theme,
   step = Infinity,
 }: {
   slide: DeckSlide;

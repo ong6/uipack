@@ -15,12 +15,12 @@ export interface UiStyleMeta {
   name: string;
   /** One line: what it is for. */
   summary: string;
-  /** Self-hosted faces the style fetches on /web (uipack/fonts/*), as measured by Lighthouse. */
+  /** Self-hosted faces the style names (uipack/fonts/*); a page fetches the ones it uses. */
   fonts: readonly string[];
-  /** The display face to preload for a hero headline, if any (fontPreloads). */
+  /** The display face to preload for a hero headline, if any. */
   preload: readonly string[];
   /**
-   * A section sequence the style would pick for itself. Opt-in only (`WebPage layout="style"`):
+   * A section sequence the style would pick for itself. Opt-in only (`sectionOrder(style, ids, "style")`):
    * by default a page keeps its author's order in every style, so a swap never moves a section.
    */
   prefers: readonly string[];
@@ -35,15 +35,17 @@ export const uiStyles: readonly UiStyleMeta[] = [
   {
     id: "technical",
     name: "Technical",
-    summary: "Diagram-led blueprint: Prussian-blue ink, one amber mark, square hairlines, a drafting grid.",
+    summary: "Diagram-led blueprint: Prussian-blue ink, one amber, square hairlines, a faint drafting grid.",
     fonts: [
       "ibm-plex-sans-latin-400-normal.woff2",
       "ibm-plex-sans-latin-500-normal.woff2",
       "ibm-plex-sans-latin-600-normal.woff2",
+      "ibm-plex-sans-latin-700-normal.woff2",
       "ibm-plex-mono-latin-400-normal.woff2",
+      "ibm-plex-mono-latin-500-normal.woff2",
       "ibm-plex-mono-latin-600-normal.woff2",
     ],
-    preload: ["ibm-plex-sans-latin-600-normal.woff2"],
+    preload: ["ibm-plex-sans-latin-700-normal.woff2"],
     prefers: ["hero", "how", "demo", "proof", "faq", "pricing"],
     layout: { hero: "figure", align: "start", steps: "rows" },
   },
@@ -57,6 +59,7 @@ export const uiStyles: readonly UiStyleMeta[] = [
       "instrument-sans-latin-500-normal.woff2",
       "instrument-sans-latin-700-normal.woff2",
       "jetbrains-mono-latin-400-normal.woff2",
+      "jetbrains-mono-latin-500-normal.woff2",
       "jetbrains-mono-latin-600-normal.woff2",
     ],
     preload: ["instrument-sans-latin-700-normal.woff2"],
@@ -116,9 +119,9 @@ const styleMap = (aliases: Record<string, UiStyleId> = {}) => {
  *
  * Style: `?style=` (a style id, or a key of `aliases`, e.g. `{ "1": "technical" }`), then
  * localStorage only if `persist`, then `fallback`; written to `data-ui-style`.
- * Theme: `?theme=light|dark`, then localStorage (`themeStorageKey`), else nothing, so the page
- * follows the system (`prefers-color-scheme`); `?theme=system` clears a stored choice. Written to
- * both `data-theme` (read by uipack/web and the figures) and `data-ui-theme` (the role layer).
+ * Theme: `?theme=light|dark`, then localStorage (`themeStorageKey`), written to both `data-theme`
+ * and `data-ui-theme`. With neither, `data-ui-theme="system"`, so the page follows the reader's
+ * system; `?theme=system` clears a stored choice.
  */
 export function styleBootScript({
   param = "style",
@@ -138,7 +141,7 @@ export function styleBootScript({
     `s=g(q.get(${j(param)}))||${stored}${j(fallback)};d.setAttribute("data-ui-style",s);` +
     `var t=q.get(${j(themeParam)});if(t==="system"){L.removeItem(${j(themeStorageKey)});t=null}` +
     `if(t!=="light"&&t!=="dark")t=L.getItem(${j(themeStorageKey)});` +
-    `if(t==="light"||t==="dark"){d.setAttribute("data-theme",t);d.setAttribute("data-ui-theme",t)}}catch(e){}})();`
+    `if(t==="light"||t==="dark"){d.setAttribute("data-theme",t);d.setAttribute("data-ui-theme",t)}else d.setAttribute("data-ui-theme","system")}catch(e){}})();`
   );
 }
 

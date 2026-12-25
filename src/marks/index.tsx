@@ -74,9 +74,10 @@ const CELL_ORIGINS = [
  * The uipack mark with its dot on the cell asked for: three outlined squares and one filled dot,
  * the dot at `live` in `liveColor` (default the ink). Every cell carries `data-cell`, and the dot
  * `data-live`, so a host can move the dot with CSS (each of `rx`, `fill`, `stroke` and
- * `fill-opacity` is a presentation attribute a rule or an animation overrides).
+ * `fill-opacity` is a presentation attribute a rule or an animation overrides). `SiteMark` in
+ * uipack/ui draws the same cells.
  */
-function markCells(live: MarkCell, liveColor = "currentColor") {
+export function markCells(live: MarkCell, liveColor = "currentColor") {
   return CELL_ORIGINS.map(([x, y], cell) =>
     cell === live ? (
       <rect

@@ -12,8 +12,11 @@ description: >-
 
 Paths are relative to the uipack root: `node_modules/uipack/` in a site, or a uipack clone.
 
-Words are typed data with no colour, face or position in them. Write them into the content object
-(a `DeckSlide[]`, a preset spec, a page content object) before any layout.
+Building the whole page as well? Start with the [quickstart](../../docs/agents/quickstart.md); it has the rules
+an ordinary page needs. This skill is for words that need more care.
+
+Write the words as data (a `DeckSlide[]`, a preset spec, a page's content object), with no colour, face or
+position in them.
 
 ## Pick the kind, then read only its section
 
@@ -28,12 +31,13 @@ Words are typed data with no colour, face or position in them. Write them into t
 
 The site's spec (`STYLE.md`, `## Writing style`) sets the tone and register, the title form for
 each page type (short spoken verdict, full-sentence claim or plain name), copy density, house words
-and any budget it tightens: read it before drafting. The rules above and the
+and any budget it tightens: read it before drafting. If it doesn't say, choose a voice that suits the reader
+and say which. The rules above and the
 [core writing rules](../../docs/system/writing/README.md#core-and-site) hold on every site, and no
 spec loosens a [slot ceiling](../../docs/system/writing/general.md#slot-budgets). A deck takes its
 site's writing style for talks. Figure labels follow the Blueprint look's lengths on every site.
 
-## Non-negotiables
+## What always holds
 
 - Only the facts you were given. A missing fact is left out, never filled in or announced; finished
   copy never shows `TODO`. A docs code example is the exception that keeps its shape: a missing

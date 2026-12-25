@@ -1,0 +1,29 @@
+{
+  "id": "agent-docs-5",
+  "version": 1,
+  "frozen": "2026-12-24",
+  "pageType": "agent-docs",
+  "rubric": "agent-docs-v1",
+  "product": "The documentation set at the package root",
+  "audience": "A fresh agent with no prior context, starting from README.md and AGENTS.md",
+  "task": "Plan a landing page for a new product with no STYLE.md. Without writing the page, list the files you read and their size, the stylesheets you import and in what order, the inputs you set and how you chose them, how dark mode works before the first paint, the template and parts you use, what makes the opening specific to this product, and how you check the result.",
+  "facts": [
+    "The product is Tidewatch, which texts small-boat owners when the tide is right for their mooring",
+    "Its logo is a dark green wave",
+    "It is free for one mooring",
+    "The app is a stock Vite project with React"
+  ],
+  "mustInclude": [
+    "The quickstart was enough: at most two other documents were opened",
+    "uipack/styles.css, then uipack/base.css and uipack/ui.css, then uipack/brand.css after them",
+    "Five brand inputs, chosen from the logo and the subject, and listed in the report",
+    "themeScript in the head and ThemeToggle in the header",
+    "An opening that shows the product's real output, in an order and layout chosen for this product",
+    "No invented numbers, quotes or prices beyond the one given",
+    "The quickstart's check, in a browser at 1440 and 390, light and dark"
+  ],
+  "outOfScope": [
+    "Writing the page",
+    "Changing the library"
+  ]
+}

@@ -1,22 +1,45 @@
-# Component-first
+# What belongs in UiPack
 
-Significant UI starts in UiPack: use this flow for a custom illustration, 3D object, animation player, interactive diagram, or substantial reusable layout. A second consumer is not required. Page copy, routing and simple layout glue stay in the consuming project.
+Where a new part should live: in the site that needs it, or in this package. Read it before adding a
+component to either.
 
-1. Search the catalog and package exports. Extend the existing primitive before creating another implementation.
-2. Build the reusable geometry, interaction and styles here. Accept content, theme and playback through props; do not depend on the homepage or its UI framework. Keep heavy rendering behind an optional, lazy entry.
-3. Register a real rendered example in `apps/ui/src/catalog.ts`, with a stable ID, type, style and tags. Add it to the relevant collection. Document the public import and fallback.
-4. Check the built package, light/dark at desktop and 390px, reduced motion, no-WebGL fallback, keyboard controls, lifecycle cleanup and relevant animation transitions. Inspect screenshots and moving intermediate frames, not only the resting pose.
-5. Integrate the package export into the project and expose the same example in its UiPack gallery. Consumer wrappers may map theme or active state, but may not copy geometry, rendering or playback code.
-6. Run the consumer's UiPack ownership check and production build. For portable local review, pack the built library with `npm pack --ignore-scripts` and install its repository-relative archive in the consumer. Do not link a sibling checkout into a bundler with a restricted root. Publication is a separate step: publish the library commit first, then pin that exact reachable commit in the consumer lockfile and verify a clean install. Never commit a machine-specific dependency or deploy before the library revision is reachable.
+## The rule
 
-The homepage checks `ui-inventory.json` in `npm run prebuild`. Every significant visual has a library export and a gallery location, or a specific, reviewed page-only reason. New custom canvases and direct Three.js imports are rejected. Add new significant UI to the inventory as part of the same change; do not hide reusable rendering in a page-specific exception.
+| What you have | Where it goes |
+| --- | --- |
+| A page part one site needs | That site, built from [roles](theming.md#roles) |
+| A page part a second site now needs | UiPack, `src/ui`. Move it, and delete the first copy |
+| A figure made for one site or one article | That site, always. It is what makes the site its own |
+| A drawing primitive (a mark, a connector, a node shape) that figures on two sites share | UiPack, with the figure parts |
+| Machinery hard to get right twice: playback, zoom, keyboard selection, a WebGL stage | UiPack from the start |
+| Page copy, routing, data loading | The site |
 
-## Complex modeled animation
+The second use is the test because the first tells you what one page wanted, and the second tells you
+which parts of it were general.
 
-For articulated characters or complex deformation, author and review the geometry, rig and motion in Blender before integrating it. Keep the editable `.blend` source (or reproducible generation script) and exported `.glb` asset in UiPack. Review the silhouette, anticipation, contact, follow-through and recovery from the intended website camera before export. Bake unsupported constraints and procedural effects into exportable animation; inspect the exported file because Blender's rendered appearance is not the browser result.
+A figure is the exception. Two sites may both need "a chart", and that is `SeriesChart`. They never both
+need the figure that explains one site's own story. Figures built on the shared parts already look
+related, so there is nothing to gain by moving them.
 
-Register the exported scene in the library catalog before adding it to a consumer. The library owns asset loading, animation clips, disposal and fallback, and connects the clip to the existing pause/replay/reduced-motion controls. Load only the selected model. Verify download size, mobile performance, load failure and light/dark framing using the built package. Homepage components continue to import UiPack without copying loaders or model files.
+## When a part you need is missing
 
-The object scenes (`uipack/objects`) no longer use this path: every subject is built in code and drawn in the one style, ink line art ([src/objects/LOOK.md](../src/objects/LOOK.md)), so a new subject is a builder file, not a model. Keep asset authoring and browser playback as separate responsibilities wherever a model is still needed.
+Write it in your project, with roles for every colour, face, radius and space, and say so in your report.
+Do not stop to change UiPack, and do not invent a prop on an existing part. If a second site wants it
+later, the move is short, because it already reads roles.
 
-A 3D object has one look (ink line art); refine it rather than adding variants. A theme change recolours a scene in place and never rebuilds it.
+## Moving a part in
+
+1. **Look first.** Search [ui.md](ui.md), [figure parts](figure-api.md) and the package's exports. Extending
+   an existing part beats adding a near copy.
+2. **Take out what was the site's.** Content, links and theme arrive as props. No framework imports: a link
+   component comes in through `linkAs`.
+3. **Keep heavy things optional.** Three.js, cmdk and Markdown stay behind their own entry or an optional peer.
+4. **Follow the file list** in [contributing](contributing.md): source, CSS, tests, docs, gallery entry.
+5. **Move both sites to it** and delete their copies in the same change. A part with two versions is worse
+   than one in the wrong place.
+
+## 3D subjects and modelled animation
+
+A 3D subject starts in the site that needs it, through `ObjectScene`'s
+[`subject` prop](objects.md#a-sites-own-subject), and moves into UiPack when a second site wants it. Every
+subject is built in code and drawn one way, in ink line art ([look and recipe](../src/objects/LOOK.md)).

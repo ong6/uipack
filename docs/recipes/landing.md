@@ -1,63 +1,67 @@
 # Build a landing page
 
-How to build a product, launch or announcement page with `uipack/styles.css` and site CSS: the section order the
-example page renders, the parts each section uses, and the rules it relies on. Compare your draft
-with the [example landing page](../examples/landing-page.md).
+How to build a product, project or launch page: decide what it must do, pick the sections the facts
+support, build it from `uipack/ui` parts, and check it. Start from
+`node_modules/uipack/templates/landing.tsx` and change it freely.
 
-## Relies on
+## Start with the point
 
-- Words: [web and landing copy](../system/writing/web.md), on top of the
-  [general writing rules](../system/writing/general.md).
-- Layout: [landing layout](../system/layout/landing.md): the grid, the section archetypes, the order.
-- Look: the site's spec ([Technical spec](../specs/technical.md) here); the numbered
-  [web principles](../web-principles.md); [discoverability](../web-discoverability.md) for the head,
-  structured data and crawl files.
+Write one sentence: what should a visitor believe after ten seconds, and what should they do next? The
+headline is that sentence in their words. The button is that action. If you can't write it, no layout
+will help.
 
-## Section order
+Then find the one thing that proves it. That is the page's memorable moment, and it goes high up:
 
-The default section sequence for a product landing page, built with `uipack/styles.css` role tokens,
-your site's own HTML/CSS primitives, and `uipack` / `uipack/presets` where a working figure is shown:
+| If the product | Show |
+| --- | --- |
+| Produces something people read | That output, filled with real rows |
+| Works by an unusual mechanism | The mechanism, as a figure or one worked example with real numbers |
+| Made something measurably better | The before and after, to scale |
+| Is physical or visual | The thing itself |
+| Is a library or a tool for developers | The code and what it makes, side by side |
 
-- Above the sections, the nav: sticky header with brand mark, section links, the primary CTA (`<a href>`), and JSON-LD `<script type="application/ld+json">`.
+## Sections to choose from
 
-1. **Hero** (`hero`): split 5/7 layout with eyebrow, `h1` claim, subhead, primary CTA, and a framed preview of the product's real output (item rows, data table, or product shot)
-2. **Steps** (`how`): three numbered step cards or rows
-3. **Mechanism** (`mechanism`): a working diagram (`pipeline` from `uipack/presets` or a custom `Figure` from `uipack`) or worked calculation
-4. **Demo** (`demo`): stepped product walkthrough showing real screens (resting on the finished state, with a full HTML transcript)
-5. **Proof** (`proof`): measured facts with baselines, a caveat line, and a named quote
-6. **FAQ** (`faq`): visible question/answer list (`h3` questions or native `<details>`) sharing one data source with `FAQPage` JSON-LD
-7. **Pricing** (`pricing`): one to three plan cards with one featured plan carrying the page's goal
-8. **Closing** (`closing`): full-bleed inverted band repeating the claim, primary CTA, and reassurance line
+There is no fixed order and no required set. Pick the ones you have facts for, put the strongest proof
+early, and stop when the case is made. Four good sections beat eight thin ones.
 
-- Below them, the footer: brand mark, links, fine print.
+| Section | Use it when | Build it from |
+| --- | --- | --- |
+| Header | Always | `SiteHeader`, with `ThemeToggle` in `actions` |
+| Opening | Always: the claim, one line of support, the action, the proof | Your markup on `--ui-text-display`, with the proof beside, below or behind the words |
+| How it works | The steps matter to the decision | `Section` with a figure (`pipeline`, `beforeAfter`, your own `Figure`), or a plain numbered list |
+| The product up close | There is more to see than the opening showed | Real rows in `uipack-table`, `CodeBlock`, or a [playing figure](../play.md) |
+| Numbers | You have measured facts with a baseline | `StatTiles`, `SeriesChart` |
+| What it is good and bad at | People will ask, and honesty helps | Prose, or a two-column table |
+| Someone's words | A real, named person said them | A plain quote |
+| Price | There is one | `uipack-card`, one per plan, with one marked as the usual choice |
+| Questions | There are real ones | Native `<details>`, in the asker's words |
+| Closing | The page is long enough to need the action again | The claim again, shorter, and the same button |
+| Footer | Always | Links and legal lines. Someone with several sites ends it with `SiteSet` ([signature](../signature.md)) |
 
-Keep the order unless the content needs another; a deviation never drops the hero's real product
-output. A style's own order is opt-in via `sectionOrder` ([landing layout, Order](../system/layout/landing.md#order)).
+## Layout
 
-## Steps
+- **Opening.** Beside, stacked, full width or type alone: let the proof's shape decide. A wide table wants
+  the full width under the words. A tall phone screen sits beside them. A strong sentence can stand alone.
+- **Widths.** Text keeps a comfortable measure (`--ui-measure`). Figures, tables and pictures may be wider,
+  and one of them can run to the window's edge. Keep left edges in agreement.
+- **Rhythm.** Let sections differ. A dense figure followed by one large sentence reads better than eight
+  equal blocks. Change the ground, the width or the density when the subject changes.
+- **Cards** are for things people compare or pick between. Most sections don't need them.
+- **On a phone,** design it, don't stack it. The action stays reachable, tables drop their least useful
+  columns, figures use their narrow drawing.
 
-1. **Write the goal.** One primary action, the reader's own next step. Its label goes on every
-   primary CTA button: the hero, the nav and the closing band.
-2. **Write the hero.** What changed for the reader, with scope; the subhead says how. Put the
-   product's real output in the hero (a framed item list or data table, or a product shot for a
-   physical product).
-3. **Write each section head** in plain words naming what the reader gets; the supporting line
-   carries the number, once.
-4. **Show the mechanism** with a working figure (a preset such as `pipeline` from `uipack/presets`,
-   or a worked calculation with real numbers), and walk through the product's screens in a stepped
-   demo that rests on its fullest frame.
-5. **Prove it** with measured facts and their baselines, a caveat line, and a named quote.
-6. **Answer objections** in the FAQ; keep the visible copy and `FAQPage` JSON-LD generated from the
-   same array of questions and answers.
-7. **Price it** with one to three plan cards: mark one plan as featured, and make each button label
-   state what clicking it does.
-8. **Publish a head and crawl files**: unique title, description, canonical, Open Graph tags,
-   honest JSON-LD, `robots.txt`, `sitemap.xml` and optional `llms.txt` from your site's build or
-   route handlers ([web discoverability](../web-discoverability.md)).
+## Words
+
+The rules are in [web copy](../system/writing/web.md). The three that matter most: say what changed for
+the reader, name things as they would, and give every number its baseline and period.
 
 ## Before you ship
 
-- The primary action is the only filled button in every view.
-- Every number on the page is a fact you were given.
-- At 390, no section overflows and paired cards share a height.
-- The page reads in the author's order in every style.
+- The first screen says what it is, who it is for and what to do, and shows something real.
+- One filled button in any view, with the same label each time it appears.
+- Every number, name and quote was given to you.
+- Crop any section without the logo. If it could belong to five other products, the figure or the words
+  are too general.
+- The [quickstart check](../agents/quickstart.md#7-check-before-you-finish) passes.
+- A public page has a title, description, canonical and sharing tags ([discoverability](../web-discoverability.md)).

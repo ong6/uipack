@@ -78,8 +78,9 @@ function PrintSlide({
             <Layer slide={s} index={i} count={count} step={step} active={false} thumbnail theme={theme} reducedMotion />
           </div>
         </div>
+        {/* The notes and the talk track print light whatever the slide's theme: both are theme hosts. */}
         {notes && (
-          <div className="uipack-deck-print__notes">
+          <div className="uipack-deck-print__notes" data-theme="light">
             <p className="uipack-deck-print__title">
               <span>{pad(i + 1)}</span> {s.title}
               {detail && <> · detail</>}
@@ -101,7 +102,7 @@ function PrintSlide({
         {/* The talk track runs the width of the slide, under it, so the page has no empty band. A
           detail page carries the part said at its stop. */}
         {notes && say && (
-          <div className="uipack-deck-print__say">
+          <div className="uipack-deck-print__say" data-theme="light">
             <b>Say</b>
             <p>{say}</p>
           </div>

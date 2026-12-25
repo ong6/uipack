@@ -1,68 +1,75 @@
-# Build a docs page
+# Build a docs page or an article
 
-How to build a page someone reads: product documentation in `uipack/docs`, or a long article with
-`uipack/article` parts. The order inside a page, the parts, and the rules it relies on. Compare
-your draft with the [example text page](../examples/text-page.md).
+How to build a page someone reads: product documentation in a shell with navigation, or a long article.
+Start from `node_modules/uipack/templates/article.tsx`, or from `DocsLayout` for a set of pages.
 
-## Relies on
+## Which one
 
-- Words: [read-alone documents](../system/writing/documents.md), on top of the
-  [general writing rules](../system/writing/general.md); figure words from
-  [figure labels and captions](../system/writing/figures.md).
-- Layout: [documentation and article](../system/layout/documentation.md).
-- Parts: [Docs layout](../docs-layout.md) and [Article parts](../article.md).
+| You have | Build | From |
+| --- | --- | --- |
+| Many short pages people jump between | A docs shell | `DocsLayout` and `DocsMarkdown`, `uipack/docs` |
+| One piece people read from start to end | An article | One column of prose, with figures and `uipack/article` parts where they help |
 
-## Section order
+## A documentation page
 
-A documentation page, top to bottom:
+A reader arrives with a task and leaves when it works.
 
-1. `#` title: the page's plain name.
-2. One line that says what the page is for.
-3. The values or options table.
-4. One `##` per task a reader might jump to, each with a copyable example (the request and what
-   comes back) that runs as written once its marked placeholders are filled in.
-5. Related pages.
+1. The page's plain name as the `h1`, then one line on what the page is for.
+2. The answer most people came for: the command, the values, the smallest example.
+3. One `##` for each thing a reader might jump to, each with an example they can copy.
+4. Related pages.
 
-A long article's section, in the order `LayerSection` renders it (generated from
-`examples/articleSectionParts.ts`):
+Every example runs as written once its placeholders are filled. A name you were not given is a marked
+placeholder (`<cursor>`, `YOUR_API_KEY`), and the page says so once. Never invent one that looks real.
 
-<!-- generated:article-section-order -->
-1. `LayerHead`: the strip above the heading: the layer's index, its zone and one metric
-2. `<h2> or <h3>`: the section's heading, a plain name
-3. `<p>`: the prose: the argument, a few short paragraphs
-4. `TermList`: the terms the section uses, each with a one-line gloss
-5. `ChangeNote`: what changed recently, dated
-6. `Callout`: a self-test question for the reader
-7. `LinkList`: where to go deeper
-8. `NoteCluster`: the writer's own notes on the layer
-<!-- /generated -->
+```tsx
+import { DocsLayout, DocsMarkdown, extractDocsHeadings } from "uipack/docs";
+import "uipack/docs.css"; // needs react-markdown and remark-gfm
 
-## Parts
+<DocsLayout
+  productTitle="Northlight"
+  productHref="/"
+  sections={[{ title: "Start", items: [{ title: "Install", href: "/docs" }] }]}
+  activeHref="/docs"
+  onThisPage={headings}
+>
+  <DocsMarkdown source={markdown} />
+</DocsLayout>
+```
+
+Everything the shell can do is in [Docs layout](../docs-layout.md).
+
+## An article
+
+A reader arrives curious and leaves when bored. Open with the finding, not the background.
+
+- **Shape.** The title, one or two sentences that give the finding away, then the argument in the order it
+  convinces. The article parts have no fixed sequence and none is required.
+- **Figures** go where the words get hard, and each one makes a single point. Give the most important one more
+  width than the text. A figure made for this article stays in this project.
+- **Measure.** 45 to 80 characters a line, body text at 17 to 19px, more space above a heading than below.
+- **Change of pace.** A long piece needs a wide figure, a short section or a large number now and then.
 
 | Need | Part | From |
 | --- | --- | --- |
-| The shell: sidebar, article, on this page, pager | `DocsLayout` | `uipack/docs` |
-| Markdown with anchors, tables, code and live blocks | `DocsMarkdown`, `extractDocsHeadings` | `uipack/docs` |
-| A figure in the prose | `Figure` or a preset (`pipeline`, `agentLoop`…) | `uipack`, `uipack/presets` |
-| A layer strip, terms, a self-test, what changed, links, notes | `LayerHead`, `TermList`, `Callout`, `ChangeNote`, `LinkList`, `NoteCluster` | `uipack/article` |
-| A layered chart | `SpanChart`, `LayerStack` | `uipack/charts` |
+| A numbered strip above a section | `LayerHead` | `uipack/article` |
+| Terms to know | `TermList` | `uipack/article` |
+| An aside, or a question to test yourself | `Callout` (`kind="note"` or `"selftest"`) | `uipack/article` |
+| What changed, and when | `ChangeNote` | `uipack/article` |
+| Further reading; your own related notes | `LinkList`; `NoteCard`, `NoteCluster` | `uipack/article` |
+| Something for the reader to try | `Sorter`, `StepSlider` | `uipack/article` |
+| Code | `CodeBlock` | `uipack/ui` |
+| A diagram | `Figure` or a preset ([diagrams](../diagrams.md)) | `uipack`, `uipack/presets` |
+| A line over time; one curve explained | `SeriesChart`; `CurvePlot` | `uipack/charts`; `uipack` |
+| A figure that plays once | [Playing figures](../play.md) | `uipack/play` |
 
-## Steps
-
-1. Write the page's first line: what it is for.
-2. Put the values table near the top; the reader who only needs a value stops there.
-3. Give each task its own `##`, with a plain name and its example. Where the input lacks a name
-   the example needs, write a marked placeholder (`<cursor>`, `YOUR_API_KEY`) and say once that
-   values in angle brackets are placeholders ([documentation pages](../system/writing/documents.md#documentation-pages));
-   never drop the example and never invent a real-looking name.
-4. Embed demos as `uipack-demo` blocks, each naming what it shows.
-5. Keep the file under about 300 lines; split a second topic into its own file.
+The words: [read-alone documents](../system/writing/documents.md) and
+[figure labels and captions](../system/writing/figures.md).
 
 ## Before you ship
 
-- One topic per file; the first line says what it is for.
-- Every task section has a copyable example; every link resolves.
-- Every example runs as written once its placeholders are filled; every placeholder is marked
-  (angle brackets or capitals) and the page says so once; no example shows a name, header or field
-  the input didn't give as if it were real.
-- At 390, tables scroll inside their box and figures use their narrow drawing.
+- The first paragraph is worth reading on its own.
+- Each caption states the figure's point, and its counts match the drawing.
+- Every link resolves and every example runs.
+- At 390, tables scroll in their own box and figures use their narrow drawing.
+- The [quickstart check](../agents/quickstart.md#7-check-before-you-finish) passes.

@@ -142,10 +142,12 @@ export function mountObjectScene(canvas: HTMLCanvasElement, options: ObjectScene
   let resizeObserver: ResizeObserver | undefined;
   let viewportObserver: IntersectionObserver | undefined;
   let themeObserver: MutationObserver | undefined;
+  let unwatchScheme: (() => void) | undefined;
   let recolorFrame: number | null = null;
   let inViewport = true;
   // Read live by the loop, below. A MediaQueryList's `matches` is current whenever it is read.
   const reducedQuery = typeof window.matchMedia === "function" ? window.matchMedia(REDUCED_MOTION_QUERY) : null;
+  const schemeQuery = typeof window.matchMedia === "function" ? window.matchMedia("(prefers-color-scheme: dark)") : null;
   // Filled in once the scene has loaded.
   const loaded: Partial<Pick<ObjectSceneHandle, "draw" | "resume" | "replay" | "settle" | "resize" | "recolor">> = {};
 
@@ -205,7 +207,8 @@ export function mountObjectScene(canvas: HTMLCanvasElement, options: ObjectScene
           .join(" ");
         return colors;
       };
-      const drawing = ink.inkify(object, root ? showColors(ink.readInkColors(root)) : undefined);
+      let colors = root ? showColors(ink.readInkColors(root)) : undefined;
+      const drawing = ink.inkify(object, colors);
       canvas.dataset.source = object.userData.source ?? "procedural";
       canvas.dataset.artDirection = "ink";
       const phone = window.matchMedia(PHONE_QUERY).matches;
@@ -307,7 +310,11 @@ export function mountObjectScene(canvas: HTMLCanvasElement, options: ObjectScene
       controls.recolor = () => {
         const stage = host();
         if (!stage || disposed || contextLost) return;
-        drawing.setColors(showColors(ink.readInkColors(stage)));
+        const next = ink.readInkColors(stage);
+        const was = colors;
+        if (was && (Object.keys(next) as (keyof typeof next)[]).every((role) => next[role] === was[role])) return;
+        colors = showColors(next);
+        drawing.setColors(next);
         if (!frame && frames > 0) gl.render(world, camera);
       };
       const frameCamera = () => {
@@ -351,19 +358,29 @@ export function mountObjectScene(canvas: HTMLCanvasElement, options: ObjectScene
         }
       });
       viewportObserver.observe(canvas);
-      // The page's colours change with its theme: the stage's data-theme, or the site's own switch on
-      // <html> or <body>. Re-read them on the next frame, once the new styles apply.
-      themeObserver = new MutationObserver(() => {
+      // The stage's colours are its page's, and any ancestor can be the theme host that sets them
+      // (a class, data-theme, data-ui-theme, a style). Re-read them on the next frame, once the new
+      // styles apply; the recolour paints nothing when they come out the same.
+      const requestRecolor = () => {
         if (recolorFrame === null)
           recolorFrame = requestAnimationFrame(() => {
             recolorFrame = null;
             loaded.recolor?.();
           });
-      });
-      const watched = { attributes: true, attributeFilter: ["class", "style", "data-theme", "data-ui-theme", "data-ui-style"] };
-      themeObserver.observe(document.documentElement, watched);
-      if (document.body) themeObserver.observe(document.body, watched);
-      if (root) themeObserver.observe(root, watched);
+      };
+      themeObserver = new MutationObserver(requestRecolor);
+      const hosts = ["class", "data-theme", "data-ui-theme", "data-ui-style"];
+      // Inline styles are watched on the page and the stage only: an ancestor in between may be
+      // animating its own on every frame.
+      const styled = new Set<Element | null>([document.documentElement, document.body, root]);
+      for (let el: Element | null = root; el; el = el.parentElement)
+        if (!styled.has(el)) themeObserver.observe(el, { attributeFilter: hosts });
+      for (const el of styled) if (el) themeObserver.observe(el, { attributeFilter: [...hosts, "style"] });
+      // The theme may have changed while the shaders compiled, before anything was watching.
+      controls.recolor?.();
+      // A page that follows the system (data-ui-theme="system") changes no attribute at all.
+      schemeQuery?.addEventListener?.("change", requestRecolor);
+      unwatchScheme = () => schemeQuery?.removeEventListener?.("change", requestRecolor);
       resize();
       canvas.dataset.programs = String(gl.info.programs?.length ?? 0);
       canvas.dataset.firstPaintMs = String(Math.round(performance.now() - startedAt));
@@ -401,6 +418,7 @@ export function mountObjectScene(canvas: HTMLCanvasElement, options: ObjectScene
       resizeObserver?.disconnect();
       viewportObserver?.disconnect();
       themeObserver?.disconnect();
+      unwatchScheme?.();
       if (scene && freeScene) freeScene(scene);
       renderer?.dispose();
       renderer?.forceContextLoss();

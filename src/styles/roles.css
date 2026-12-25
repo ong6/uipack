@@ -1,69 +1,251 @@
-/* uipack/styles.css — the role layer (docs/system/style.md, "The role contract").
-   Layouts and components ask for a role (var(--ui-ink-2)); a style answers with values. A style
-   is one value set, keyed by data-ui-style on any element; the closest one wins because custom
-   properties inherit. Technical is the default on :root.
+/* uipack/styles.css: the role layer (docs/system/style.md, "The role contract").
+   Layouts and components ask for a role (var(--ui-ink-2)); a style answers with values. A style is
+   one value set, keyed by data-ui-style on any element; Technical is the default on :root.
 
-   Light and dark are two halves of one value set: every colour role is light-dark(light, dark),
-   resolved where it is used from the element's color-scheme. An entry keeps its own rule for
-   when it is dark (the figure follows prefers-color-scheme and data-theme, the deck only its own
-   data-theme) and sets color-scheme there; data-ui-theme does the same for any element.
+   How a colour gets its value. A style (technical.css, motion.css) or uipack/brand.css sets the two
+   halves of each base colour as plain colours, --ui-ink--light and --ui-ink--dark. This file joins
+   them, once, for every style: --ui-ink: light-dark(var(--ui-ink--light), var(--ui-ink--dark)), and
+   derives the rest (lines, shadows, the inverted band) from those.
 
-   Cascade layers, lowest first: tokens (these value sets), base (entry rules), layout (regions
-   and grids), ornaments (what a style paints into a layout's named slots). An unlayered host
-   rule beats all four, so a host override needs no !important. */
-@layer uipack.tokens, uipack.base, uipack.layout, uipack.ornaments;
+   Why the join is repeated on every host below. A build that targets older browsers (Vite, Next)
+   rewrites light-dark() into a pair of variables that is settled on the element that declares it, so
+   a dark panel inside a light page has to declare the roles again. The halves inherit, so a theme
+   host keeps the style it sits in, a style host keeps the theme it sits in, and the nearest of each
+   wins at any depth.
+
+   To change a colour on a site, set its halves on :root (or on any host): they reach every theme
+   host inside. Setting the joined role itself works on the element you set it on and on what it
+   holds, up to the next host, which joins its own halves again.
+
+   Cascade layers, lowest first: tokens (this file and the styles), brand (uipack/brand.css,
+   uipack/inherit-shadcn.css), base (uipack/base.css). An unlayered host rule beats all three. */
+@layer uipack.tokens, uipack.brand, uipack.base;
 
 @layer uipack.tokens {
-  /* Every --ui-* role is filled by every style (test/style-roles.test.tsx). --tune-* values are
-     not roles: they are Technical's hand-tuned values for one component (a Mechanism shade, the
-     docs entry's warm palette), read as var(--tune-x, <derived from core roles>), so any other
-     style gets the derivation. Reset on every style host so a tuned value never leaks into a child
-     that uses another style. */
-  [data-ui-style] {
-    --tune-slide-ink-2: initial;
-    --tune-slide-line: initial;
-    --tune-docs-surface: initial;
-    --tune-docs-surface-strong: initial;
-    --tune-docs-line: initial;
-    --tune-docs-warm-ink: initial;
-    --tune-docs-warm-ink-2: initial;
-    --tune-docs-warm-line: initial;
-    --tune-docs-warm-surface: initial;
-    --tune-docs-warm-surface-strong: initial;
-    --tune-docs-warm-accent: initial;
-    --tune-docs-warm-focus: initial;
-    --tune-print-line: initial;
-    --tune-print-ink-2: initial;
-    --tune-letterbox: initial;
-    --tune-mech-text: initial;
-    --tune-mech-muted: initial;
-    --tune-mech-top: initial;
-    --tune-mech-shade-0: initial;
-    --tune-mech-shade-1: initial;
-    --tune-mech-shade-2: initial;
-    --tune-mech-shade-3: initial;
-    --tune-mech-cavity: initial;
-    --tune-mech-lit-top: initial;
-    --tune-mech-lit-shade: initial;
-    --tune-mech-mid: initial;
-    --tune-mech-lo: initial;
-    --tune-mech-faint: initial;
-    --tune-mech-halo: initial;
-    --tune-mech-dot: initial;
-    --tune-object-paper: initial;
-    --tune-object-ink: initial;
-    --tune-object-ink-2: initial;
-    --tune-object-line: initial;
-    --tune-object-control-ink-2: initial;
+  /* Light and dark. The pack follows the nearest color-scheme and starts light. A theme host sets it
+     for everything inside. data-ui-theme="system" comes first, so a named theme on the same element
+     (a toggle that writes data-theme) wins over it. */
+  :root,
+  [data-ui-theme="system"] {
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    [data-ui-theme="system"] {
+      color-scheme: dark;
+    }
+  }
+  .light,
+  [data-theme="light"],
+  [data-ui-theme="light"] {
+    color-scheme: light;
+  }
+  .dark,
+  [data-theme="dark"],
+  [data-ui-theme="dark"] {
+    color-scheme: dark;
+  }
+  /* The same again with weight, on screen: a theme host outranks a page-wide
+     `:root { color-scheme: light dark }`, which Vite's starter ships unlayered, and importance is the
+     only thing in a layer that can. Print keeps the plain rules, so a print stylesheet can still turn
+     the page light. "system" is written as two cases, not `light dark`, so both keep their weight
+     when a build lowers them. */
+  @media screen {
+    [data-ui-theme="system"] {
+      color-scheme: light !important;
+    }
+  }
+  @media screen and (prefers-color-scheme: dark) {
+    [data-ui-theme="system"] {
+      color-scheme: dark !important;
+    }
+  }
+  @media screen {
+    .light,
+    [data-theme="light"],
+    [data-ui-theme="light"] {
+      color-scheme: light !important;
+    }
+    .dark,
+    [data-theme="dark"],
+    [data-ui-theme="dark"] {
+      color-scheme: dark !important;
+    }
   }
 
-  /* Theme hosts: any element can set its colour theme for everything inside it. An explicit
-     data-ui-theme outranks an entry's own theme rule (important in a layer beats every normal
-     declaration), so <Figure theme> and data-ui-theme never fight. */
-  [data-ui-theme="light"] {
-    color-scheme: light !important;
+  /* Every host: the root, a theme, a style, or a nested brand (uipack/brand.css). */
+  :root,
+  .light,
+  .dark,
+  [data-theme="light"],
+  [data-theme="dark"],
+  [data-ui-theme="light"],
+  [data-ui-theme="dark"],
+  [data-ui-theme="system"],
+  [data-ui-style],
+  [data-ui-brand] {
+    /* Base colours: a style sets both halves of each. */
+    --ui-paper: light-dark(var(--ui-paper--light), var(--ui-paper--dark));
+    --ui-surface: light-dark(var(--ui-surface--light), var(--ui-surface--dark));
+    --ui-surface-raised: light-dark(var(--ui-surface-raised--light), var(--ui-surface-raised--dark));
+    --ui-surface-2: light-dark(var(--ui-surface-2--light), var(--ui-surface-2--dark));
+    --ui-ink: light-dark(var(--ui-ink--light), var(--ui-ink--dark));
+    --ui-ink-2: light-dark(var(--ui-ink-2--light), var(--ui-ink-2--dark));
+    --ui-ink-3: light-dark(var(--ui-ink-3--light), var(--ui-ink-3--dark));
+    --ui-ink-disabled: light-dark(var(--ui-ink-disabled--light), var(--ui-ink-disabled--dark));
+    --ui-line-solid: light-dark(var(--ui-line-solid--light), var(--ui-line-solid--dark));
+    --ui-accent: light-dark(var(--ui-accent--light), var(--ui-accent--dark));
+    --ui-on-accent: light-dark(var(--ui-on-accent--light), var(--ui-on-accent--dark));
+    --ui-accent-fill: light-dark(var(--ui-accent-fill--light), var(--ui-accent-fill--dark));
+    --ui-on-accent-fill: light-dark(var(--ui-on-accent-fill--light), var(--ui-on-accent-fill--dark));
+    --ui-flow-request: light-dark(var(--ui-flow-request--light), var(--ui-flow-request--dark));
+    --ui-flow-response: light-dark(var(--ui-flow-response--light), var(--ui-flow-response--dark));
+    --ui-flow-change: light-dark(var(--ui-flow-change--light), var(--ui-flow-change--dark));
+    --ui-flow-error: light-dark(var(--ui-flow-error--light), var(--ui-flow-error--dark));
+    --ui-data-pos: light-dark(var(--ui-data-pos--light), var(--ui-data-pos--dark));
+    --ui-data-neg: light-dark(var(--ui-data-neg--light), var(--ui-data-neg--dark));
+    --ui-data-neg-ink: light-dark(var(--ui-data-neg-ink--light), var(--ui-data-neg-ink--dark));
+    --ui-data-context: light-dark(var(--ui-data-context--light), var(--ui-data-context--dark));
+    --ui-data-4: light-dark(var(--ui-data-4--light), var(--ui-data-4--dark));
+    --ui-alert: light-dark(var(--ui-alert--light), var(--ui-alert--dark));
+    --ui-warn: light-dark(var(--ui-warn--light), var(--ui-warn--dark));
+
+    /* The accent as text, where a style's accent is too bright to read small. A style that leaves
+       these two halves out (Technical) reads the accent itself. */
+    --ui-accent-ink: light-dark(var(--ui-accent-ink--light, var(--ui-accent)), var(--ui-accent-ink--dark, var(--ui-accent)));
+    /* The accent as a line or a mark, 3:1: brighter than the text-safe one where a style names it,
+       else the accent itself. Never small text. */
+    --ui-accent-stroke: light-dark(
+      var(--ui-accent-stroke--light, var(--ui-accent)),
+      var(--ui-accent-stroke--dark, var(--ui-accent))
+    );
+    /* Lines are the ink, thinned. */
+    --ui-line: color-mix(in srgb, var(--ui-ink) 26%, transparent);
+    --ui-line-soft: color-mix(in srgb, var(--ui-ink) 13%, transparent);
+    /* A figure or slide node is a raised box. */
+    --ui-node: var(--ui-surface-raised);
+    /* The deck's accent slide: its inner surface, second ink and rule. */
+    --ui-accent-surface: light-dark(var(--ui-ink), var(--ui-accent));
+    --ui-accent-ink-2: color-mix(in oklab, var(--ui-on-accent) 88%, var(--ui-accent));
+    --ui-accent-line: color-mix(in oklab, var(--ui-accent-surface) 78%, var(--ui-paper));
+    /* Series colours: the ink, the accent, the request hue, then the style's fourth. */
+    --ui-data-1: var(--ui-ink);
+    --ui-data-2: var(--ui-accent-ink);
+    --ui-data-3: var(--ui-flow-request);
+    --ui-on-data-1: light-dark(white, var(--ui-paper));
+    --ui-on-data-2: light-dark(white, var(--ui-paper));
+    --ui-on-data-3: light-dark(white, var(--ui-paper));
+    --ui-on-data-4: light-dark(white, var(--ui-paper));
+
+    /* The inverse inside a style (a deck's "ink" slide): each theme shows the other one's ground. */
+    --ui-inv-paper: light-dark(var(--ui-ink--light), var(--ui-paper--light));
+    --ui-inv-surface: light-dark(
+      color-mix(in oklab, var(--ui-ink--light) 91%, var(--ui-paper--light)),
+      var(--ui-surface-raised--light)
+    );
+    --ui-inv-node: var(--ui-inv-surface);
+    --ui-inv-ink: light-dark(var(--ui-ink--dark), var(--ui-ink--light));
+    --ui-inv-ink-2: light-dark(var(--ui-ink-2--dark), var(--ui-ink-2--light));
+    --ui-inv-line: light-dark(var(--ui-line-solid--dark), var(--ui-line-solid--light));
+    --ui-inv-accent: light-dark(var(--ui-accent--dark), var(--ui-accent-ink--light, var(--ui-accent--light)));
+
+    /* A full-width closing band: dark in both themes, never the light inverse; a step below the page
+       in dark. */
+    --ui-band-fill: light-dark(var(--ui-ink--light), color-mix(in oklab, var(--ui-paper--dark) 82%, black));
+    --ui-band-ink: var(--ui-ink--dark);
+    --ui-band-ink-2: var(--ui-ink-2--dark);
+    --ui-band-cta: var(--ui-accent-fill);
+    --ui-on-band-cta: var(--ui-on-accent-fill);
+
+    /* Depth. Shadows take the style's ink, so they sit in the palette; raised parts only: 1 for a card
+       at rest, 2 for a card under the pointer, 3 for a menu or a dialog. --ui-edge is one more
+       box-shadow layer, a 1px highlight along the top inside edge, which is what lifts a panel in dark:
+       box-shadow: var(--ui-edge), var(--ui-shadow-1). */
+    --ui-shadow-1: 0 1px 2px
+      light-dark(
+        color-mix(in srgb, var(--ui-shade--light) 14%, transparent),
+        color-mix(in srgb, var(--ui-shade--dark) 55%, transparent)
+      );
+    --ui-shadow-2:
+      0 1px 2px
+        light-dark(
+          color-mix(in srgb, var(--ui-shade--light) 9%, transparent),
+          color-mix(in srgb, var(--ui-shade--dark) 45%, transparent)
+        ),
+      0 10px 24px -10px
+        light-dark(
+          color-mix(in srgb, var(--ui-shade--light) 24%, transparent),
+          color-mix(in srgb, var(--ui-shade--dark) 70%, transparent)
+        );
+    --ui-shadow-3:
+      0 2px 6px
+        light-dark(
+          color-mix(in srgb, var(--ui-shade--light) 10%, transparent),
+          color-mix(in srgb, var(--ui-shade--dark) 50%, transparent)
+        ),
+      0 28px 64px -20px
+        light-dark(
+          color-mix(in srgb, var(--ui-shade--light) 38%, transparent),
+          color-mix(in srgb, var(--ui-shade--dark) 85%, transparent)
+        );
+    --ui-edge: inset 0 1px 0 light-dark(transparent, color-mix(in srgb, var(--ui-ink--dark) 12%, transparent));
+
+    /* Page parts. */
+    --ui-nav-fill: color-mix(in srgb, var(--ui-paper) 92%, transparent);
+    --ui-frame-border: var(--ui-rule-width) solid var(--ui-line);
+    --ui-card-fill: var(--ui-surface-raised);
+    --ui-card-shadow: var(--ui-edge), var(--ui-shadow-1);
+    --ui-stat-divider: var(--ui-rule-width) solid var(--ui-line);
+    --ui-cta-fill: var(--ui-accent-fill);
+    --ui-on-cta: var(--ui-on-accent-fill);
+    --ui-cta-shadow: var(--ui-shadow-1);
+    --ui-cta-shadow-hover: 0 0 0 3px color-mix(in srgb, var(--ui-accent-fill) 38%, transparent);
+    --ui-quote-fill: var(--ui-surface);
+    --ui-quote-mark: var(--ui-accent-fill);
+    --ui-quote-rule: inset 3px 0 0 var(--ui-accent-fill);
+    --ui-marker-color: var(--ui-accent-fill);
+    /* The key phrase of a headline: a style may name a light ink and an underline for it. */
+    --ui-em-color: light-dark(var(--ui-em-color--light, var(--ui-accent-ink)), var(--ui-accent-ink));
+    --ui-em-decoration: underline 0.09em light-dark(var(--ui-em-line--light, transparent), transparent);
+
+    /* Not a role: the backdrop of a full-screen deck, the style's dark ground taken nearly to black. */
+    --tune-letterbox: color-mix(in oklab, var(--ui-paper--dark) 72%, black);
   }
-  [data-ui-theme="dark"] {
-    color-scheme: dark !important;
+
+  /* Scales. Fixed steps sit on :root only, so a site changes one there. */
+  :root {
+    --ui-text-1: 12px;
+    --ui-text-2: 14px;
+    --ui-text-3: 16px;
+    --ui-text-4: 20px;
+    --ui-text-5: 28px;
+    --ui-text-6: 40px;
+    --ui-text-7: 56px;
+    --ui-text-display: clamp(44px, 24px + 5.5vw, 96px);
+    --ui-z-raised: 1;
+    --ui-z-sticky: 20;
+    --ui-z-overlay: 40;
+    --ui-z-modal: 60;
+  }
+  /* Space follows --ui-density, which a style or a brand sets. */
+  :root,
+  [data-ui-style],
+  [data-ui-brand] {
+    --ui-space-1: calc(4px * var(--ui-density));
+    --ui-space-2: calc(8px * var(--ui-density));
+    --ui-space-3: calc(12px * var(--ui-density));
+    --ui-space-4: calc(16px * var(--ui-density));
+    --ui-space-5: calc(24px * var(--ui-density));
+    --ui-space-6: calc(40px * var(--ui-density));
+    --ui-space-7: calc(64px * var(--ui-density));
+    --ui-space-8: calc(96px * var(--ui-density));
+    --ui-card-pad: var(--ui-space-5);
+  }
+
+  /* A pressed control stays put when the reader asks for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    :root,
+    [data-ui-style] {
+      --ui-press: none !important;
+    }
   }
 }

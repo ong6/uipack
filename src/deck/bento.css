@@ -11,7 +11,7 @@
   margin: 8px 0 32px;
   padding: 3px;
   overflow: hidden;
-  border-radius: 30px;
+  border-radius: var(--deck-radius);
 }
 .uipack-deck-bento__grid {
   display: grid;
@@ -28,7 +28,7 @@
   min-height: 0;
   overflow: hidden;
   padding: 34px 38px;
-  border-radius: 28px;
+  border-radius: var(--deck-radius);
   background: var(--deck-surface);
   box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--deck-fg) 9%, transparent);
   transition:

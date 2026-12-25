@@ -1,5 +1,6 @@
 import { FocusRing, useItemSelection } from "./selection";
 import { useFigureHover, hoverAttrs, type Flow } from "./hover";
+import { labelVoice } from "./label-voice";
 import { useFontFloor } from "./scale";
 
 export interface ChipProps {
@@ -40,9 +41,12 @@ export function Chip({ x, y, w, h = 24, label, dashed, kind, flow, size: size0 =
         height={h}
         rx={rx}
         fill={fill}
-        // A token hue tints the pill: 55% on paper, a 28% wash in dark themes so the pale
-        // label keeps its contrast (--uipack-chip-tint, set by the theme).
-        style={kind ? { fillOpacity: tint } : undefined}
+        // A token hue tints the pill: 55% on paper, a 28% wash in the dark so the pale label keeps
+        // its contrast. Inside a figure theme.css paints both halves (data-wash); the opacity here
+        // serves everywhere else (a static file, a bare svg).
+        fillOpacity={kind ? tint : undefined}
+        data-wash={kind}
+        data-soft={kind && soft ? "" : undefined}
         stroke="currentColor"
         strokeOpacity={dashed ? 0.5 : 0.8}
         strokeWidth={1.25}
@@ -55,12 +59,12 @@ export function Chip({ x, y, w, h = 24, label, dashed, kind, flow, size: size0 =
           y={y + h / 2 + size * 0.36}
           textAnchor="middle"
           fontSize={size}
-          fontWeight={shape === "tag" ? 400 : 600}
-          fontFamily="var(--uipack-mono)"
-          letterSpacing={shape === "tag" ? ".06em" : undefined}
           fill="currentColor"
+          {...labelVoice}
+          // A pill's width is set for its bare word.
+          letterSpacing={shape === "tag" ? labelVoice.letterSpacing : undefined}
         >
-          {label.toUpperCase()}
+          {label}
         </text>
       ) : null}
     </g>

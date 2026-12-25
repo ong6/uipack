@@ -8,14 +8,12 @@ slide shares, the slide archetypes, and the transitions between slides. The site
 style and [talks and slides](../writing/talks.md); the build steps are the
 [deck recipe](../../recipes/deck-slide.md).
 
-<!-- generated:layout-archetype -->
 - **Archetype:** `slide-canvas` (Slide canvas), for the `deck` page type.
 - **Grid:** A 1920×1080 canvas scaled to its frame, inside a fixed safe area.
 - **Regions:** Eyebrow (optional), headline, lede (optional), body, footer.
 - **Section order:** The storyline's roles, one archetype per slide.
 - **Hero:** A cover slide: the outcome as the title.
 - **Rendered by:** `DeckPlayer`, `Slide` and the archetype factories (`uipack/deck`).
-<!-- /generated -->
 
 **Extending it.** A spec may turn the eyebrow on, choose which slide archetypes its decks use and
 how often each transition appears, and says so under its `### Deck`. The region map holds: the
@@ -25,10 +23,8 @@ headline and footer keep their places on every slide.
 
 From `CANVAS_WIDTH`, `CANVAS_HEIGHT` and the slide frame in `deck.css`:
 
-<!-- generated:slide-canvas -->
 - **Canvas:** 1920×1080, scaled to fit its frame.
 - **Safe area:** 112 top, 144 each side, 88 bottom (canvas pixels).
-<!-- /generated -->
 
 ## Regions
 

@@ -114,7 +114,6 @@ budget as `slot-budget`, and `slotProblems(slot, text)` checks one string. Line 
 estimates at the slot's measure on the slide canvas. The headline's length depends on the deck's
 mode (`TITLE_WORDS`), so `title-length` checks it instead.
 
-<!-- generated:slot-budgets -->
 | Slot | Budget | When it runs over |
 | --- | --- | --- |
 | eyebrow (optional) | 1–4 words, one line, never a sentence | wraps |
@@ -132,7 +131,6 @@ mode (`TITLE_WORDS`), so `title-length` checks it instead.
 | owner | 1–5 words, never a sentence | wraps |
 | date | 1–4 words, never a sentence | wraps |
 | source | at most 30 words, 2 lines | wraps |
-<!-- /generated -->
 
 The web uses the same budgets for its eyebrows, headlines and labels; they are not linted there
 yet. Try a slot here: the verdict is the one the linter gives a whole deck.

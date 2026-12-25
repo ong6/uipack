@@ -26,6 +26,10 @@ export interface DeckPlayerProps {
   id: string;
   /** Accessible name of the deck. */
   title: string;
+  /**
+   * Light or dark for the whole deck, whatever the page is. Omitted, it follows the page. Printing
+   * without one is always light.
+   */
   theme?: DeckTheme;
   /**
    * The style the deck is painted in (sets data-ui-style): a registered style id, "technical"
@@ -82,7 +86,7 @@ export function DeckPlayer(props: DeckPlayerProps) {
   return <Player {...props} />;
 }
 
-function EmptyDeck({ title, theme = "light", uiStyle, className }: DeckPlayerProps) {
+function EmptyDeck({ title, theme, uiStyle, className }: DeckPlayerProps) {
   return (
     <div
       className={["uipack-deck", className].filter(Boolean).join(" ")}
@@ -103,7 +107,7 @@ function Player({
   slides,
   id,
   title,
-  theme = "light",
+  theme,
   uiStyle,
   transition = "advance",
   backdrop = null,
@@ -121,6 +125,8 @@ function Player({
   className,
 }: DeckPlayerProps) {
   const count = slides.length;
+  // Paper is light unless the deck itself says otherwise: a dark page never prints a dark deck.
+  const printTheme = theme ?? "light";
   const [overview, setOverview] = useState(false);
   const [reading, setReading] = useState(initialView === "read");
   // How the reader opens: at the current slide when a link named one, focused when the viewer
@@ -259,7 +265,7 @@ function Player({
       <div
         ref={rootRef}
         className={["uipack-deck", className].filter(Boolean).join(" ")}
-        data-theme={theme}
+        data-theme={initialView === "print" ? printTheme : theme}
         data-ui-style={uiStyle}
         data-mode={mode}
         data-motion={reducedMotion ? "none" : "auto"}
@@ -274,7 +280,7 @@ function Player({
         onKeyDown={onKeyDown}
       >
         {initialView === "print" ? (
-          <Printout slides={slides} theme={theme} notes={printNotes} inPlace />
+          <Printout slides={slides} theme={printTheme} notes={printNotes} inPlace />
         ) : reading ? (
           <Reader
             slides={slides}
@@ -327,7 +333,7 @@ function Player({
           <PrintJob
             uiStyle={uiStyle}
             slides={slides}
-            theme={theme}
+            theme={printTheme}
             title={title}
             notes={printNotes}
             onDone={() => {

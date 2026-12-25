@@ -11,51 +11,46 @@ description: >-
 
 # Write or update a site spec
 
-Paths are relative to the uipack root: `node_modules/uipack/` in a site, or a uipack clone.
+Paths are relative to the package root: `node_modules/uipack/` in a site, or a clone of uipack.
 
-One spec per website (or per talk series with its own look); it holds the site's look, its layout
-per page type, its writing style and the component looks it picks. Read
-[docs/specs/README.md](../../docs/specs/README.md) once: the layers (core rules → the libraries of
-layout archetypes and component looks → site spec → components) and every step below in full.
+A spec is one file, `STYLE.md` at the root of the site's repo. It records how the site looks, is laid out and
+sounds. One page or a demo doesn't need one: set the brand inputs and build from the
+[quickstart](../../docs/agents/quickstart.md).
 
 ## Steps
 
-1. **Reuse first.** If the site should look like an existing one, its spec is a few lines with
-   `extends: <that spec's id>` plus what differs. Never copy another spec's values.
-2. **Start from the template.** Copy [docs/specs/TEMPLATE.md](../../docs/specs/TEMPLATE.md) to
-   `STYLE.md` at the site repo's root (or `docs/specs/<id>.md` inside uipack). Keep every heading.
-3. **Frontmatter.** `spec` (the id), `site`, `extends` (`core` or a spec id), `pages:` the page
-   types the site has (a deck counts), `layouts:` an
-   [archetype](../../docs/system/layout/README.md#archetype-library) id or `custom` for each,
-   `components:` the [looks](../../docs/components/README.md) it picks (`{ diagrams: blueprint }`
-   if it draws figures), `status: draft`, `uipack:` the commit the site pins, `values:` none until
-   uipack renders it.
-4. **Layout and writing style.** One `###` per page type under `## Layout` (what the site changes
-   in the archetype, or the four rows of a custom one), and the five rows of `## Writing style`,
-   each from the brief or the live site, else `TODO:`. Never copy Technical's choices as a default:
-   they are that site's.
-5. **Values: only what you were given.** Fill a role's light and dark value only from the brief
-   or the live site. Everything else is a `TODO:` line saying what decides it, even when a
-   plausible value is easy to derive (a dark palette, ink greys, radii, easing); offer such
-   values as a suggestion in your reply, never as the spec's value.
-6. **Stay in bounds.** Set only what [a spec may set](../../docs/system/spec-settings.md). Two
-   traps:
-   - **Figure colours go in a diagram theme, not in the roles.** The Blueprint look is `flex`
-     ([docs/components/diagrams.md](../../docs/components/diagrams.md#diagram-themes)): its
-     grammar is the same on every site and its colours, faces and canvas ground come from a theme
-     the spec names (`diagram-themes: { default: … }`, one row per theme under `## Component
-     looks`). A site with no theme of its own uses the built-in `blueprint`. Never restyle figures
-     through `--ui-flow-*` or `--uipack-*` overrides in site CSS.
-   - **"Fixed by core rules"** applies only to what the right-hand column of spec-settings lists
-     (timings, the layout floors, contrast, the core writing rules and slot ceilings). Settings it puts in a spec's hands (density, type
-     ratio, measure, easing, radii, ornaments) are the site's choice: `TODO:` until chosen.
-   A request that needs a fixed value changed is a core-rule change for every site: say so.
-7. **Check.** Review `STYLE.md` against [docs/specs/TEMPLATE.md](../../docs/specs/TEMPLATE.md) and
-   [docs/system/spec-settings.md](../../docs/system/spec-settings.md): every heading present, no
-   unrequested defaults where `TODO:` belongs, and no fixed core rules overridden.
-8. **Register.** Add the site's row to [docs/specs/registry.md](../../docs/specs/registry.md) (site,
-   repo, spec path as `<repo>:STYLE.md`, component looks, pinned version/commit). From a site repo
-   without a uipack clone, report the row to add instead of claiming it was added.
+1. **Reuse first.** If the site should look like an existing one, write `extends: <that spec's id>` and only what
+   differs.
+2. **Copy the [template](../../docs/specs/TEMPLATE.md)** to `STYLE.md` (or `docs/specs/<id>.md` inside uipack).
+   Delete the parts that don't apply.
+3. **Set the [inputs](../../docs/theming.md#inputs)** from the brief, the logo or the live site.
+4. **Choose what is missing.** Pick a value that suits the subject, use it, and list it under "Chosen for you"
+   with where it came from. Roles you don't mention stay derived. Leave no `TODO`.
+5. **Override a role only when the derived value is wrong here,** and say why. In CSS, set both halves:
+   `--ui-paper--light` and `--ui-paper--dark`.
+6. **Say what makes the site its own:** the idea in "Identity", a layout for each page type and the voice. Don't
+   copy Technical's choices as defaults, since they belong to that look.
+7. **Try it.** Put the inputs in the site's CSS and look at a real page, light and dark. Correct the spec to
+   match what works.
+8. **Register it** in [registry.md](../../docs/specs/registry.md) if it is one of the sites UiPack is kept for.
+   Without a clone of uipack, report the row instead.
 
-A spec becomes a live style only when the owner or a brief asks for uipack to render it; that is
-[Building a style from a spec](../../docs/specs/README.md#building-a-style-from-a-spec), a uipack change.
+## Two things to get right
+
+- **Figure colours go in a [diagram theme](../../docs/components/diagrams.md#diagram-themes),** named in the
+  spec's frontmatter. It covers live figures, static exports and dark mode together. With none, figures use the
+  built-in `blueprint`. Setting the two halves of a `--ui-flow-*` role once on `:root` is allowed for a site that
+  has no theme and only wants another hue. Overriding a single figure is not.
+- **Some things hold on every site:** contrast, the layout floors and the core writing rules
+  ([spec settings](../../docs/system/spec-settings.md)). A request to change one is a change to UiPack: say so.
+
+## Check
+
+- Every input has a value and a reason.
+- "Chosen for you" lists everything the brief didn't give.
+- Each page type in `pages:` has a layout.
+- Text contrast is 4.5:1 or more in both themes, measured on a page.
+- No `TODO`, and no table of derived values.
+
+Making UiPack itself render a spec as a style is a separate change, made only when someone asks:
+[building a style from a spec](../../docs/specs/README.md#building-a-style-from-a-spec).

@@ -36,11 +36,9 @@ still keeps one claim per unit, and a house word never replaces a number's own q
 A spec chooses one form per page type (a site may present its talks with verdicts and write its
 docs with sentences). Each form has a core ceiling, which the linter enforces:
 
-<!-- generated:title-forms -->
 - **Short spoken verdict** (a speaker in the room): the check stops at 6 words (`title-length`, `presented` mode).
 - **Full-sentence claim** (read without its author: a pre-read, a forwarded deck, a figure): one sentence; the check stops at 14 words (`read-alone` mode).
 - **Plain name** (a web section head, a docs heading): names what the reader gets, never a sentence; held to the headline slot's 14 words, not linted on the web yet.
-<!-- /generated -->
 
 ## Ceilings and Technical's defaults
 

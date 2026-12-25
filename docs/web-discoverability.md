@@ -1,6 +1,6 @@
 # Web discoverability
 
-How a page built with `uipack/styles.css` and site primitives gets found, read and quoted: by search engines, by answer
+How a page built with UiPack gets found, read and quoted: by search engines, by answer
 engines (ChatGPT search, Perplexity, Claude, Google AI Overviews and AI Mode), and by people on a
 slow phone. This page lists the checks every site should hold itself to, the server-HTML patterns
 that prevent crawler blind spots, and the crawler policy defaults.
@@ -18,7 +18,6 @@ The detail is split by topic:
 | --- | --- |
 | The head, fonts, structured data and the FAQ | [Head and structured data](web-discoverability/head-and-structured-data.md) |
 | robots.txt, sitemap.xml, llms.txt, the feed and lazy sections | [Crawl files](web-discoverability/crawl-files.md) |
-| Measured load and paint numbers, before and after | [Web performance](web-discoverability/performance.md) |
 
 ## Checklist
 
@@ -82,6 +81,23 @@ preset touches. Choose **search-only** for pages whose value is original writing
 trained on (articles, documentation, research): answer engines can still find, fetch and cite them.
 **block-all** refuses every listed AI agent. Two caveats: robots.txt is a request, not access
 control, and user-triggered agents may not follow it.
+
+## A fast first view
+
+What moved the numbers when UiPack's own pages were measured:
+
+- **Ship less script to the first screen.** Splitting one shared entry file into a file for each page, loading
+  the current page's file beside it and painting the intro first took one page's mobile LCP from 3.16 s to
+  1.67 s. No font change came close.
+- **Preload only the headline's face, and only on wide screens** if that is where the swap moves a line. On a
+  slow phone connection the same preload competed with the scripts and made LCP worse.
+- **`font-display: optional` did not help.** The requests are the same, and a slow first visit keeps the
+  fallback face.
+- **Hold the layout.** A headline that re-wrapped when its font arrived accounted for most of the layout shift on
+  a wide screen (0.042). A loading placeholder replaced by a whole page caused the rest: keep the shell in place
+  and fill it.
+- **Compare like with like.** Lighthouse simulates a slow connection and a browser trace observes one load, so
+  their mobile LCP can differ by a factor of two. Judge a change with the same tool, over several runs.
 
 ## Limits
 

@@ -1,4 +1,5 @@
 import { useId, type CSSProperties } from "react";
+import { labelVoice } from "./label-voice";
 import { useFontFloor } from "./scale";
 
 /** A layer's colour job: one of the four flow hues, the figure's one accent, or plain ink. */
@@ -7,7 +8,7 @@ export type ExplodedTone = "plain" | "request" | "response" | "change" | "error"
 export type ExplodedTexture = "none" | "dots" | "hatch" | "grid";
 
 export interface ExplodedLayer {
-  /** Two or three words, set in mono caps on the leader. */
+  /** Two or three words, set in mono on the leader, in the style's label case. */
   label: string;
   /** What the layer does or costs, in muted text under the label. */
   sub?: string;
@@ -103,6 +104,21 @@ const TONE_VAR: Record<ExplodedTone, string> = {
   accent: "var(--uipack-accent)",
 };
 
+/**
+ * A plate's three faces, light from above: the top, then the right and left sides, each a step
+ * further from the surface. A toned layer washes its hue into the surface. A plain one has no hue to give, and a wash
+ * of ink alone goes grey, so it steps down the surface roles instead, which hold the theme's warmth
+ * or coolness, with a little ink for depth.
+ */
+function faces(tone: ExplodedTone) {
+  if (tone === "plain") {
+    const side = (ink: number) => `color-mix(in oklab, var(--uipack-fg) ${ink}%, var(--uipack-surface-raised))`;
+    return { top: "var(--uipack-surface)", right: side(6), left: side(16) };
+  }
+  const wash = (hue: number) => `color-mix(in srgb, ${TONE_VAR[tone]} ${hue}%, var(--uipack-surface))`;
+  return { top: wash(tone === "accent" ? 18 : 10), right: wash(22), left: wash(34) };
+}
+
 const pts = (p: Pt[]) => p.map((q) => `${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(" ");
 
 /**
@@ -172,6 +188,7 @@ export function Exploded({
           const tone = layer.tone ?? "plain";
           const ink = TONE_VAR[tone];
           const accent = tone === "accent";
+          const face = faces(tone);
           const [back, right, front, left] = p.top;
           const down = (q: Pt) => ({ x: q.x, y: q.y + thickness });
           const style = {
@@ -185,21 +202,21 @@ export function Exploded({
             <g key={i} className="uipack-exploded__layer" data-tone={tone} style={style}>
               <polygon
                 points={pts([left, front, down(front), down(left)])}
-                fill={`color-mix(in srgb, ${ink} 34%, var(--uipack-surface))`}
+                fill={face.left}
                 stroke={ink}
                 strokeWidth={1}
                 strokeLinejoin="round"
               />
               <polygon
                 points={pts([front, right, down(right), down(front)])}
-                fill={`color-mix(in srgb, ${ink} 22%, var(--uipack-surface))`}
+                fill={face.right}
                 stroke={ink}
                 strokeWidth={1}
                 strokeLinejoin="round"
               />
               <polygon
                 points={pts([back, right, front, left])}
-                fill={`color-mix(in srgb, ${ink} ${accent ? 18 : 10}%, var(--uipack-surface))`}
+                fill={face.top}
                 stroke={ink}
                 strokeWidth={accent ? 2 : 1.25}
                 strokeLinejoin="round"
@@ -224,12 +241,10 @@ export function Exploded({
                   y={p.to.y + size * 0.35}
                   textAnchor={anchorEnd}
                   fontSize={size}
-                  fontFamily="var(--uipack-mono)"
-                  letterSpacing=".06em"
-                  fontWeight={600}
                   fill={accent ? "var(--uipack-accent-ink)" : "var(--uipack-fg)"}
+                  {...labelVoice}
                 >
-                  {layer.label.toUpperCase()}
+                  {layer.label}
                 </text>
                 {layer.sub ? (
                   <text

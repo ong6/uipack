@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { labelVoice } from "./label-voice";
 import { useFontFloor } from "./scale";
 import { useFigureHover, hoverAttrs, isPointer, flowList, type Flow } from "./hover";
 import { FocusRing, useItemSelection } from "./selection";
@@ -112,7 +113,7 @@ export interface SheetProps {
 }
 
 /**
- * A file as a card in the Technical box language: 6px corners like a Node,
+ * A file as a card in the Technical box language: a Node's corners,
  * the file's name as a tracked mono eyebrow (as a dashed Group or a Figure
  * labels itself), a title and note under it, and its contents below a rule.
  */
@@ -171,13 +172,11 @@ export function Sheet({
           x={x + pad}
           y={y + 24}
           fontSize={eyebrow}
-          fontFamily="var(--uipack-mono)"
-          letterSpacing=".08em"
-          fontWeight={600}
-          fill={stroke}
+          fill={accent ? "var(--uipack-accent-ink)" : "currentColor"}
           fillOpacity={accent ? 1 : 0.75}
+          {...labelVoice}
         >
-          {name.toUpperCase()}
+          {name}
         </text>
       ) : null}
       {title || note ? (

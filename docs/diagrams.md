@@ -8,7 +8,6 @@ your claim, then build it from the parts listed beside it.
 
 Matches the catalogue list in `apps/ui/src/figure-rows.ts`, in page order:
 
-<!-- generated:figure-index -->
 | Pattern | Draws | Built from |
 | --- | --- | --- |
 | [Bare figure](#bare-figure) | just the canvas | Frame, Canvas |
@@ -35,7 +34,6 @@ Matches the catalogue list in `apps/ui/src/figure-rows.ts`, in page order:
 | [Flow volumes](#flow-volumes) | where every item ends up | Sankey, Volumes |
 | [Annotated curve](#annotated-curve) | one trend and the points that matter | Chart, Curve, Callout |
 | [Explorable](#explorable) | a rule with a knob the reader drags | Explorable, Slider, Parameter |
-<!-- /generated -->
 
 ## How to use a pattern
 

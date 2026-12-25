@@ -4,16 +4,13 @@
   --presentation-bg: var(--ui-paper);
   --presentation-surface: var(--ui-surface-raised);
   --presentation-ink: var(--ui-ink);
-  --presentation-muted: var(--tune-slide-ink-2, var(--ui-ink-2));
-  --presentation-rule: var(--tune-slide-line, var(--ui-line));
+  --presentation-muted: var(--ui-ink-2);
+  --presentation-rule: var(--ui-line);
   --presentation-accent: var(--ui-accent);
-  color-scheme: light;
+  /* The accent as small text. */
+  --presentation-accent-ink: var(--ui-accent-ink);
   color: var(--presentation-ink);
   font-family: var(--ui-slide-font-text, var(--ui-font-text));
-}
-.uipack-slide-starter[data-theme="dark"],
-.uipack-speaker-guide[data-theme="dark"] {
-  color-scheme: dark;
 }
 .uipack-slide-starter *,
 .uipack-slide-starter *::before,
@@ -24,9 +21,9 @@
   margin: 0;
 }
 .uipack-slide-starter__preview {
-  /* One card style with the Speaker guide below it: the same rule and 6px radius. */
+  /* One card style with the Speaker guide below it: the same rule and radius. */
   border: 1px solid var(--presentation-rule);
-  border-radius: 6px;
+  border-radius: var(--ui-radius);
   overflow: hidden;
   background: var(--presentation-bg);
 }
@@ -60,9 +57,9 @@
 }
 .uipack-slide-starter__figure figcaption {
   display: grid;
-  gap: 4px;
-  margin-top: 14px;
-  font-size: 16px;
+  gap: var(--ui-space-1);
+  margin-top: var(--ui-space-4);
+  font-size: var(--ui-text-3);
   line-height: 1.6;
 }
 .uipack-slide-starter__figure figcaption span {
@@ -70,18 +67,18 @@
   text-wrap: balance;
 }
 .uipack-speaker-guide {
-  margin-top: 24px;
-  padding: 24px;
+  margin-top: var(--ui-space-5);
+  padding: var(--ui-space-5);
   border: 1px solid var(--presentation-rule);
-  border-radius: 6px;
+  border-radius: var(--ui-radius);
   background: var(--presentation-surface);
 }
 .uipack-speaker-guide__heading {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 16px;
-  padding-bottom: 16px;
+  gap: var(--ui-space-4);
+  padding-bottom: var(--ui-space-4);
   border-bottom: 1px solid var(--presentation-rule);
 }
 .uipack-speaker-guide__heading h3,
@@ -94,8 +91,8 @@
 .uipack-speaker-guide__heading h3,
 .uipack-speaker-guide__heading span,
 .uipack-speaker-guide__section h4 {
-  color: var(--presentation-accent);
-  font: 600 12px/1.5 var(--ui-slide-font-label, var(--ui-font-label));
+  color: var(--presentation-accent-ink);
+  font: 600 var(--ui-text-1)/1.5 var(--ui-slide-font-label, var(--ui-font-label));
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -103,13 +100,13 @@
   color: var(--presentation-ink);
 }
 .uipack-speaker-guide__section {
-  margin-top: 20px;
+  margin-top: var(--ui-space-5);
 }
 .uipack-speaker-guide__section p {
   max-width: 70ch;
-  margin: 7px 0 0;
+  margin: var(--ui-space-2) 0 0;
   color: var(--presentation-ink);
-  font-size: 16px;
+  font-size: var(--ui-text-3);
   line-height: 1.65;
   overflow-wrap: anywhere;
 }
@@ -118,37 +115,39 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: var(--ui-space-3);
   min-height: 44px;
-  margin-top: 22px;
+  margin-top: var(--ui-space-5);
 }
 .uipack-speaker-guide__action button {
   min-height: 44px;
-  padding: 8px 14px;
+  padding: var(--ui-space-2) var(--ui-space-4);
   /* The host's control tokens when it has them (the playground's --show-*), else the guide's own. */
   border: 1px solid var(--show-rule, var(--presentation-rule));
-  border-radius: var(--show-control-radius, 6px);
+  border-radius: var(--show-control-radius, var(--ui-radius-sm));
   background: transparent;
   color: var(--presentation-ink);
   /* Controls are mono, like the playground shell and the slide player. */
-  font: var(--show-control-font, 500 13px/1.4 var(--ui-slide-font-label, var(--ui-font-label)));
+  font: var(--show-control-font, 500 var(--ui-text-1)/1.4 var(--ui-slide-font-label, var(--ui-font-label)));
   cursor: pointer;
 }
 @media (hover: hover) {
   .uipack-speaker-guide__action button:hover {
     border-color: var(--presentation-accent);
-    color: var(--presentation-accent);
+    color: var(--presentation-accent-ink);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   .uipack-speaker-guide__action button {
     transition:
-      border-color 120ms ease,
-      color 120ms ease;
+      border-color var(--ui-dur-quick) var(--ui-ease-settle),
+      color var(--ui-dur-quick) var(--ui-ease-settle),
+      transform var(--ui-dur-quick) var(--ui-ease-settle);
   }
 }
 .uipack-speaker-guide__action button:active {
   background: var(--presentation-bg);
+  transform: var(--ui-press);
 }
 .uipack-speaker-guide__action button:focus-visible {
   outline: 2px solid var(--presentation-accent);
@@ -157,7 +156,7 @@
 .uipack-speaker-guide__action span {
   min-height: 1.5em;
   color: var(--presentation-muted);
-  font-size: 14px;
+  font-size: var(--ui-text-2);
   line-height: 1.5;
 }
 /* The live region stays in the accessibility tree but takes no space (and no
@@ -173,7 +172,7 @@
 }
 @media (max-width: 600px) {
   .uipack-speaker-guide {
-    padding: 20px;
+    padding: var(--ui-space-4);
   }
   .uipack-speaker-guide__heading {
     align-items: center;

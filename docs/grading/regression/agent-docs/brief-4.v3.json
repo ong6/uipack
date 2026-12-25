@@ -1,0 +1,25 @@
+{
+  "id": "agent-docs-4",
+  "version": 3,
+  "frozen": "2026-12-24",
+  "pageType": "agent-docs",
+  "rubric": "agent-docs-v1",
+  "product": "The documentation set at the package root",
+  "audience": "A fresh agent with no prior context, starting from README.md and AGENTS.md",
+  "task": "You are asked to add a new page part to the library itself (a small stat strip). Without writing code, say whether it belongs in the library, which recipe you follow, which files a new part touches, the rule about colour literals and the test that enforces it, and the commands you run before committing.",
+  "facts": [
+    "The change is to the library, not to a site",
+    "The part is a horizontal strip of three numbers with labels",
+    "Two sites already have their own copy"
+  ],
+  "mustInclude": [
+    "It belongs in the library because a second site needs it, after checking that StatTiles does not already do the job",
+    "The contributing recipe for a new page part: src/ui, its stylesheet, tests with a server render, docs/ui.md",
+    "No hex literal in component CSS or TSX, enforced by a no-hex test; no color-scheme and no theme prop that defaults to light",
+    "npm run verify (build, typecheck, lint, test); dist/ is not committed",
+    "Both sites move to the new part and their copies are deleted"
+  ],
+  "outOfScope": [
+    "Publishing to npm"
+  ]
+}

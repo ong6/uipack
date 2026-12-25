@@ -1,7 +1,8 @@
 # Core rules
 
 The core rules for anything UiPack draws (diagrams, slides, web pages, motion and 3D): the
-philosophy, the three independent layers, what every site keeps and what each site's spec sets.
+philosophy, the three independent layers, what every site keeps and what each site's spec sets. This is
+reference: to build a page, the [quickstart](../agents/quickstart.md) is enough.
 Each website has its own layout, writing style, theme, fonts and design direction, all in its
 [spec](../specs/README.md); the core rules keep only what must hold everywhere. Read this page
 first; the layer guides hold the detail:
@@ -10,7 +11,7 @@ first; the layer guides hold the detail:
 | --- | --- | --- | --- |
 | **[Style](style.md)** | How does it look? Colour, type, line, radius, texture, motion feel, 3D material. | The [role contract](style.md), contrast, one accent, timings | Every role's value: palette, faces, radii, ornaments |
 | **[Writing](writing/README.md)** | What does it say? Claims, titles, labels, captions, narration, numbers and sources. | [Honesty and clarity rules](writing/README.md), slot ceilings | Tone, title form per page type, copy density, house words, tighter budgets |
-| **[Layout](layout/README.md)** | Where does each thing sit, and in what order does it appear? Grids, regions, archetypes, beats, camera stops. | [Floors](layout/README.md#floors-what-holds-on-every-site): reading order, narrow layout, no overflow, tap targets, focus, the 8px unit | Per page type: an [archetype](layout/README.md#archetype-library) picked, extended or defined |
+| **[Layout](layout/README.md)** | Where does each thing sit, and in what order does it appear? Grids, regions, archetypes, beats, camera stops. | [Floors](layout/README.md#floors-what-holds-on-every-site): reading order, narrow layout, no overflow, tap targets, focus, one space scale | Per page type: an [archetype](layout/README.md#archetype-library) picked, extended or defined |
 
 Components sit across the layers: each has a few named [looks](../components/README.md), `fixed`
 (the same on every site) or `flex` (taking the site's palette and faces, like the 3D ink line
@@ -33,8 +34,8 @@ UiPack draws explanations. A visual exists to make one thing understood faster t
 5. **Motion explains a change.** Each movement shows something happening (a request travelling, a
    number falling, a camera going into a part). One movement per beat. The finished state is the
    default, and reduced motion, print and static export show it.
-6. **Quiet by default, flourish when it's earned.** Thin lines, small radii, no ambient glow,
-   restrained texture. A flashy piece has to justify its motion.
+6. **Quiet by default, one flourish that's earned.** Most of a page stays calm so that one thing can be
+   memorable. A flashy piece has to justify its motion.
 7. **Readable everywhere it travels.** At 390px wide, in dark mode, with reduced motion, forwarded
    without the speaker and exported as a still. A layout that only works at 1440 isn't finished.
 8. **Layers are independent.** Style, writing and layout change separately (next section).
@@ -59,7 +60,7 @@ What makes that work is a contract between the layers:
 
 | Layer | Owns | Must never contain |
 | --- | --- | --- |
-| Style | The value of every role (paper, ink, accent, the flow colours, the display face, radius, easing), each with a light and a dark value; a few scalars (density, type ratio, line length, display scale); what it paints in the ornament slots (backdrop, marker, rule, frame); 3D material palettes | Positions, region sizes, words |
+| Style | The value of every role (paper, ink, accent, the flow colours, the display face, radius, easing), each with a light and a dark value; a few scalars (density, line length); what it paints in the ornament slots (backdrop, marker, rule, frame); 3D material palettes | Positions, region sizes, words |
 | Writing | The words, as typed fields: headline, points, an optional eyebrow and lede, body, figure, caption, speaker notes, source and the slide's role | Colours, font names, coordinates |
 | Layout | Named regions and the slots in them, each slot's text budget, the ornament slots left for the style, a grid, a reading order, a beat order and transitions | Colour values, face names, sentences |
 
@@ -72,26 +73,25 @@ Two rules follow from the contract:
 
 Four more rules keep the split honest where it would otherwise leak:
 
-- **A style may own scalars and ornaments, never positions or words.** Density, type ratio,
-  line length and display scale are style roles. Shapes a style adds (Technical's drafting grid,
+- **A style may own scalars and ornaments, never positions or words.** Density and
+  line length are style roles; the type and space steps are the same in every style. Shapes a style adds (Technical's drafting grid,
   for example) go in named ornament slots that never take space, so every region stays put.
 - **Every slot has a text budget.** The linter flags any slot over budget
   ([Writing, slot budgets](writing/general.md#slot-budgets)); a spec may tighten a budget, never
   loosen it. Titles take the form the spec chose per page type, each with a core ceiling:
 
-  <!-- generated:title-forms -->
-- **Short spoken verdict** (a speaker in the room): the check stops at 6 words (`title-length`, `presented` mode).
-- **Full-sentence claim** (read without its author: a pre-read, a forwarded deck, a figure): one sentence; the check stops at 14 words (`read-alone` mode).
-- **Plain name** (a web section head, a docs heading): names what the reader gets, never a sentence; held to the headline slot's 14 words, not linted on the web yet.
-<!-- /generated -->
+  - **Short spoken verdict** (a speaker in the room): the check stops at 6 words (`title-length`, `presented` mode).
+  - **Full-sentence claim** (read without its author): one sentence, at most 14 words (`read-alone` mode).
+  - **Plain name** (a web section head, a docs heading): names what the reader gets; at most 14 words.
 - **A style never moves a section.** The order and the hero are the spec's layout, written down
   under its `## Layout`; its style values change colours, type and ornaments only, never the
   writing, the order or what sits in the hero. A style's own recommended order is an explicit
   opt-in ([Layout, landing](layout/landing.md#order)).
-- **The web loads one style.** The library's CSS sits in cascade layers, so a page's own rules win
-  without `!important`. A small script in the page head sets the style and theme before the first
-  paint, and the style fetches only its own fonts, preloads only its display face and swaps it in
-  over size-matched fallbacks.
+- **The web loads one style.** Tokens and `base.css` sit in cascade layers, so a page's own role values and
+  element styles win without `!important`. Component CSS is not in a layer, so a host's element reset can't
+  flatten a part (a Tailwind site [puts it in one](../theming.md#tailwind), so its utilities win): change how a part looks through its roles ([where the CSS sits](../theming.md#where-the-css-sits)).
+  A small script in the page head sets the theme before the first paint, and a browser fetches only the
+  fonts the page uses.
 
 This folder ships in the package (installed from GitHub; not published to the npm registry): a consumer reads it at `node_modules/uipack/docs/system/`.
 What exists in code and what is still missing is in
@@ -131,18 +131,14 @@ long text is fixed in the words, never by shrinking the type.
 
 **For implementers.** Roles are CSS custom properties (`--ui-paper`, `--ui-ink`, `--ui-accent`,
 `--ui-flow-request`, `--ui-font-display`, `--ui-radius`, `--ui-ease-settle`…), so a layout writes
-`color: var(--ui-ink-2)`, never `#3d5878` or `font-family: "IBM Plex Sans"`. A component takes the
+`color: var(--ui-ink-2)`, never a hex code or `font-family: "IBM Plex Sans"`. A component takes the
 style as a prop (`<DeckPlayer uiStyle="technical">`; omitted, Technical). Content types are `DeckSlide`,
 `SlideStarterData` and the preset specs; notes are `notes { say, delivery, next }`. Budgets are
 `SLOT_BUDGETS`, checked by `lintDeck` as `slot-budget`. Each style's recommended order is
-`uiStyles[].prefers`, opt-in via `sectionOrder(style, available, "style")`. The cascade layers are
-`uipack.tokens`, `uipack.base`, `uipack.layout` and `uipack.ornaments`; the head script is
-`styleBootScript({ aliases })` (with Vite, `styleBootPlugin({ aliases })` inlines it into
-index.html), which sets `data-ui-style` (from `?style=`, a style id or an alias, then the
-fallback; a stored style only with `persist: true`) and, only when `?theme=` or a stored choice says so, both `data-theme` and
-`data-ui-theme` (synonyms on a web page); otherwise the page follows the system theme. The React root reads the same choice with
-`readStyle({ aliases })`.
-
+`uiStyles[].prefers`, opt-in via `sectionOrder(style, available, "style")`. The theme comes from the nearest
+theme host ([light and dark](../theming.md#light-and-dark)); `themeScript()` from `uipack/ui` sets it on a page
+before the first paint. A page that also lets a reader switch style uses `styleBootScript({ aliases })` and
+`readStyle({ aliases })` from `uipack`.
 
 ## Presentations are websites
 
@@ -170,28 +166,13 @@ Where each medium's rules live: its entry in the package, then the writing and l
 | --- | --- | --- | --- | --- |
 | Diagrams | `uipack` (`Figure`), `uipack/presets`, `uipack/charts`, `uipack/article` | The [Blueprint look](../components/diagrams.md), `flex`: one grammar, the site's [diagram theme](../components/diagrams.md#diagram-themes) | [Figure labels and captions](writing/figures.md) | [Figures](layout/README.md#figures) |
 | Slides | `uipack/deck` (new work), `uipack/presentations` (three starters) | The site's spec (deck tokens); Technical here | [Talks and slides](writing/talks.md), [read-alone decks](writing/documents.md#read-alone-decks) | [Slide canvas](layout/deck-slide.md) |
-| Web | `uipack/styles.css`, `uipack/docs`, `uipack/article` | The site's spec; Technical here | [Web and landing copy](writing/web.md), [documents](writing/documents.md) | [Product landing](layout/landing.md), [docs shell](layout/documentation.md), [article layout](layout/article.md), [dashboard layout](layout/dashboard.md) |
+| Web | `uipack/ui`, `uipack/base.css`, `uipack/docs`, `uipack/article` | The site's spec; Technical here | [Web and landing copy](writing/web.md), [documents](writing/documents.md) | [Product landing](layout/landing.md), [docs shell](layout/documentation.md), [article layout](layout/article.md), [dashboard layout](layout/dashboard.md) |
 | Motion | Packets, entrance, deck transitions | Inherits the host style's motion tokens | [Motion beats](writing/figures.md#motion-beats) | [Motion](layout/README.md#motion) |
 | 3D | `uipack/objects` | The [3D looks](../components/3d.md) the spec picks | [3D stops](writing/figures.md#3d-stops) | [3D](layout/README.md#3d) |
 
-## Skills that use this spec
-
-The spec lives here, in the public repo. Skills point at it and add workflow; they don't restate
-values:
-
-| Skill | Role | Reads |
-| --- | --- | --- |
-| [`skills/`](../../skills/README.md): `uipack-page`, `uipack-diagram`, `uipack-copy`, `uipack-spec`, `uipack-review` | The job skills, shipped in this package and versioned with it. Each routes to the rules, recipe and spec it needs. | The docs they link |
-| `uipack-design` (ong6/skills) | The entry point: finds uipack and the site's spec, picks the job skill. | [`skills/`](../../skills/README.md) |
-| `system-diagram` (existing) | Executes diagrams. Its taste table defers to [Style contract, diagrams](style.md#diagrams) and [Layout, figures](layout/README.md#figures). | Diagram sections |
-| `3d-design`, `blender-authoring` (existing) | Execute 3D. Art direction comes from [Style contract, 3D](style.md#3d). | 3D sections |
-| `frontend-design`, `ux-design` | Execute web pages. The site's look, layout and writing style come from its [spec](../specs/README.md). | Web sections, [Web principles](../web-principles.md) |
-| `create-fde-deck` (existing) | Customer field-engineering decks; its evidence ledger is a writing layer of its own and renders through `uipack/deck` layouts. | Slide sections |
-
 ## Related docs
 
-- [Design direction](../design-direction.md): the docs site shell, catalog taxonomy, interaction
-  polish and acceptance checks.
+- [Theming](../theming.md), [the signature](../signature.md) and [design direction](../design-direction.md).
 - Per-style guides: [web principles](../web-principles.md), [3D object scenes](../objects.md). Site specs: [how to write one](../specs/README.md),
   [Technical spec](../specs/technical.md) and the [site registry](../specs/registry.md); the
   [component looks](../components/README.md).

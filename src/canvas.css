@@ -1,7 +1,8 @@
 /* The dialog lives in <body>, outside .uipack, so it takes the host page's
    font. Colours come from the --uipack-* tokens: a host's values reach it from
-   an ancestor, or CanvasView copies them from the figure it shows (light-dark()
-   values, resolved by the dialog's own color-scheme). Unset, the roles. */
+   an ancestor, or CanvasView copies them from the figure it shows. Unset, the
+   roles. Where the figure's mode is not the page's, CanvasView sets data-theme,
+   which makes the dialog a theme host; otherwise it reads the page's roles. */
 .uipack-canvas-dialog {
   --canvas-bg: var(--uipack-bg, var(--ui-surface));
   --canvas-surface: var(--uipack-surface, var(--ui-surface-raised));
@@ -9,7 +10,6 @@
   --canvas-muted: var(--uipack-muted, var(--ui-ink-2));
   --canvas-border: var(--uipack-border, var(--ui-line));
   --canvas-accent: var(--uipack-accent, var(--ui-accent));
-  color-scheme: light;
   box-sizing: border-box;
   width: calc(100vw - 32px);
   max-width: none;
@@ -17,13 +17,10 @@
   max-height: none;
   padding: 0;
   border: 1px solid var(--canvas-border);
-  border-radius: 8px;
+  border-radius: var(--ui-radius, 8px);
   background: var(--canvas-bg);
   color: var(--canvas-fg);
   font-family: inherit;
-}
-.uipack-canvas-dialog[data-theme="dark"] {
-  color-scheme: dark;
 }
 .uipack-canvas-dialog::backdrop {
   background: rgb(0 0 0 / 0.65);
@@ -40,23 +37,27 @@
   display: flex;
   gap: 8px;
 }
-/* Toolbar buttons match a figure's controls (.uipack__ctl). */
+/* Toolbar buttons share a figure's control radius and press (.uipack__ctl). */
 .uipack-canvas-toolbar button {
   min-width: 44px;
   min-height: 44px;
   padding: 0 12px;
   border: 1px solid var(--canvas-border);
-  border-radius: 6px;
+  border-radius: var(--uipack-ctl-radius, var(--ui-radius-sm, 6px));
   background: var(--canvas-surface);
   color: var(--canvas-fg);
   cursor: pointer;
   font-family: inherit;
-  font-size: 13px;
+  font-size: var(--ui-text-2, 14px);
   font-weight: 600;
   line-height: 1;
+  transition: border-color var(--ui-dur-quick, 160ms) var(--ui-ease-settle, ease-out);
 }
 .uipack-canvas-toolbar button:not(:disabled):hover {
   border-color: var(--canvas-fg);
+}
+.uipack-canvas-toolbar button:not(:disabled):active {
+  transform: var(--ui-press, none);
 }
 .uipack-canvas-toolbar button[aria-label^="Zoom"] {
   padding: 0;
@@ -118,7 +119,7 @@
 .uipack-canvas-hint {
   margin: 0;
   padding: 8px 16px;
-  font-size: 12px;
+  font-size: var(--ui-text-1, 12px);
   color: var(--canvas-muted);
 }
 .uipack-canvas-content {

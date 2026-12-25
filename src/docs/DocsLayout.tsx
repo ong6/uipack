@@ -47,10 +47,11 @@ export interface DocsLayoutProps {
   onThisPage?: DocsTocItem[];
   previous?: DocsNavItem | null;
   next?: DocsNavItem | null;
+  /** Light or dark for the layout, whatever the page is. Omitted, it follows the page. */
   theme?: "light" | "dark";
   /**
-   * The colour tokens. "warm" (the default) is the paper-and-blue look hosts already use;
-   * "technical" takes the active style's own palette (in Technical: Prussian ink and an amber accent, a Prussian-blue dark).
+   * @deprecated It changes nothing. The layout has one palette, the style's `--ui-*` roles, so a
+   * host sets its own colours by mapping those.
    */
   palette?: "warm" | "technical";
   /**
@@ -270,7 +271,6 @@ export function DocsLayout({
   previous,
   next,
   theme,
-  palette = "warm",
   width = "prose",
   header,
   mobileNavigation = true,
@@ -345,7 +345,6 @@ export function DocsLayout({
     <div
       className="uipack-docs"
       data-theme={theme}
-      data-palette={palette}
       data-width={width === "wide" ? "wide" : undefined}
       data-marker={travelling ? marker : undefined}
       style={markerColor && travelling ? ({ "--docs-marker-dot": markerColor } as CSSProperties) : undefined}

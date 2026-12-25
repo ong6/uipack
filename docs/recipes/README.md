@@ -1,22 +1,23 @@
 # Recipes
 
-One recipe per page type: the section order, the parts to build it from (`uipack` entries and your
-site's own HTML/CSS primitives over `uipack/styles.css`), and the writing and layout files it relies
-on. Pick the recipe for your page, then follow the site's spec for the look ([Technical spec](../specs/technical.md)
-on this site; [one spec per site](../specs/README.md)).
+One recipe per page type: how to think about the page, which parts and template to use, and what to
+check. For an ordinary page the [quickstart](../agents/quickstart.md) is enough on its own; come here
+when you want the reasoning.
 
-| Page type | Recipe | Example to compare against |
+| Page type | Recipe | Start from |
 | --- | --- | --- |
-| Landing | [landing.md](landing.md) | The [example landing page](../examples/landing-page.md) |
-| Documentation and article | [documentation.md](documentation.md) | The [example text page](../examples/text-page.md) |
-| Deck slide | [deck-slide.md](deck-slide.md) | The [Tech talk deck](../deck.md) |
-| Dashboard | [dashboard.md](dashboard.md) | None in this repo yet |
+| Landing, product, launch | [landing.md](landing.md) | `templates/landing.tsx` |
+| Dashboard, app page | [dashboard.md](dashboard.md) | `templates/dashboard.tsx` |
+| Documentation, article | [documentation.md](documentation.md) | `templates/article.tsx`, or `DocsLayout` |
+| Deck | [deck-slide.md](deck-slide.md) | `starterDeck(template)` from `uipack/deck` |
 
-Every recipe works the same way:
+The templates ship in the package, in `node_modules/uipack/templates`: a `.tsx` file and a `.css` file each. Copy
+both. You own the copy, so change anything.
 
-1. Write the claim, then the copy, from the writing file the recipe names.
-2. Lay the page out in the recipe's order, with the parts it lists.
-3. Paint it with the site's spec; a style never moves a section.
-4. Check it at 1440 and 390, light and dark, against the example.
+Every recipe goes the same way:
 
-Keep each recipe aligned with the site's spec and the example page it points to.
+1. Write down what the reader should believe or be able to do.
+2. Gather the facts you were given. Drop any section you have none for.
+3. Copy the template, then change its order, words and figure to suit.
+4. Set the [brand inputs](../theming.md#inputs), or follow the site's `STYLE.md`.
+5. Look at it at 1440 and 390, light and dark, and fix what you see.

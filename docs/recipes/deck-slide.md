@@ -23,7 +23,6 @@ archetype, write it to the mode, and run the checks. Compare your draft with the
 Each storyline orders the slide roles; pick the one that matches the job (`STORYLINE_TEMPLATES`,
 `starterDeck(id)` builds a draft deck from one):
 
-<!-- generated:storylines -->
 | Storyline | `starterDeck` / `template` id | Use it for | Slides | Minutes | Beats in order (optional in brackets) |
 | --- | --- | --- | --- | --- | --- |
 | Project update / results | `project-update` | Status to leadership or stakeholders: where it stands, what it delivered, what you need. | 5–8 | 5–10 | answer → evidence → evidence → (risk) → plan → ask |
@@ -32,11 +31,9 @@ Each storyline orders the slide roles; pick the one that matches the job (`STORY
 | Launch / demo | `launch-demo` | Something shipped or is about to: show the before and after, earn adoption. | 5–8 | 5–12 | answer → problem → demo → (mechanism) → evidence → plan → ask |
 | Postmortem / incident review | `postmortem` | After an incident: what happened, why, and what changes. Blameless and specific. | 6–9 | 8–15 | answer → evidence → evidence → mechanism → problem → plan → ask |
 | Quarterly / performance review highlights | `review-highlights` | Your or your team's period in review: impact, not activity. | 5–8 | 5–10 | answer → evidence → evidence → (problem) → plan → ask |
-<!-- /generated -->
 
 ## Slide roles
 
-<!-- generated:slide-roles -->
 | Role | Answers | Its job |
 | --- | --- | --- |
 | `cover` | What is this and why am I here? | State the outcome the talk is about, in business terms, not the name of the system. |
@@ -52,7 +49,6 @@ Each storyline orders the slide roles; pick the one that matches the job (`STORY
 | `ask` | What do you need from me? | A specific decision or action, with an owner and a date. |
 | `demo` | Show me. | The real thing, one rehearsed path, with a recorded fallback. |
 | `appendix` | Where's the detail? | Backup for questions and async readers. Not presented. |
-<!-- /generated -->
 
 ## Parts
 

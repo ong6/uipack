@@ -220,7 +220,6 @@ Every rule, with its severity and what it checks: [lintDeck rules](deck-lint-rul
 
 Each slot of the slide region map holds a fixed amount of text in every layout and every style. Measures are estimates for IBM Plex Sans at the slot's canvas size; `slotProblems(slot, text)` applies one.
 
-<!-- generated:slot-budgets -->
 | Slot | Budget | When it runs over |
 | --- | --- | --- |
 | eyebrow (optional) | 1–4 words, one line, never a sentence | wraps |
@@ -238,7 +237,6 @@ Each slot of the slide region map holds a fixed amount of text in every layout a
 | owner | 1–5 words, never a sentence | wraps |
 | date | 1–4 words, never a sentence | wraps |
 | source | at most 30 words, 2 lines | wraps |
-<!-- /generated -->
 
 These checks are heuristics. They catch a missing ask or a topic-label title, but they can't tell whether a claim is true. After the draft, reread it as the audience against the [review checklist](system/writing/general.md#rules-for-every-kind) (rule 9) and revise once; then rehearse it out loud and have someone else read the ghost deck cold.
 

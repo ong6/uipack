@@ -8,10 +8,11 @@ import { keepFocusedInView } from "../env";
 export function AnimationWorkspace({
   library,
   children,
-  theme = "light",
+  theme,
 }: {
   library: ReactNode;
   children: ReactNode;
+  /** Omitted, the workspace follows the page. */
   theme?: "light" | "dark";
 }) {
   return (
@@ -26,7 +27,7 @@ export function AnimationWorkspace({
 /** The object library beside one live preview. The consumer owns the chosen kind (and its URL). */
 export function ObjectGallery({
   kind,
-  theme = "light",
+  theme,
   onChange,
 }: {
   kind: ObjectKind;

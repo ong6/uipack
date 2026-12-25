@@ -1,6 +1,6 @@
 # Testing
 
-What the unit, SSR, contract, and visual deck suites check, what browser verification should cover, and known engine quirks. For changing UiPack itself, the pre-commit commands are in [AGENTS.md](../AGENTS.md#verification) (`npm run verify`, `node scripts/load-entries.mjs`, and `npm run check:deck` for decks); grading a page you built is in [How to grade](grading/README.md).
+What the unit, SSR, contract, and visual deck suites check, what browser verification should cover, and known engine quirks. This page is for changing UiPack itself; to check a page you built, use the [quickstart's check](agents/quickstart.md#7-check-before-you-finish). The pre-commit commands are in [AGENTS.md](../AGENTS.md#verification) (`npm run verify`, `node scripts/load-entries.mjs`, and `npm run check:deck` for decks).
 
 ## Grading a page
 
@@ -19,13 +19,13 @@ Run inside `packages/uipack`:
 - `npm run check:deck -- <deck.tsx> [--export slides] [--theme light|dark|both] [--out dir]` — runs `scripts/check-deck.mjs`, a Playwright visual slide auditor that mounts every exported `uipack/deck` slide hydrated in real React at 1920×1080 and checks panel/slide/SoWhat overflow, SVG chart text bounds, SVG `<text>` collisions, title line count (`<= 2`), minimum visible canvas font size (`>= 18px`), and reference-line label draw order.
 - `npm run format:check` — verifies Prettier formatting across code, styles, and config.
 
-For the docs site (`apps/ui`), run `npm run build`, `npm run typecheck`, and `npm run lint` in `apps/ui`.
+For the docs site, run its own `build`, `typecheck` and `lint` scripts in `apps/ui`.
 
 ## What the unit & contract suites pin down
 
 - **Package & entry integrity:** `test/package.test.tsx`, `test/exports.test.tsx`, and `test/ssr.test.tsx` verify `scripts/entries.ts`, `scripts/css-bundles.ts`, and `package.json` `exports` agree, no export name collides across entries, `dist/` ships ESM-only with shared React context instances, and every entry server-renders cleanly with zero React warnings.
 - **Style & colour discipline:** `test/no-hex.test.tsx` forbids raw hex colour literals anywhere in `src/` outside `src/styles/`, while `test/style-roles.test.tsx` and `test/technical-values.test.tsx` pin role completeness and contrast across light and dark palettes.
-- **Documentation integrity:** `test/docs-links.test.tsx` verifies zero broken relative Markdown links and zero references to removed v1 package entries across `README.md`, `AGENTS.md`, `docs/`, and `skills/`.
+- **Documentation integrity:** `test/docs-links.test.tsx` verifies zero broken relative Markdown links and zero references to removed package entries and names across `README.md`, `AGENTS.md`, `docs/`, and `skills/`, and that the quickstart stays short enough to read whole.
 - **Component suites:** unit tests pin figure geometry and presets (`geometry.test.tsx`, `components.test.tsx`, `presets.test.tsx`, `static.test.tsx`, `diagram-theme.test.tsx`, `marks.test.tsx`, `curve-tree.test.tsx`, `exploded-explorable.test.tsx`), charts (`charts.test.tsx`), static article markup and class contracts (`article.test.tsx`), 3D object scenes (`objects.test.tsx`), docs layout (`docs.test.tsx`), slide starters (`presentations.test.tsx`), and the deck player, consulting charts, kinetic layouts, and `lintDeck` storyline checks (`deck.test.tsx`, `deck-consulting.test.tsx`, `deck-kinetic.test.tsx`, `storyline.test.tsx`).
 
 ## What browser verification covers
@@ -34,8 +34,8 @@ When verifying changes visually in a browser (against `apps/ui` or a consuming s
 
 ### Figures and marks
 
-- Packets move, hold after Pause, resume on Play, return to the start on Replay, and sit still under reduced motion.
-- Hovering a node dims the rest and lights its flow. Hovering a legend item filters by kind. An `href` node takes keyboard focus.
+- Packets move, hold after Pause, resume on Play, return to the start on Replay, stop while the figure is off screen, and sit still under reduced motion.
+- Hovering a node lights its flow and dims the rest; in a figure of one flow, it lights the node and its own connectors. Hovering a legend item filters by kind. An `href` node takes keyboard focus.
 - No arrowhead ends inside a node, no packet reaches a head, every bus junction and lane header sits on the 8px grid, and no preset text renders under 11px at 1440.
 - Two packets on one path spread by delay; a departing token clears its source border; narrow drawings wrap cleanly without cropping labels.
 - Icons and marks filter, search, copy cleanly, and fit 390px with 44px touch targets.
@@ -50,6 +50,7 @@ When verifying changes visually in a browser (against `apps/ui` or a consuming s
   - After filtering from a stuck header deep in the list, or collapsing from the foot, the chart top and first result stay on screen in both Chromium and WebKit.
   - Stress rows (long names, long value labels, long metadata) never crush a name or cut a badge, and column labels keep 8px apart in every label mode.
   - `LayerStack` reads top-down with one-line linked bands at 896, dashed zone boxes, bracket rails spanning exactly their layers, no rotated text and no outer frame. It never truncates a constraint, marks hover and focus with an accent edge, and turns rails into a list of nodes on phones.
+  - `SeriesChart` breaks its line at a gap, reads out every visible series under the pointer and from the arrow keys, keeps at least one series on, and redraws rather than shrinks at 390.
   - Labels stay at 11px or more with 44px touch targets and no horizontal overflow.
 
 ### Article parts, slide decks, 3D objects, and the docs shell

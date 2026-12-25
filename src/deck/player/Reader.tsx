@@ -21,7 +21,7 @@ export function Reader({
   onPresent,
 }: {
   slides: DeckSlide[];
-  theme: DeckTheme;
+  theme?: DeckTheme;
   index?: number;
   open?: { focus: boolean } | null;
   onPresent: (index: number) => void;
@@ -68,7 +68,7 @@ function ReadItem({
   slide: DeckSlide;
   index: number;
   count: number;
-  theme: DeckTheme;
+  theme?: DeckTheme;
   onPresent: (index: number) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);

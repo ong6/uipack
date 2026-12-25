@@ -1,4 +1,5 @@
 import { useContext, useEffect, useRef, useState } from "react";
+import { labelVoice } from "./label-voice";
 import { FigureScaleContext, useFontFloor } from "./scale";
 
 export interface LabelProps {
@@ -32,7 +33,7 @@ export function Label({ x, y, text, anchor = "start", accent, size: size0 = 11, 
     fonts?.addEventListener?.("loadingdone", measure);
     return () => fonts?.removeEventListener?.("loadingdone", measure);
   }, [text, size, floor, font]);
-  // Mono: the label face's 0.6em advance plus the .06em tracking below; sans: an average advance.
+  // Mono: the label face's 0.6em advance plus .06em of tracking; sans: an average advance.
   // 4 units of underlay on each side, so a connector never shows through the ends.
   const w = Math.max(text.length * size * (font === "mono" ? 0.66 : 0.56), measured) + 8;
   const rx = anchor === "middle" ? x - w / 2 : anchor === "end" ? x - w + 4 : x - 4;
@@ -45,12 +46,11 @@ export function Label({ x, y, text, anchor = "start", accent, size: size0 = 11, 
         y={y}
         textAnchor={anchor}
         fontSize={size}
-        fontFamily={font === "mono" ? "var(--uipack-mono)" : undefined}
-        letterSpacing={font === "mono" ? ".06em" : undefined}
         fill={accent ? "var(--uipack-accent-ink)" : "currentColor"}
         fillOpacity={accent ? 1 : 0.8}
+        {...(font === "mono" ? labelVoice : null)}
       >
-        {font === "mono" ? text.toUpperCase() : text}
+        {text}
       </text>
     </g>
   );

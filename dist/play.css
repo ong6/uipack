@@ -1,0 +1,99 @@
+@import "./styles.css";
+/* uipack/play.css — figures that play their story once and rest finished, and the small parts they
+   share. Colours are the page's roles; a site sets no value here. Every figure keeps its own file. */
+
+.uipack-play-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 12px 0 10px;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius-sm);
+  background: none;
+  color: var(--ui-ink);
+  font: 500 0.8125rem/1 var(--ui-font-text);
+  cursor: pointer;
+}
+.uipack-play-btn > svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.uipack-play-btn [data-solid] {
+  fill: currentColor;
+}
+/* The longest word, unseen, holds the width. */
+.uipack-play-btn__word {
+  display: inline-grid;
+  text-align: start;
+}
+.uipack-play-btn__word::after {
+  content: attr(data-hold);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+.uipack-play-btn[data-off] {
+  visibility: hidden;
+}
+@media (hover: hover) {
+  .uipack-play-btn:hover {
+    border-color: var(--ui-ink-3);
+  }
+}
+.uipack-play-btn:focus-visible {
+  outline: 2px solid var(--ui-accent-stroke);
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  .uipack-play-btn {
+    min-height: 44px;
+  }
+}
+
+.uipack-tick {
+  position: relative;
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.uipack-tick__run {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+}
+.uipack-tick[data-align="start"] > .uipack-tick__run {
+  inset-inline: 0 auto;
+}
+.uipack-tick__run::before {
+  content: attr(data-value);
+}
+.uipack-tick:has(> .uipack-tick__run[data-value]) > .uipack-tick__hold {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .uipack-play-btn {
+    transition: border-color var(--ui-dur-quick) ease;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .uipack-play-btn {
+    display: none;
+  }
+}
+@media print {
+  .uipack-play-btn,
+  .uipack-tick > .uipack-tick__run {
+    display: none;
+  }
+  /* A number caught on its way prints as the one it is going to. */
+  .uipack-tick > .uipack-tick__hold {
+    opacity: 1 !important;
+  }
+}

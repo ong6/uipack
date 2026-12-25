@@ -55,7 +55,7 @@ const html = renderToStaticMarkup(
 );
 ```
 
-The playground renders every part on `/article`, inside a 40rem prose column with blog-like prose CSS; `?host=notes` maps the tokens to the notes site's palette. The example content is the Inference and Harness sections of [The AI stack, one constraint per layer](https://notes.junxiong.dev/ai-stack-roadmap), in [`test/fixtures/articleParts.tsx`](../test/fixtures/articleParts.tsx).
+The docs site renders every part on `/article`, inside a 40rem prose column with blog-like prose CSS; `?host=notes` maps the tokens to the notes site's palette. The example content is the Inference and Harness sections of [The AI stack, one constraint per layer](https://notes.junxiong.dev/ai-stack-roadmap), in [`test/fixtures/articleParts.tsx`](../test/fixtures/articleParts.tsx).
 
 ```uipack-demo article-parts wide
 Every part inside a host article's 40rem prose column, with a switch to the notes site's palette.
@@ -65,26 +65,26 @@ Every part inside a host article's 40rem prose column, with a switch to the note
 
 | Mark | Drawn as | Used by |
 | --- | --- | --- |
-| Node box | `--uipack-surface-raised` fill, 1.25px edge at 70% ink, `--uipack-radius` (6px). Reserved for links. | NoteCard |
+| Node box | `--uipack-surface-raised` fill, 1.25px edge at 70% ink, `--uipack-radius`. Reserved for links. | NoteCard |
 | Title | sans 600, 16px | NoteCard title, self-test question |
-| Sub-label | 13px at 75% ink, sentence case | NoteCard description, cluster note, LayerHead metric label |
+| Sub-label | 14px at 75% ink, sentence case | NoteCard description, cluster note, LayerHead metric label |
 | Label | uppercase, 12px, letter-spacing 0.06em, 80% ink, `var(--uipack-label-font, var(--uipack-mono))` | every part except the metric label |
 | Accent rule | 3px accent on the left, no fill, no other edge | Callout (self-test) |
 | Ink rule | 1.25px at 70% ink on the left, no fill | ChangeNote |
-| Inline list | 15px text, a centred `·` between items drawn in CSS | TermList |
+| Inline list | 16px text, a centred `·` between items drawn in CSS | TermList |
 | Numbers | mono | dates, minutes, counts, index, metric value, domains |
-| Group | dashed 1.25px box at 50% ink, 10px radius, label inside at the top left | NoteCluster |
+| Group | dashed 1.25px box at 50% ink, `--ui-radius`, label inside at the top left | NoteCluster |
 | Planned | dashed edge | NoteCard `status="planned"` |
-| Marker | 8px square, 1.5px radius, accent | LayerHead index, self-test label |
+| Marker | 8px square, `--ui-radius-xs`, accent | LayerHead index, self-test label |
 | Emphasis, hover, focus | accent edge and accent title; focus adds a 2px accent ring | NoteCard, links, Sorter items |
-| Choice marker | 10px square, 1.5px radius: a 1.25px ink edge at rest, filled accent when chosen | Sorter items and bins |
+| Choice marker | 10px square, `--ui-radius-xs`: a 1.25px ink edge at rest, filled accent when chosen | Sorter items and bins |
 | Bin | 1.25px hairline edge, `--uipack-radius`, no fill; chosen, an accent edge drawn twice as heavy | Sorter |
 
 Ink steps are `color-mix()` of `--uipack-fg` with transparent. Contrast, checked against the Technical palette and the notes site's in both themes: text at least 4.78:1 (accent title on the raised surface; ChangeNote's body at 85% ink is above 10:1), node edges at least 6:1, the self-test's accent rule at least 5.2:1, the dashed group edge at least 3.2:1. The group edge is 50% ink rather than the SVG groups' 40% so it clears 3:1.
 
 ## Theming and host setup
 
-The parts read only `--uipack-*` custom properties, each with a Technical fallback that switches with `[data-theme="dark"]` or the OS setting, like `theme.css`:
+The parts read the page's [roles](theming.md#roles) and follow the nearest [theme host](theming.md#light-and-dark), so with your brand inputs set there is nothing more to do. A host with a figure palette of its own can set these properties instead:
 
 | Token | Used for |
 | --- | --- |
@@ -93,22 +93,39 @@ The parts read only `--uipack-*` custom properties, each with a Technical fallba
 | `--uipack-accent` | markers, emphasis, hover and focus |
 | `--uipack-sans`, `--uipack-mono` | type |
 | `--uipack-label-font` | uppercase labels (default mono; the notes site maps it to sans) |
-| `--uipack-radius` | node radius (6px) |
+| `--uipack-radius` | node radius (default `--ui-radius`) |
 | `--uipack-article-gap` | space above and below each block (1.5rem) |
 | `--uipack-article-step` | space between consecutive TermList, ChangeNote, Callout and LinkList (0.9rem) |
-| `--uipack-article-wide` | width of a wide cluster (min(56rem, 100vw − 2.5rem)) |
+| `--uipack-article-wide` | width of a `wide` part ([Wide parts](#wide-parts)) |
 
-A host maps its palette on any ancestor of the parts. The notes site does this in its `.fig-html` block for charts; the article parts need the same mapping on the article (for example on `.prose`), or the parts fall back to the Technical palette.
+A host maps its palette on any ancestor of the parts. The notes site does this in its `.fig-html` block for charts; the article parts need the same mapping on the article (for example on `.prose`), or they take the page's roles.
 
-Three rules reach outside a part, on purpose:
+### Wide parts
+
+`wide` on a NoteCluster, Sorter or StepSlider lets it break out of the text column. It measures the nearest size container,
+not the window, so it can't run under a sidebar. Make the area your text column is centred in that container:
+
+```css
+.article-area {
+  container-type: inline-size;
+}
+```
+
+The part is then up to 56rem wide, keeps 1.25rem clear on each side and is never narrower than the column. With no
+container it stays at the column's width. Don't put `container-type` on the text column itself: the part would measure that.
+`--uipack-article-wide` sets another width.
+
+### Rules that reach outside a part
+
+Three do, on purpose:
 
 - `.uipack-layerhead + h1…h6` sets the heading's top margin to 4px, so the strip sits on its heading.
 - TermList, ChangeNote, Callout and LinkList that follow each other read as one block: `--uipack-article-step` (0.9rem) apart, with the full `--uipack-article-gap` (1.5rem) above the first and below the last. This uses `:has()`; a browser without it keeps 1.5rem between them.
-- `.uipack-cluster--wide` and `.uipack-sorter--wide` set their own width and a negative left margin, centring them on the text column, like the notes site's `.fig-media`.
+- `wide` parts set their own width and a negative left margin, which centres them on the text column.
 
 Host prose rules (`.prose p`, `.prose ul`, `.prose li`, `.prose a`) do not reach the parts' own elements, whichever stylesheet loads last: every rule names two classes. Content passed in as children (links, emphasis, code in a Callout, ChangeNote or LinkList body) keeps the host's styling. ChangeNote's body also keeps the host's prose font.
 
-Motion is small and only under `prefers-reduced-motion: no-preference`. Hover (on devices that hover) is a 160ms colour and border change with a short arrow nudge: 3px right on a NoteCard, 2px up on the LayerHead map link. Where the browser supports scroll-driven animations (`animation-timeline: view()`), a NoteCard settles in as it scrolls into view (fades in and rises 8px over the first part of its entry, on `cubic-bezier(0.2, 0.7, 0.2, 1)`); elsewhere, in print and under reduced motion it is simply there. In forced-colours mode the markers draw in `CanvasText` and focus rings in `Highlight`.
+Motion is small and only under `prefers-reduced-motion: no-preference`. Hover (on devices that hover) is a colour and border change over `--ui-dur-quick` with a short arrow nudge: 3px right on a NoteCard, 2px up on the LayerHead map link. Where the browser supports scroll-driven animations (`animation-timeline: view()`), a NoteCard, a Sorter and a StepSlider settle in as they scroll into view (they rise 8px over the first part of their entry, on `--ui-ease-settle`, and never fade); elsewhere, in print and under reduced motion it is simply there. In forced-colours mode the markers draw in `CanvasText` and focus rings in `Highlight`.
 
 ## Class contract
 
@@ -170,23 +187,23 @@ Props: `href`, `title`, `description`, `date?` (ISO), `minutes?`, `kicker?`, `st
 | Class | Element | Notes |
 | --- | --- | --- |
 | `uipack-cluster` | `div` (required) | Dashed group box and the size container (`container: uipack-cluster / inline-size`). |
-| `uipack-cluster--wide` | modifier | Width `--uipack-article-wide`, centred on the text column: the 56rem figure slot. |
+| `uipack-cluster--wide` | modifier | Up to 56rem, centred on the text column ([Wide parts](#wide-parts)). |
 | `uipack-cluster__head` | `p` (required) | Label and count on one line. |
 | `uipack-cluster__label` | `span` (required) | Label style. |
 | `uipack-cluster__count` | `span[aria-hidden="true"]` | Mono. Hidden from screen readers because the list announces its length. |
-| `uipack-cluster__note` | `p` | Optional sub-label, 13px at 75% ink. |
+| `uipack-cluster__note` | `p` | Optional sub-label, 14px at 75% ink. |
 | `uipack-cluster__grid` | `ul[role="list"]` (required) | `role="list"` keeps list semantics in Safari once `list-style` is removed. |
 | `uipack-cluster__item` | `li` (required) | One card per item; the card fills the row's height. |
 
-Grid: one column; two from 560px of cluster width; three from 860px (container queries on the cluster's content box, 525px and 825px). Cards in a row share its height, and each card's meta line sits on its bottom edge. Measured in Chromium (WebKit matches; the e2e tests hold both to these rules):
+Grid: one column; two from 560px of cluster width; three from 860px (container queries on the cluster's content box, 525px and 825px). Cards in a row share its height, and each card's meta line sits on its bottom edge.
 
-| Where | Cluster width | Columns | Card width | Card heights |
-| --- | --- | --- | --- | --- |
-| Playground text column, 40rem | 640px | 2 | 297px | 183.7px; four cards, two rows, all equal |
-| Notes site text column, 44rem less padding | 664px | 2 | 309px | 183.7px; with a planned card, its row 205.3px, both equal |
-| `wide`, 56rem slot (1440px viewport) | 896px | 3 | 279.3px | 205.3px (agents) or 183.7px (serving), equal per row |
-| `wide` at an 896px viewport (slot is 100vw − 2.5rem) | 856px | 2 | 405px | 183.7px and 162.1px rows, equal per row |
-| Phone, 390px viewport | 324–350px | 1 | 290–316px | each card its own height |
+| Where | Cluster width | Columns | Card width |
+| --- | --- | --- | --- |
+| A 40rem text column | 640px | 2 | 297px |
+| A 664px text column | 664px | 2 | 309px |
+| `wide`, in a page area of 936px or more | 896px | 3 | 279px |
+| `wide`, in an 896px page area | 856px | 2 | 405px |
+| A 390px phone | 324–350px | 1 | 290–316px |
 
 Props: `label`, `note?`, `notes?: NoteCardProps[]` or NoteCard `children`, `count?: number | false`, `wide?`, `id?`, `className?`.
 
@@ -219,7 +236,7 @@ Props: `label`, `note?`, `notes?: NoteCardProps[]` or NoteCard `children`, `coun
 | `uipack-layerhead__zone` | `span` | Label style. |
 | `uipack-layerhead__metric` | `p` | Optional. |
 | `uipack-layerhead__value` | `span` | Mono 600. |
-| `uipack-layerhead__label` | `span` | Sentence case, 13px sans at 75% ink, not tracked, so units keep their case ("32k", "TB/s"). |
+| `uipack-layerhead__label` | `span` | Sentence case, 14px sans at 75% ink, not tracked, so units keep their case ("32k", "TB/s"). |
 | `uipack-layerhead__map` | `a[href]` | Text "Map"; CSS draws the "↑" (not underlined, not read). 44px target. |
 
 Props: `index` (a number is padded: 8 → "08"), `zone?`, `metric?: { value, label? }`, `mapHref?`, `mapLabel?` ("Map"), `indexLabel?` ("Layer"), `id?`, `className?`.
@@ -240,7 +257,7 @@ Props: `index` (a number is padded: 8 → "08"), `zone?`, `metric?: { value, lab
 | --- | --- | --- |
 | `uipack-terms` | `div` (required) | |
 | `uipack-terms__label` | `p` (required) | Label style. |
-| `uipack-terms__list` | `ul[role="list"]` (required) | A plain inline list, 15px sans, not chips. |
+| `uipack-terms__list` | `ul[role="list"]` (required) | A plain inline list, 16px sans, not chips. |
 | `uipack-terms__term` | `li` (required) | An atomic inline box with no border or fill, so lines break between terms and a term moves whole to the next line (a split term reads as two); only a term longer than the line wraps inside itself. Every term but the last ends with a centred `·` from CSS (not read aloud), so a wrapped line ends on a dot. Not a link. |
 
 Props: `terms`, `label?` ("Learn"), `id?`, `className?`.
@@ -258,7 +275,7 @@ Props: `terms`, `label?` ("Learn"), `id?`, `className?`.
 | --- | --- | --- |
 | `uipack-callout` | `div` (required) | Not a box (the filled node box means a link): no fill, no edge but a 3px rule on the left. |
 | `uipack-callout--selftest` | modifier | Accent rule, square marker before the label; the body is set like a node title (sans 600, 16px), a question to answer before moving on. |
-| `uipack-callout--note` | modifier | Generic aside: a 3px rule at 50% ink, no marker, body 15px regular. |
+| `uipack-callout--note` | modifier | Generic aside: a 3px rule at 50% ink, no marker, body 16px regular. |
 | `uipack-callout__label` | `p` (required) | "Self-test" or "Note", label style. |
 | `uipack-callout__body` | `div` (required) | Inline children; host link and code styles apply. |
 
@@ -355,19 +372,19 @@ Pick an item, see where it belongs. The items are one native radio group (keyboa
 | Class | Element | Notes |
 | --- | --- | --- |
 | `uipack-sorter` | `div[id]` (required) | The size container. Its id scopes the radio group's `name` and every id inside: `<id>-label`, `<id>-<item>`, `<id>-<item>-why`. |
-| `uipack-sorter--wide` | modifier | Width `--uipack-article-wide`, centred on the text column, like a wide cluster. |
+| `uipack-sorter--wide` | modifier | Up to 56rem, centred on the text column ([Wide parts](#wide-parts)). |
 | `uipack-sorter__label` | `p`, or `h2`–`h6` with `headingLevel` (required) | Label style; names the radio group. |
-| `uipack-sorter__note` | `p` | Optional sub-label, 13px at 75% ink. |
+| `uipack-sorter__note` | `p` | Optional sub-label, 14px at 75% ink. |
 | `uipack-sorter__grid` | `div` (required) | One column; from 560px of sorter width, items and board side by side (2 : 3). |
 | `uipack-sorter__items` | `div[role="radiogroup"][aria-labelledby]` (required) | Rows between hairlines. |
 | `uipack-sorter__item` | `label` (required) | A 44px row wrapping its radio, so a tap anywhere on it chooses, and focusing the radio never scrolls the page. The square marker is its `::before`; chosen, the marker fills and the text turns 600. |
 | `uipack-sorter__input` | `input[type="radio"][data-n][data-bin]` (required) | `data-n`: the item's position, 1–9. `data-bin`: its bin's position, 1–5. `aria-describedby` points at its answer, so a screen reader reads the answer with the choice. Visually hidden where `:has()` works, a native radio elsewhere. |
-| `uipack-sorter__text` | `span` (required) | The item's label, sans 15px. |
+| `uipack-sorter__text` | `span` (required) | The item's label, sans 16px. |
 | `uipack-sorter__board` | `div` (required) | Bins, then the answer. |
 | `uipack-sorter__bins` | `ul[role="list"][data-bins]` (required) | `data-bins`: how many bins. Two or four bins: two columns at every width; three or five: as many columns as fit at 8.5rem or more. |
 | `uipack-sorter__bin` | `li[data-bin]` (required) | `data-bin`: its position, 1–5. Edged, never filled. |
 | `uipack-sorter__bin-label` | `span` (required) | Sans 600, 14px, after a hollow marker; accent with a filled marker when chosen. |
-| `uipack-sorter__bin-note` | `span` | Optional, 13px at 75% ink. |
+| `uipack-sorter__bin-note` | `span` | Optional, 14px at 75% ink. |
 | `uipack-sorter__answers` | `div` (required) | Every answer in one grid cell, so its height is the tallest answer's and the page below never moves when the choice changes. |
 | `uipack-sorter__answer` | `div[id][data-n]` (required) | One per item, in item order. A 3px accent rule on the left. Only the chosen item's is visible (and in the accessibility tree). |
 | `uipack-sorter__answer-head` | `p` (required) | Item and bin on one line. |
@@ -386,7 +403,7 @@ Props:
 | `items` | `{ id: string; label: ReactNode; bin: string; why: ReactNode }[]` | required | 3 to 9; `bin` is a bin's `id`. |
 | `defaultItem` | `string` | the first item | The item checked at first. |
 | `headingLevel` | `"none" \| 2 \| 3 \| 4 \| 5 \| 6` | `"none"` | `"none"` draws the label as a `p`, out of the outline like every other part's label. |
-| `wide` | `boolean` | `false` | The 56rem figure slot. |
+| `wide` | `boolean` | `false` | Breaks out of the text column, up to 56rem ([Wide parts](#wide-parts)). |
 | `className` | `string` | none | |
 
 Limits:
@@ -449,13 +466,13 @@ Move a slider, see what that level adds and what it costs. Each track is one nat
 | Class | Element | Notes |
 | --- | --- | --- |
 | `uipack-stepslider` | `div[id][role="group"][aria-labelledby]` (required) | The size container, named by its label. Its id scopes every name and id inside: `<id>-label`, `<id>-<track>` (the radio group's `name`), `<id>-<track>-label`, `<id>-<track>-<step>`, `<id>-<track>-<step>-rows`, `<id>-<track>-<step>-mark`. |
-| `uipack-stepslider--wide` | modifier | Width `--uipack-article-wide`, centred on the text column, like a wide cluster. |
+| `uipack-stepslider--wide` | modifier | Up to 56rem, centred on the text column ([Wide parts](#wide-parts)). |
 | `uipack-stepslider__label` | `p`, or `h2`–`h6` with `headingLevel` (required) | Label style; names the whole group. |
-| `uipack-stepslider__note` | `p` | Optional sub-label, 13px at 75% ink. |
+| `uipack-stepslider__note` | `p` | Optional sub-label, 14px at 75% ink. |
 | `uipack-stepslider__track` | `div` (required) | One slider: its label, rail and panels. The `:has()` that shows a panel is scoped to it. |
-| `uipack-stepslider__track-label` | `p[id]` (required) | Sans 600 15px; names the track's radio group. |
+| `uipack-stepslider__track-label` | `p[id]` (required) | Sans 600 16px; names the track's radio group. |
 | `uipack-stepslider__rail` | `div[role="radiogroup"][aria-labelledby]` (required) | One equal column per step. `data-marked` (present when the track has a `mark`) keeps a 20px row above the notches for the mark. Without `:has()`, rows between hairlines. |
-| `uipack-stepslider__step` | `label` (required) | One column, at least 44px tall, wrapping its radio, so a tap anywhere in it chooses and focusing the radio never scrolls the page. Draws the line's two halves (`::before`, `::after`), which stop short of the notch: 2px at 50% ink, 3px accent before the chosen notch. Label text sans 13px (12px under 480px of slider width), centred, wrapping to two lines in its column; accent when chosen, full ink before it, 75% ink after it. |
+| `uipack-stepslider__step` | `label` (required) | One column, at least 44px tall, wrapping its radio, so a tap anywhere in it chooses and focusing the radio never scrolls the page. Draws the line's two halves (`::before`, `::after`), which stop short of the notch: 2px at 50% ink, 3px accent before the chosen notch. Label text sans 14px (12px under 480px of slider width), centred, wrapping to two lines in its column; accent when chosen, full ink before it, 75% ink after it. |
 | `uipack-stepslider__input` | `input[type="radio"][data-n]` (required) | `data-n`: the step's position, 1–7. `aria-describedby` points at the step's rows (and its panel mark when marked), so a screen reader hears what it adds and costs. Visually hidden on its notch where `:has()` works, a native radio elsewhere. |
 | `uipack-stepslider__notch` | `span` (required) | A hollow 12px ring at 70% ink (accent before the chosen step); the chosen one an 18px filled accent knob. Gets the focus ring. Hidden without `:has()`. On the marked step its `::before` is the tick. |
 | `uipack-stepslider__text` | `span` (required) | The step's label: the radio's accessible name. |
@@ -482,7 +499,7 @@ Props:
 | `addsLabel` | `ReactNode` | `"Adds"` | The first panel row's label. |
 | `costsLabel` | `ReactNode` | `"Costs"` | The second panel row's label. |
 | `headingLevel` | `"none" \| 2 \| 3 \| 4 \| 5 \| 6` | `"none"` | `"none"` draws the label as a `p`, out of the outline like every other part's label. |
-| `wide` | `boolean` | `false` | The 56rem figure slot. |
+| `wide` | `boolean` | `false` | Breaks out of the text column, up to 56rem ([Wide parts](#wide-parts)). |
 | `className` | `string` | none | |
 
 Each track starts at its `defaultStep`, or its first step.
@@ -505,5 +522,6 @@ They have no React dependency in their logic, so a rehype plugin can import them
 
 ## Verification
 
-How the parts are tested, the measured section rhythm and the screenshots are in
-[Article verification](article-verification.md).
+`test/article.test.tsx` checks the markup, the class contract against this page and the stylesheet, the
+accessibility attributes and the errors. What to look at in a browser is in
+[testing](testing.md#article-parts-slide-decks-3d-objects-and-the-docs-shell).

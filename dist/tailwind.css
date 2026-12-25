@@ -1,0 +1,114 @@
+/* uipack/tailwind.css: the pack in a Tailwind CSS v4 app. The roles become utilities (bg-surface,
+   text-ink-2, border-line, rounded-ui, shadow-ui-2, p-ui-4), and your utilities win over the pack's
+   own styles, so <Figure className="rounded-xl"> does what it says.
+
+   Paste into the stylesheet that has your Tailwind import. Keep the first two lines, then one for each
+   set of parts you use, then the brand if you set one:
+
+     @import "tailwindcss";
+     @import "uipack/tailwind.css";
+     @import "uipack/parts/base.css" layer(components);
+     @import "uipack/parts/ui.css" layer(components);
+     @import "uipack/parts/theme.css" layer(components);
+     @import "uipack/parts/brand.css";
+
+   Parts live in uipack/parts/ under the same names as everywhere else (charts.css, article.css,
+   docs.css, deck.css and the rest), without the tokens this file has already brought. The brand takes
+   no layer() and goes last.
+
+   With Tailwind, import nothing of the pack's from JavaScript: a stylesheet imported there is outside
+   every layer, and beats your utilities.
+
+   A shadcn/ui app puts uipack/shadcn.css in place of the second line; it brings this file with it.
+
+   `dark:` follows the pack's theme hosts: .dark, data-theme="dark", data-ui-theme="dark", and
+   data-ui-theme="system" when the reader's system is dark. An @custom-variant dark of your own,
+   later in the file, replaces it. */
+
+/* Tailwind's own layer order, so either import can come first. */
+@layer theme, base, components, utilities;
+@import "./styles.css" layer(components);
+
+@custom-variant dark {
+  &:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *, [data-ui-theme="dark"], [data-ui-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    /* A toggle that writes data-theme="light" on the same element wins, as it does in the roles. */
+    &:where(
+      [data-ui-theme="system"]:not(.light, [data-theme="light"]),
+      [data-ui-theme="system"]:not(.light, [data-theme="light"]) *
+    ) {
+      @slot;
+    }
+  }
+}
+
+/* inline: a utility reads the role where it is used, so it follows the nearest theme and style. */
+@theme inline {
+  --color-paper: var(--ui-paper);
+  --color-surface: var(--ui-surface);
+  --color-surface-raised: var(--ui-surface-raised);
+  --color-surface-2: var(--ui-surface-2);
+  --color-ink: var(--ui-ink);
+  --color-ink-2: var(--ui-ink-2);
+  --color-ink-3: var(--ui-ink-3);
+  --color-ink-disabled: var(--ui-ink-disabled);
+  --color-line: var(--ui-line);
+  --color-line-soft: var(--ui-line-soft);
+  --color-line-solid: var(--ui-line-solid);
+  --color-accent: var(--ui-accent);
+  --color-accent-ink: var(--ui-accent-ink);
+  --color-accent-stroke: var(--ui-accent-stroke);
+  --color-on-accent: var(--ui-on-accent);
+  --color-accent-fill: var(--ui-accent-fill);
+  --color-on-accent-fill: var(--ui-on-accent-fill);
+  --color-flow-request: var(--ui-flow-request);
+  --color-flow-response: var(--ui-flow-response);
+  --color-flow-change: var(--ui-flow-change);
+  --color-flow-error: var(--ui-flow-error);
+  --color-data-pos: var(--ui-data-pos);
+  --color-data-neg: var(--ui-data-neg);
+  --color-data-context: var(--ui-data-context);
+  --color-data-1: var(--ui-data-1);
+  --color-data-2: var(--ui-data-2);
+  --color-data-3: var(--ui-data-3);
+  --color-data-4: var(--ui-data-4);
+  --color-alert: var(--ui-alert);
+  --color-warn: var(--ui-warn);
+
+  /* The app's text and code take the pack's faces: Tailwind's base reads these two. */
+  --font-sans: var(--ui-font-text);
+  --font-mono: var(--ui-font-label);
+  --font-display: var(--ui-font-display);
+
+  --text-ui-1: var(--ui-text-1);
+  --text-ui-2: var(--ui-text-2);
+  --text-ui-3: var(--ui-text-3);
+  --text-ui-4: var(--ui-text-4);
+  --text-ui-5: var(--ui-text-5);
+  --text-ui-6: var(--ui-text-6);
+  --text-ui-7: var(--ui-text-7);
+  --text-ui-display: var(--ui-text-display);
+  --tracking-display: var(--ui-display-tracking);
+  --tracking-label: var(--ui-label-tracking);
+
+  --spacing-ui-1: var(--ui-space-1);
+  --spacing-ui-2: var(--ui-space-2);
+  --spacing-ui-3: var(--ui-space-3);
+  --spacing-ui-4: var(--ui-space-4);
+  --spacing-ui-5: var(--ui-space-5);
+  --spacing-ui-6: var(--ui-space-6);
+  --spacing-ui-7: var(--ui-space-7);
+  --spacing-ui-8: var(--ui-space-8);
+
+  --radius-ui: var(--ui-radius);
+  --radius-ui-sm: var(--ui-radius-sm);
+  --radius-ui-xs: var(--ui-radius-xs);
+  --radius-ui-pill: var(--ui-radius-pill);
+  --shadow-ui-1: var(--ui-shadow-1);
+  --shadow-ui-2: var(--ui-shadow-2);
+  --shadow-ui-3: var(--ui-shadow-3);
+  --ease-settle: var(--ui-ease-settle);
+  --ease-travel: var(--ui-ease-travel);
+}

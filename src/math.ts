@@ -1,7 +1,6 @@
 // The small numeric helpers every entry shares: clamping, interpolation (of numbers and rects) and
-// easing curves, CSS cubic-beziers included. Pure,
-// no DOM. Internal: entries import from here; the root entry re-exports smoothstep and
-// easeInOutCubic (through zoom-math.ts) and uipack/web re-exports easeOutExpo.
+// easing curves, CSS cubic-beziers included. Pure, no DOM. Internal: entries import from here, and
+// the root entry re-exports smoothstep and easeInOutCubic (through zoom-math.ts).
 
 /** `value` held within [low, high] (0..1 by default). */
 export const clamp = (value: number, low = 0, high = 1) => Math.min(high, Math.max(low, value));

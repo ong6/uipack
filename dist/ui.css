@@ -1,0 +1,1297 @@
+@import "./styles.css";
+/* uipack/ui.css — the parts of uipack/ui: the site mark, the site set, the title block, the dimension
+   line, the header, sections, stat tiles, code blocks, the theme toggle and the command menu (docs/ui.md).
+
+   Drawn as a drawing office draws: 1px rules, small captions over plain values, ticks where a line
+   ends, and one amber mark for where the reader is. Every colour, face, size and corner is a role,
+   so the parts take the look of the page they are on, and follow its nearest colour scheme.
+   Two page measures may be set on any ancestor: --uipack-page-width and --uipack-gutter. */
+
+:where(
+  .uipack-sitemark,
+  .uipack-siteset,
+  .uipack-titleblock,
+  .uipack-dimension,
+  .uipack-siteheader,
+  .uipack-section__head,
+  .uipack-stats,
+  .uipack-code,
+  .uipack-themetoggle,
+  .uipack-command-open,
+  .uipack-command
+),
+:where(
+    .uipack-siteset,
+    .uipack-titleblock,
+    .uipack-siteheader,
+    .uipack-section__head,
+    .uipack-stats,
+    .uipack-code,
+    .uipack-command
+  )
+  :where(*),
+:where(.uipack-titleblock, .uipack-siteheader, .uipack-stats, .uipack-code, .uipack-command) :where(*)::before {
+  box-sizing: border-box;
+}
+
+/* Read aloud, not shown. */
+.uipack-ui-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* The arrow after a link that leaves the site. */
+.uipack-ui-out {
+  margin-inline-start: 0.3em;
+  font-size: 0.85em;
+  line-height: 1;
+}
+
+:where(.uipack-siteset, .uipack-titleblock, .uipack-siteheader, .uipack-code, .uipack-command)
+  :where(a, button, [tabindex]):focus-visible,
+:where(.uipack-themetoggle, .uipack-command-open):focus-visible {
+  outline: 2px solid var(--ui-accent-stroke);
+  outline-offset: 2px;
+}
+
+/* A button that needs JavaScript is not offered without it. */
+@media (scripting: none) {
+  .uipack-themetoggle,
+  .uipack-command-open,
+  .uipack-code__copy {
+    display: none;
+  }
+}
+
+/* ==================== Site mark ==================== */
+.uipack-sitemark {
+  display: block;
+  flex: none;
+  /* The dot rises above the mark's box as it hops. */
+  overflow: visible;
+}
+.uipack-sitemark [data-live] {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+/* The dot comes from the cell beside its own: 14 units away in the drawing. */
+.uipack-sitemark [data-cell="0"],
+.uipack-sitemark [data-cell="2"] {
+  --mark-from: 14px;
+}
+.uipack-sitemark [data-cell="1"],
+.uipack-sitemark [data-cell="3"] {
+  --mark-from: -14px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .uipack-sitemark[data-hop] [data-live] {
+    animation:
+      uipack-mark-over var(--ui-dur-slow) var(--ui-ease-travel) 240ms backwards,
+      uipack-mark-arc var(--ui-dur-slow) linear 240ms backwards;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  :is(a, button):is(:hover, :focus-visible) .uipack-sitemark [data-live] {
+    animation: uipack-mark-nudge var(--ui-dur-base) linear;
+  }
+  /* The first two stay listed, so they are not played again when the pointer leaves. */
+  :is(a, button):is(:hover, :focus-visible) .uipack-sitemark[data-hop] [data-live] {
+    animation:
+      uipack-mark-over var(--ui-dur-slow) var(--ui-ease-travel) 240ms backwards,
+      uipack-mark-arc var(--ui-dur-slow) linear 240ms backwards,
+      uipack-mark-nudge var(--ui-dur-base) linear;
+  }
+}
+@keyframes uipack-mark-over {
+  from {
+    opacity: 0;
+    translate: var(--mark-from) 0;
+  }
+  25% {
+    opacity: 1;
+  }
+}
+@keyframes uipack-mark-arc {
+  38% {
+    transform: translateY(-9px) scale(0.94, 1.08);
+  }
+  78% {
+    transform: translateY(0) scale(1.16, 0.82);
+  }
+  90% {
+    transform: translateY(-1.5px) scale(0.98, 1.03);
+  }
+}
+@keyframes uipack-mark-nudge {
+  32% {
+    transform: translateY(-6px) scale(0.95, 1.06);
+  }
+  74% {
+    transform: translateY(0) scale(1.14, 0.84);
+  }
+}
+
+/* ==================== Site set ==================== */
+/* One plain row for the footer a site already has: the face and the colour are the footer's own. */
+.uipack-siteset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-1) var(--ui-space-5);
+  font-size: var(--ui-text-2);
+  line-height: 1.5;
+}
+.uipack-siteset__by {
+  margin: 0;
+}
+.uipack-siteset__by a {
+  color: inherit;
+  text-decoration: underline var(--ui-accent-stroke) 1.5px;
+  text-underline-offset: 0.2em;
+}
+.uipack-siteset__sites {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--ui-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.uipack-siteset__sites li {
+  margin: 0;
+  padding: 0;
+}
+.uipack-siteset__site {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  min-height: 28px;
+  color: inherit;
+  text-decoration: none;
+}
+.uipack-siteset__site[aria-current] {
+  font-weight: 600;
+}
+.uipack-siteset a:active {
+  opacity: 0.75;
+}
+@media (hover: hover) {
+  .uipack-siteset__by a:hover {
+    text-decoration-thickness: 2.5px;
+  }
+  a.uipack-siteset__site:hover {
+    text-decoration: underline var(--ui-accent-stroke) 1.5px;
+    text-underline-offset: 0.25em;
+  }
+}
+
+/* ==================== Dimension line ==================== */
+/* Drawn in the text colour, so it holds on a dark band as well as on the page. */
+.uipack-dimension {
+  display: flex;
+  align-items: center;
+  height: 11px;
+  margin: 0;
+}
+.uipack-dimension::before,
+.uipack-dimension::after {
+  content: "";
+  flex: 1;
+  align-self: stretch;
+}
+.uipack-dimension::before {
+  background:
+    linear-gradient(currentColor, currentColor) 0 0 / 1px 100% no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 0 / 1px 100% no-repeat,
+    linear-gradient(color-mix(in srgb, currentColor 34%, transparent), color-mix(in srgb, currentColor 34%, transparent)) 0 50% /
+      100% 1px no-repeat;
+}
+.uipack-dimension:not([data-labelled])::after {
+  display: none;
+}
+/* With a label the line breaks around it, and each half keeps the tick at its own end. */
+.uipack-dimension[data-labelled]::before {
+  background:
+    linear-gradient(currentColor, currentColor) 0 0 / 1px 100% no-repeat,
+    linear-gradient(color-mix(in srgb, currentColor 34%, transparent), color-mix(in srgb, currentColor 34%, transparent)) 0 50% /
+      100% 1px no-repeat;
+}
+.uipack-dimension[data-labelled]::after {
+  background:
+    linear-gradient(currentColor, currentColor) 100% 0 / 1px 100% no-repeat,
+    linear-gradient(color-mix(in srgb, currentColor 34%, transparent), color-mix(in srgb, currentColor 34%, transparent)) 0 50% /
+      100% 1px no-repeat;
+}
+.uipack-dimension__label {
+  flex: none;
+  max-width: 70%;
+  padding-inline: var(--ui-space-3);
+  font: var(--ui-label-weight) var(--ui-text-1) / 11px var(--ui-font-label);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--ui-label-tracking);
+}
+
+/* ==================== Title block ==================== */
+/* Laid out from its own width: folded in a phone's column, two rows in a text column, one row in a
+   page. The frame is a full ink line and everything inside it a hairline, as on a drawing. */
+.uipack-titleblock {
+  container: uipack-titleblock / inline-size;
+  width: 100%;
+  color: var(--ui-ink);
+  font: 400 var(--ui-text-2) / 1.45 var(--ui-font-text);
+  text-align: start;
+}
+.uipack-titleblock__frame {
+  border: 1px solid var(--ui-ink);
+  /* A large brand radius would cut the captions in the corners. */
+  border-radius: min(var(--ui-radius), 12px);
+  background: var(--ui-surface);
+}
+.uipack-titleblock__plan {
+  display: grid;
+  grid-template: "title" "facts" "set" / minmax(0, 1fr);
+}
+.uipack-titleblock__title,
+.uipack-titleblock__facts {
+  margin: 0;
+}
+.uipack-titleblock__title {
+  grid-area: title;
+  display: grid;
+}
+.uipack-titleblock__facts {
+  grid-area: facts;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-columns: auto;
+  border-block-start: 1px solid var(--ui-line);
+}
+
+.uipack-titleblock__cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+  min-width: 0;
+  padding: var(--ui-space-3);
+}
+.uipack-titleblock__facts .uipack-titleblock__cell + .uipack-titleblock__cell {
+  border-inline-start: 1px solid var(--ui-line);
+}
+.uipack-titleblock__cell dt {
+  margin: 0;
+  color: var(--ui-ink-2);
+  font: var(--ui-label-weight) var(--ui-text-1) / 1.3 var(--ui-font-label);
+  letter-spacing: var(--ui-label-tracking);
+  text-transform: var(--ui-label-case);
+}
+.uipack-titleblock__cell dd {
+  margin: 0;
+  color: var(--ui-ink);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.uipack-titleblock__title dd {
+  font: var(--ui-display-weight) var(--ui-text-5) / 1.1 var(--ui-font-display);
+  letter-spacing: var(--ui-display-tracking);
+  text-transform: var(--ui-display-case);
+  overflow-wrap: anywhere;
+}
+
+/* The mark, large: 44px cells with the mark's own proportions (a gap a sixth of a cell, corners a
+   fifth), each with a leader to its name on the outer side. */
+.uipack-titleblock__set {
+  --tb-cell: 44px;
+  grid-area: set;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: var(--ui-space-4) var(--ui-space-3);
+  border-block-start: 1px solid var(--ui-line);
+}
+.uipack-titleblock__set ol {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--tb-cell) / 6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.uipack-titleblock__set li {
+  display: flex;
+  margin: 0;
+  padding: 0;
+}
+.uipack-titleblock__set li:nth-child(odd) {
+  justify-content: flex-end;
+}
+.uipack-titleblock__sheet {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: calc(var(--tb-cell) / 5);
+  color: inherit;
+  text-decoration: none;
+}
+.uipack-titleblock__set li:nth-child(odd) .uipack-titleblock__sheet {
+  flex-direction: row-reverse;
+  text-align: end;
+}
+.uipack-titleblock__box {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--tb-cell);
+  height: var(--tb-cell);
+  border: 1.5px solid currentColor;
+  border-radius: 20%;
+  font: 400 var(--ui-text-1) / 1 var(--ui-font-label);
+  font-variant-numeric: tabular-nums;
+}
+.uipack-titleblock__box[data-empty] {
+  border: 1px dashed var(--ui-line);
+}
+.uipack-titleblock__name {
+  display: inline-flex;
+  flex-direction: inherit;
+  align-items: center;
+  gap: 6px;
+  max-width: 8.5em;
+  color: var(--ui-ink-2);
+  line-height: 1.2;
+}
+.uipack-titleblock__name::before {
+  content: "";
+  flex: none;
+  width: 10px;
+  height: 1px;
+  background: var(--ui-line);
+}
+.uipack-titleblock__sheet[aria-current] .uipack-titleblock__box {
+  border-color: var(--ui-accent-fill);
+  border-radius: 50%;
+  background: var(--ui-accent-fill);
+  color: var(--ui-on-accent-fill);
+  font-weight: 600;
+}
+.uipack-titleblock__sheet[aria-current] .uipack-titleblock__name {
+  color: var(--ui-ink);
+  font-weight: 500;
+}
+/* A square pointed at rounds towards the dot it would become. */
+a.uipack-titleblock__sheet .uipack-titleblock__box {
+  transition:
+    border-radius var(--ui-dur-quick) var(--ui-ease-settle),
+    background-color var(--ui-dur-quick) var(--ui-ease-settle),
+    transform var(--ui-dur-quick) var(--ui-ease-settle);
+}
+a.uipack-titleblock__sheet:focus-visible .uipack-titleblock__box {
+  border-radius: 50%;
+}
+a.uipack-titleblock__sheet:active .uipack-titleblock__box {
+  transform: var(--ui-press);
+}
+@media (hover: hover) {
+  a.uipack-titleblock__sheet:hover .uipack-titleblock__box {
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--ui-ink) 8%, transparent);
+  }
+  a.uipack-titleblock__sheet:hover .uipack-titleblock__name {
+    color: var(--ui-ink);
+    text-decoration: underline var(--ui-accent-stroke) 1.5px;
+    text-underline-offset: 0.25em;
+  }
+  a.uipack-titleblock__sheet:hover .uipack-titleblock__name::before {
+    background: var(--ui-ink);
+  }
+}
+
+/* The strips under the title row: what the site brings, then its links and its legal line. */
+.uipack-titleblock__body {
+  padding: var(--ui-space-4) var(--ui-space-3);
+  border-block-start: 1px solid var(--ui-line);
+}
+.uipack-titleblock__foot {
+  display: grid;
+  gap: 0 var(--ui-space-6);
+  padding: var(--ui-space-1) var(--ui-space-3);
+  border-block-start: 1px solid var(--ui-line);
+}
+.uipack-titleblock__links {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  /* The first word stays on the block's edge; the targets reach into the padding. */
+  margin-inline: calc(-1 * var(--ui-space-2));
+  padding: 0;
+  list-style: none;
+}
+.uipack-titleblock__links li {
+  margin: 0;
+  padding: 0;
+}
+.uipack-titleblock__links a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: var(--ui-space-2);
+  border-radius: var(--ui-radius-xs);
+  color: var(--ui-ink);
+  text-decoration: none;
+}
+.uipack-titleblock__links a:active {
+  color: var(--ui-ink-2);
+}
+.uipack-titleblock__note {
+  max-width: 62ch;
+  padding-block: var(--ui-space-3);
+  color: var(--ui-ink-2);
+  text-wrap: pretty;
+}
+nav + .uipack-titleblock__note {
+  padding-block-start: var(--ui-space-1);
+}
+.uipack-titleblock :is(dd, .uipack-titleblock__note) a {
+  color: inherit;
+  text-decoration: underline var(--ui-accent-stroke) 1.5px;
+  text-underline-offset: 0.2em;
+}
+@media (hover: hover) {
+  .uipack-titleblock__links a:hover {
+    text-decoration: underline var(--ui-accent-stroke) 1.5px;
+    text-underline-offset: 0.3em;
+  }
+  .uipack-titleblock :is(dd, .uipack-titleblock__note) a:hover {
+    text-decoration-thickness: 2.5px;
+  }
+}
+
+@container uipack-titleblock (min-width: 34rem) {
+  .uipack-titleblock__plan {
+    grid-template:
+      "title set" auto
+      "facts facts" auto / minmax(0, 1fr) auto;
+  }
+  .uipack-titleblock__set {
+    padding-inline: var(--ui-space-4);
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--ui-line);
+  }
+  .uipack-titleblock__facts {
+    grid-template-columns: none;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  .uipack-titleblock__cell {
+    padding: var(--ui-space-3) var(--ui-space-4);
+  }
+  .uipack-titleblock__body {
+    padding: var(--ui-space-5) var(--ui-space-4);
+  }
+  .uipack-titleblock__foot {
+    padding: var(--ui-space-2) var(--ui-space-4);
+  }
+  /* A mouse needs less than a thumb. */
+  @media (pointer: fine) {
+    .uipack-titleblock__links a {
+      min-width: 0;
+      min-height: 36px;
+    }
+  }
+}
+@container uipack-titleblock (min-width: 58rem) {
+  .uipack-titleblock__plan {
+    grid-template: "title facts set" auto / minmax(0, 1fr) auto auto;
+  }
+  .uipack-titleblock__facts {
+    grid-auto-columns: auto;
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--ui-line);
+  }
+  .uipack-titleblock__facts .uipack-titleblock__cell {
+    min-width: 8.5rem;
+  }
+  /* Links on the left and the legal line beside them; alone, either starts at the left. */
+  .uipack-titleblock__foot {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  nav + .uipack-titleblock__note {
+    max-width: 52ch;
+    padding-block: var(--ui-space-2);
+  }
+  .uipack-titleblock__note:only-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ==================== Site header ==================== */
+.uipack-siteheader {
+  --sh-height: 56px;
+  /* The row of links on a phone, with the hairline over it. */
+  --sh-links: 45px;
+  position: sticky;
+  z-index: var(--ui-z-sticky);
+  inset-block-start: 0;
+  border-block-end: 1px solid var(--ui-line);
+  background: var(--ui-nav-fill);
+  -webkit-backdrop-filter: var(--ui-nav-blur);
+  backdrop-filter: var(--ui-nav-blur);
+  color: var(--ui-ink);
+  font: 400 var(--ui-text-2) / 1.4 var(--ui-font-text);
+}
+.uipack-siteheader__bar {
+  --sh-gutter: var(--uipack-gutter, clamp(16px, 4vw, 32px));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--ui-space-4);
+  max-width: calc(var(--uipack-page-width, 72rem) + 2 * var(--sh-gutter));
+  min-height: var(--sh-height);
+  margin-inline: auto;
+  padding-inline: var(--sh-gutter);
+}
+.uipack-siteheader__home {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  min-height: 44px;
+  border-radius: var(--ui-radius-xs);
+  color: inherit;
+  font: 600 var(--ui-text-3) / 1.2 var(--ui-font-display);
+  letter-spacing: var(--ui-display-tracking);
+  text-decoration: none;
+}
+/* The mark goes before the name, whichever was written first. */
+.uipack-siteheader__home > .uipack-sitemark {
+  order: -1;
+}
+.uipack-siteheader__home:active {
+  color: var(--ui-ink-2);
+}
+.uipack-siteheader__nav {
+  margin-inline-start: auto;
+}
+.uipack-siteheader__nav ul {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.uipack-siteheader__nav li {
+  flex: none;
+  margin: 0;
+  padding: 0;
+}
+.uipack-siteheader__nav a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--sh-height);
+  padding-inline: var(--ui-space-3);
+  color: var(--ui-ink-2);
+  text-decoration: none;
+  transition: color var(--ui-dur-quick) var(--ui-ease-settle);
+}
+.uipack-siteheader__nav a:focus-visible {
+  outline-offset: -4px;
+}
+/* The bar under a link lies on the header's own rule. */
+.uipack-siteheader__nav a::after {
+  content: "";
+  position: absolute;
+  inset-inline: var(--ui-space-3);
+  inset-block-end: -1px;
+  height: 2px;
+  background: var(--ui-ink-3);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform var(--ui-dur-quick) var(--ui-ease-settle);
+}
+.uipack-siteheader__nav a[aria-current] {
+  color: var(--ui-ink);
+}
+.uipack-siteheader__nav a[aria-current]::after {
+  background: var(--ui-accent-fill);
+  transform: none;
+}
+.uipack-siteheader__nav a:active {
+  color: var(--ui-ink);
+}
+@media (hover: hover) {
+  .uipack-siteheader__nav a:hover {
+    color: var(--ui-ink);
+  }
+  .uipack-siteheader__nav a:hover::after {
+    transform: none;
+  }
+}
+.uipack-siteheader__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+.uipack-siteheader__home + .uipack-siteheader__actions {
+  margin-inline-start: auto;
+}
+/* On a phone the links are a second row that scrolls sideways, and only the first row stays in the window.
+   The header is let go by the height of the links. The first row holds on inside it, over the links. */
+@media (max-width: 40rem) {
+  .uipack-siteheader:has(.uipack-siteheader__nav) {
+    inset-block-start: calc(-1 * var(--sh-links));
+  }
+  /* A link reached with the keyboard is not left behind the first row. */
+  .uipack-siteheader:has(.uipack-siteheader__nav :focus-visible) {
+    inset-block-start: 0;
+  }
+  .uipack-siteheader__bar {
+    display: grid;
+    grid-template: "home actions" minmax(var(--sh-height), auto) "nav nav" auto / minmax(0, 1fr) auto;
+  }
+  .uipack-siteheader__bar::before,
+  .uipack-siteheader__home,
+  .uipack-siteheader__actions {
+    position: sticky;
+    z-index: 1;
+    inset-block-start: 0;
+    align-self: stretch;
+  }
+  /* The first row's ground, out to both edges of the window. */
+  .uipack-siteheader__bar::before {
+    content: "";
+    grid-area: 1 / 1 / 2 / -1;
+    margin-inline: calc(-1 * var(--sh-gutter));
+    background: var(--ui-paper);
+  }
+  .uipack-siteheader__home {
+    grid-area: home;
+    justify-self: start;
+  }
+  .uipack-siteheader__actions {
+    grid-area: actions;
+  }
+  .uipack-siteheader__nav {
+    grid-area: nav;
+    height: var(--sh-links);
+    margin-inline: calc(-1 * var(--sh-gutter));
+    overflow-x: auto;
+    border-block-start: 1px solid var(--ui-line-soft);
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .uipack-siteheader__nav::-webkit-scrollbar {
+    display: none;
+  }
+  .uipack-siteheader__nav ul {
+    width: max-content;
+    padding-inline: calc(var(--sh-gutter) - var(--ui-space-3));
+  }
+  .uipack-siteheader__nav a {
+    min-height: 44px;
+  }
+  .uipack-siteheader__nav a::after {
+    inset-block-end: 0;
+  }
+}
+
+/* ==================== Section ==================== */
+.uipack-section {
+  color: var(--ui-ink);
+}
+.uipack-section__head {
+  container: uipack-section / inline-size;
+  margin-block-end: var(--ui-space-6);
+}
+.uipack-dimension + .uipack-section__head {
+  margin-block-start: var(--ui-space-5);
+}
+.uipack-section__row {
+  display: grid;
+  gap: var(--ui-space-4) var(--ui-space-6);
+}
+.uipack-section__title {
+  margin: 0;
+  color: var(--ui-ink);
+  font: var(--ui-display-weight) clamp(var(--ui-text-5), 4vw, var(--ui-text-6)) / 1.1 var(--ui-font-heading);
+  letter-spacing: var(--ui-display-tracking);
+  text-transform: var(--ui-display-case);
+  text-wrap: balance;
+}
+.uipack-section[data-level="3"] > .uipack-section__head .uipack-section__title {
+  font-size: var(--ui-text-5);
+  line-height: 1.2;
+}
+.uipack-section[data-level="4"] > .uipack-section__head .uipack-section__title {
+  font-size: var(--ui-text-4);
+  line-height: 1.3;
+}
+.uipack-section[data-level="3"] > .uipack-section__head,
+.uipack-section[data-level="4"] > .uipack-section__head {
+  margin-block-end: var(--ui-space-4);
+}
+.uipack-section__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  margin: 0 0 var(--ui-space-3);
+  color: var(--ui-ink-2);
+  font: var(--ui-label-weight) var(--ui-text-1) / 1.3 var(--ui-font-label);
+  letter-spacing: var(--ui-label-tracking);
+  text-transform: var(--ui-label-case);
+}
+.uipack-section__eyebrow::before {
+  content: "";
+  flex: none;
+  width: var(--ui-marker-size);
+  height: var(--ui-marker-size);
+  border-radius: var(--ui-marker-shape);
+  background: var(--ui-marker-color);
+}
+.uipack-section__note {
+  max-width: 56ch;
+  color: var(--ui-ink-2);
+  font: 400 var(--ui-text-3) / 1.6 var(--ui-font-text);
+  text-wrap: pretty;
+}
+.uipack-section__note > :first-child {
+  margin-block-start: 0;
+}
+.uipack-section__note > :last-child {
+  margin-block-end: 0;
+}
+@container uipack-section (min-width: 48rem) {
+  .uipack-section__row[data-note] {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: end;
+  }
+}
+
+/* ==================== Stat tiles ==================== */
+.uipack-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius);
+  background: var(--ui-surface);
+  color: var(--ui-ink);
+  font: 400 var(--ui-text-2) / 1.4 var(--ui-font-text);
+}
+.uipack-stats__tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+  min-width: 0;
+  padding: var(--ui-space-4);
+  container-type: inline-size;
+  /* Rules between tiles, however they wrap: each draws its right and lower one, and the box cuts the outer ones off. */
+  box-shadow:
+    1px 0 var(--ui-line),
+    0 1px var(--ui-line);
+}
+.uipack-stats dt {
+  margin: 0;
+  color: var(--ui-ink-2);
+}
+.uipack-stats dd {
+  margin: 0;
+}
+.uipack-stats__value {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+  font: var(--ui-display-weight) var(--ui-text-5) / 1.2 var(--ui-font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--ui-display-tracking);
+}
+.uipack-stats__value .uipack-spark {
+  flex: 0 1 72px;
+  min-width: 0;
+  overflow: visible;
+}
+/* A number never breaks. In a narrow tile the trend goes under it, in every tile alike. */
+.uipack-stats__value > span {
+  white-space: nowrap;
+}
+@container (max-width: 11.5rem) {
+  .uipack-stats__value {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .uipack-stats__value .uipack-spark {
+    flex: none;
+  }
+}
+.uipack-stats .uipack-spark__line {
+  stroke: currentColor;
+}
+.uipack-stats .uipack-spark__dot {
+  fill: currentColor;
+}
+.uipack-stats__delta,
+.uipack-stats .uipack-spark {
+  color: var(--ui-ink-2);
+}
+.uipack-stats__tile[data-tone="pos"] :is(.uipack-stats__delta, .uipack-spark) {
+  color: var(--ui-data-pos);
+}
+.uipack-stats__tile[data-tone="neg"] :is(.uipack-stats__delta, .uipack-spark) {
+  color: var(--ui-data-neg-ink);
+}
+.uipack-stats__delta {
+  font-variant-numeric: tabular-nums;
+}
+.uipack-stats__delta[data-direction]::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 7px;
+  margin-inline-end: 6px;
+  background: currentColor;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.uipack-stats__delta[data-direction="down"]::before {
+  rotate: 180deg;
+}
+
+/* ==================== Code block ==================== */
+.uipack-code {
+  min-width: 0;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius);
+  background: var(--ui-surface);
+  color: var(--ui-ink);
+}
+.uipack-code__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+  min-height: 40px;
+  padding-inline: var(--ui-space-4) var(--ui-space-1);
+  border-block-end: 1px solid var(--ui-line-soft);
+  color: var(--ui-ink-2);
+  font: 400 var(--ui-text-1) / 1.3 var(--ui-font-label);
+}
+.uipack-code__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.uipack-code__copy {
+  flex: none;
+  min-width: 5.5em;
+  min-height: 32px;
+  margin: 0;
+  padding: 0 var(--ui-space-3);
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  color: var(--ui-ink);
+  font: 500 var(--ui-text-1) / 1.2 var(--ui-font-text);
+  text-align: end;
+  cursor: pointer;
+}
+.uipack-code__copy:active {
+  transform: var(--ui-press);
+}
+.uipack-code__copy[data-state="failed"] {
+  color: var(--ui-alert);
+}
+@media (hover: hover) {
+  .uipack-code__copy:hover {
+    background: color-mix(in srgb, var(--ui-ink) 8%, transparent);
+  }
+}
+.uipack-code__scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.uipack-code .uipack-code__scroll:focus-visible {
+  outline-offset: -2px;
+}
+.uipack-code pre {
+  width: max-content;
+  min-width: 100%;
+  margin: 0;
+  padding: var(--ui-space-4);
+  border: 0;
+  /* A highlighter's own ground, set inline, would cover the frame's. */
+  background: transparent !important;
+  color: inherit;
+  font: 400 calc(var(--ui-text-2) * 0.93) / 1.65 var(--ui-font-label);
+  tab-size: 2;
+  white-space: pre;
+}
+.uipack-code code {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+/* ==================== Theme toggle ==================== */
+.uipack-themetoggle {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  color: var(--ui-ink-2);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--ui-dur-quick) var(--ui-ease-settle),
+    color var(--ui-dur-quick) var(--ui-ease-settle);
+}
+.uipack-themetoggle:active {
+  color: var(--ui-ink);
+  transform: var(--ui-press);
+}
+.uipack-themetoggle:disabled {
+  color: var(--ui-ink-disabled);
+  cursor: not-allowed;
+}
+@media (hover: hover) {
+  .uipack-themetoggle:not(:disabled):hover {
+    background: color-mix(in srgb, var(--ui-ink) 8%, transparent);
+    color: var(--ui-ink);
+  }
+}
+.uipack-themetoggle svg {
+  display: block;
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* The icon is the theme a press gives. light-dark() reads the colour scheme, so it is right before any script runs. */
+.uipack-themetoggle__moon {
+  stroke: light-dark(currentColor, transparent);
+}
+.uipack-themetoggle__sun {
+  stroke: light-dark(transparent, currentColor);
+}
+/* It turns in after a press. Two names for one movement, so each change plays it again. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-theme-changed][data-theme="dark"] .uipack-themetoggle svg {
+    animation: uipack-theme-to-dark var(--ui-dur-base) var(--ui-ease-settle);
+  }
+  [data-theme-changed][data-theme="light"] .uipack-themetoggle svg {
+    animation: uipack-theme-to-light var(--ui-dur-base) var(--ui-ease-settle);
+  }
+}
+@keyframes uipack-theme-to-dark {
+  from {
+    transform: rotate(-50deg) scale(0.8);
+  }
+}
+@keyframes uipack-theme-to-light {
+  from {
+    transform: rotate(-50deg) scale(0.8);
+  }
+}
+
+/* ==================== Command menu ==================== */
+.uipack-command-open {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--ui-space-2);
+  min-height: 36px;
+  margin: 0;
+  padding: 0 var(--ui-space-2) 0 var(--ui-space-3);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface);
+  color: var(--ui-ink-2);
+  font: 400 var(--ui-text-2) / 1.2 var(--ui-font-text);
+  cursor: pointer;
+  transition:
+    border-color var(--ui-dur-quick) var(--ui-ease-settle),
+    color var(--ui-dur-quick) var(--ui-ease-settle);
+}
+.uipack-command-open:active {
+  transform: var(--ui-press);
+}
+@media (hover: hover) {
+  .uipack-command-open:hover {
+    border-color: var(--ui-ink-3);
+    color: var(--ui-ink);
+  }
+}
+.uipack-command-open kbd {
+  margin-inline-start: var(--ui-space-4);
+  padding: 2px 6px;
+  border: 1px solid var(--ui-line-soft);
+  border-radius: var(--ui-radius-xs);
+  background: none;
+  color: inherit;
+  font: 400 var(--ui-text-1) / 1.3 var(--ui-font-label);
+}
+.uipack-command__glass {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+@media (max-width: 40rem) {
+  .uipack-command-open {
+    justify-content: center;
+    width: 44px;
+    padding: 0;
+  }
+  .uipack-command-open kbd {
+    display: none;
+  }
+  /* Still the button's name. */
+  .uipack-command-open__word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+.uipack-command {
+  --cm-top: 12vh;
+  position: fixed;
+  inset: 0;
+  width: min(40rem, calc(100vw - 32px));
+  max-width: none;
+  max-height: none;
+  margin: var(--cm-top) auto auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--ui-ink);
+  border-radius: min(var(--ui-radius), 12px);
+  background: var(--ui-surface-raised);
+  box-shadow: var(--ui-shadow-3), var(--ui-edge);
+  color: var(--ui-ink);
+  font: 400 var(--ui-text-2) / 1.4 var(--ui-font-text);
+}
+.uipack-command::backdrop {
+  background: color-mix(in srgb, var(--ui-band-fill) 52%, transparent);
+}
+.uipack-command [cmdk-root] {
+  display: flex;
+  flex-direction: column;
+  max-height: min(34rem, calc(var(--uipack-command-height, 100dvh) - var(--cm-top) - 24px));
+  outline: none;
+}
+.uipack-command__field,
+.uipack-command__wait {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--ui-space-3);
+  min-height: 56px;
+  padding-inline: var(--ui-space-4) var(--ui-space-2);
+}
+.uipack-command__field {
+  border-block-end: 1px solid var(--ui-ink);
+  color: var(--ui-ink-2);
+}
+.uipack-command__wait p {
+  flex: 1;
+  margin: 0;
+  color: var(--ui-ink-2);
+}
+.uipack-command [cmdk-input] {
+  flex: 1;
+  min-width: 0;
+  height: 54px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ui-ink);
+  /* 16px: iOS zooms into a smaller field. */
+  font: 400 max(16px, var(--ui-text-3)) / 1.3 var(--ui-font-text);
+}
+.uipack-command [cmdk-input]::placeholder {
+  color: var(--ui-ink-3);
+  opacity: 1;
+}
+.uipack-command__close {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 var(--ui-space-2);
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  color: var(--ui-ink-2);
+  font: 500 var(--ui-text-2) / 1.2 var(--ui-font-text);
+  cursor: pointer;
+}
+.uipack-command__close:active {
+  transform: var(--ui-press);
+}
+@media (hover: hover) {
+  .uipack-command__close:hover {
+    color: var(--ui-ink);
+  }
+}
+.uipack-command [cmdk-list] {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--ui-space-2);
+  scroll-padding: var(--ui-space-2);
+}
+.uipack-command [cmdk-group-heading] {
+  padding: var(--ui-space-3) var(--ui-space-3) var(--ui-space-1);
+  color: var(--ui-ink-2);
+  font: var(--ui-label-weight) var(--ui-text-1) / 1.3 var(--ui-font-label);
+  letter-spacing: var(--ui-label-tracking);
+  text-transform: var(--ui-label-case);
+}
+.uipack-command [cmdk-group][hidden] {
+  display: none;
+}
+.uipack-command [cmdk-item] {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ui-space-1) var(--ui-space-4);
+  padding: 10px var(--ui-space-3);
+  border-radius: var(--ui-radius-xs);
+  cursor: pointer;
+}
+/* The chosen row: a tint, and the menu's one amber mark at its edge. */
+.uipack-command [cmdk-item][data-selected="true"] {
+  background: var(--ui-surface-2);
+  box-shadow: inset 2px 0 var(--ui-accent-fill);
+}
+.uipack-command [cmdk-item]:active {
+  background: color-mix(in srgb, var(--ui-ink) 14%, var(--ui-surface-raised));
+}
+.uipack-command [cmdk-item][data-disabled="true"] {
+  color: var(--ui-ink-disabled);
+  cursor: not-allowed;
+}
+.uipack-command__label {
+  flex: none;
+  max-width: 100%;
+  font-weight: 500;
+}
+.uipack-command__hint {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ui-ink-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.uipack-command [cmdk-empty] {
+  padding: var(--ui-space-5) var(--ui-space-3);
+  color: var(--ui-ink-2);
+}
+.uipack-command__keys {
+  display: flex;
+  flex: none;
+  gap: var(--ui-space-5);
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border-block-start: 1px solid var(--ui-line-soft);
+  color: var(--ui-ink-2);
+  font: 400 var(--ui-text-1) / 1.3 var(--ui-font-label);
+}
+.uipack-command__keys kbd {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ui-ink);
+  font: inherit;
+}
+@media (max-width: 40rem) {
+  .uipack-command {
+    --cm-top: 12px;
+    width: calc(100vw - 24px);
+  }
+  .uipack-command [cmdk-item] {
+    flex-direction: column;
+  }
+  .uipack-command__hint {
+    max-width: 100%;
+  }
+}
+@media (hover: none) {
+  .uipack-command__keys {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .uipack-command[open] {
+    animation: uipack-command-in var(--ui-dur-quick) var(--ui-ease-settle);
+  }
+}
+@keyframes uipack-command-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@media (max-width: 40rem) {
+  .uipack-siteset__site,
+  .uipack-siteset__by a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+/* ==================== Touch ==================== */
+@media (pointer: coarse) {
+  .uipack-themetoggle {
+    width: 44px;
+    height: 44px;
+  }
+  .uipack-command-open,
+  .uipack-code__copy {
+    min-height: 44px;
+  }
+  .uipack-command [cmdk-item] {
+    min-height: 44px;
+  }
+  .uipack-siteset__site,
+  .uipack-siteset__by a {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .uipack-themetoggle,
+  .uipack-command-open,
+  .uipack-siteheader__nav a,
+  .uipack-siteheader__nav a::after,
+  a.uipack-titleblock__sheet .uipack-titleblock__box {
+    transition: none;
+  }
+}

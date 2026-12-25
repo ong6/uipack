@@ -1,0 +1,1419 @@
+/* uipack/article.css — article parts, Technical style: NoteCard, NoteCluster,
+   LayerHead, TermList, Callout, ChangeNote, LinkList, Sorter and StepSlider.
+   They draw in the SVG figures' language: node boxes (raised fill, 1.25px
+   edge at 70% ink, the style's radius), uppercase labels at 80% ink, dashed group
+   boxes, 8px square markers, and accent edge plus accent title for emphasis,
+   hover and focus.
+
+   Every rule is scoped under one of the nine root classes. Colours come from
+   the shared --uipack-* properties: a host that sets them on any ancestor
+   wins; unset ones fall back to the page's roles. Light or dark is the page's:
+   the parts follow the nearest color-scheme and set none of their own. The
+   class contract is in docs/article.md. */
+.uipack-notecard,
+.uipack-cluster,
+.uipack-layerhead,
+.uipack-terms,
+.uipack-callout,
+.uipack-change,
+.uipack-links,
+.uipack-sorter,
+.uipack-stepslider {
+  --ua-fg: var(--uipack-fg, var(--ui-ink));
+  --ua-raised: var(--uipack-surface-raised, var(--ui-surface-2));
+  --ua-accent: var(--uipack-accent, var(--ui-accent));
+  /* The accent as text: inside a figure --uipack-accent is the 3:1 stroke accent, for edges and
+     markers only. A host that sets one accent gets it for both. */
+  --ua-accent-ink: var(--uipack-accent-ink, var(--uipack-accent, var(--ui-accent-ink)));
+  --ua-sans: var(--uipack-sans, var(--ui-font-text));
+  --ua-mono: var(--uipack-mono, var(--ui-font-label));
+  /* Uppercase labels: mono by default, like the diagrams; a host may map them to sans. */
+  --ua-label-font: var(--uipack-label-font, var(--ua-mono));
+  --ua-radius: var(--uipack-radius, var(--ui-radius));
+  /* Space above and below each block in running prose, and between parts
+     that follow each other (TermList, ChangeNote, Callout, LinkList). */
+  --ua-gap: var(--uipack-article-gap, 1.5rem);
+  --ua-step: var(--uipack-article-step, 0.9rem);
+
+  /* Ink steps, derived once, as the diagrams draw them. */
+  --ua-edge: color-mix(in srgb, var(--ua-fg) 70%, transparent); /* node edge */
+  --ua-sub: color-mix(in srgb, var(--ua-fg) 75%, transparent); /* sub-label */
+  --ua-label: color-mix(in srgb, var(--ua-fg) 80%, transparent); /* uppercase label */
+  --ua-group: color-mix(in srgb, var(--ua-fg) 50%, transparent); /* dashed group edge, 3:1 */
+  --ua-hair: color-mix(in srgb, var(--ua-fg) 22%, transparent); /* hairline rules */
+}
+
+.uipack-notecard,
+.uipack-cluster,
+.uipack-layerhead,
+.uipack-terms,
+.uipack-callout,
+.uipack-change,
+.uipack-links,
+.uipack-sorter,
+.uipack-stepslider,
+:is(
+    .uipack-notecard,
+    .uipack-cluster,
+    .uipack-layerhead,
+    .uipack-terms,
+    .uipack-callout,
+    .uipack-change,
+    .uipack-links,
+    .uipack-sorter,
+    .uipack-stepslider
+  )
+  *,
+:is(
+    .uipack-notecard,
+    .uipack-cluster,
+    .uipack-layerhead,
+    .uipack-terms,
+    .uipack-callout,
+    .uipack-change,
+    .uipack-links,
+    .uipack-sorter,
+    .uipack-stepslider
+  )
+  ::before,
+:is(
+    .uipack-notecard,
+    .uipack-cluster,
+    .uipack-layerhead,
+    .uipack-terms,
+    .uipack-callout,
+    .uipack-change,
+    .uipack-links,
+    .uipack-sorter,
+    .uipack-stepslider
+  )
+  ::after {
+  box-sizing: border-box;
+}
+
+/* Host prose rules (.prose p, .prose ul, .prose li, .prose a) must not reach
+   the parts' own elements, whichever stylesheet loads last: every rule below
+   names two classes, which outranks a class plus a tag. Content passed in as
+   children (links, emphasis, code) keeps the host's styling on purpose. */
+.uipack-cluster .uipack-cluster__head,
+.uipack-cluster .uipack-cluster__note,
+.uipack-cluster .uipack-cluster__grid,
+.uipack-cluster .uipack-cluster__item,
+.uipack-layerhead .uipack-layerhead__where,
+.uipack-layerhead .uipack-layerhead__metric,
+.uipack-terms .uipack-terms__label,
+.uipack-terms .uipack-terms__list,
+.uipack-terms .uipack-terms__term,
+.uipack-callout .uipack-callout__label,
+.uipack-change .uipack-change__label,
+.uipack-links .uipack-links__label,
+.uipack-links .uipack-links__list,
+.uipack-links .uipack-links__item,
+.uipack-sorter .uipack-sorter__label,
+.uipack-sorter .uipack-sorter__note,
+.uipack-sorter .uipack-sorter__bins,
+.uipack-sorter .uipack-sorter__bin,
+.uipack-sorter .uipack-sorter__answer-head,
+.uipack-stepslider .uipack-stepslider__label,
+.uipack-stepslider .uipack-stepslider__note,
+.uipack-stepslider .uipack-stepslider__track-label,
+.uipack-stepslider .uipack-stepslider__panel-head,
+.uipack-stepslider .uipack-stepslider__rows,
+.uipack-stepslider .uipack-stepslider__row-label,
+.uipack-stepslider .uipack-stepslider__row-text {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  list-style: none;
+  text-indent: 0;
+}
+.uipack-cluster .uipack-cluster__item::before,
+.uipack-cluster .uipack-cluster__item::marker,
+.uipack-terms .uipack-terms__term::before,
+.uipack-terms .uipack-terms__term::marker,
+.uipack-links .uipack-links__item::before,
+.uipack-links .uipack-links__item::marker,
+.uipack-sorter .uipack-sorter__bin::before,
+.uipack-sorter .uipack-sorter__bin::marker {
+  content: none;
+}
+
+/* Uppercase labels, as the diagrams set them. */
+.uipack-notecard .uipack-notecard__kicker,
+.uipack-notecard .uipack-notecard__status,
+.uipack-cluster .uipack-cluster__label,
+.uipack-layerhead .uipack-layerhead__zone,
+.uipack-layerhead .uipack-layerhead__map,
+.uipack-terms .uipack-terms__label,
+.uipack-callout .uipack-callout__label,
+.uipack-change .uipack-change__label,
+.uipack-links .uipack-links__label,
+.uipack-sorter .uipack-sorter__label,
+.uipack-sorter .uipack-sorter__answer-bin,
+.uipack-stepslider .uipack-stepslider__label,
+.uipack-stepslider .uipack-stepslider__row-label,
+.uipack-stepslider .uipack-stepslider__panel-mark {
+  font: 400 var(--ui-text-1)/16px var(--ua-label-font);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ua-label);
+}
+
+/* 8px square markers, like the diagrams' packets. */
+.uipack-layerhead .uipack-layerhead__index::before,
+.uipack-callout.uipack-callout--selftest .uipack-callout__label::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--ui-radius-xs);
+  background: var(--ua-accent);
+}
+
+.uipack-layerhead .uipack-layerhead__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ==================== NoteCard ==================== */
+.uipack-notecard.uipack-notecard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  min-height: 44px;
+  margin: var(--ua-gap) 0;
+  padding: 14px 16px 12px;
+  color: var(--ua-fg);
+  background: var(--ua-raised);
+  border: 1.25px solid var(--ua-edge);
+  border-radius: var(--ua-radius);
+  font: 400 var(--ui-text-2)/1.45 var(--ua-sans);
+  letter-spacing: normal;
+  text-align: left;
+  text-decoration: none;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+}
+.uipack-notecard.uipack-notecard--planned {
+  border-style: dashed;
+}
+.uipack-notecard .uipack-notecard__kicker,
+.uipack-notecard .uipack-notecard__title,
+.uipack-notecard .uipack-notecard__desc,
+.uipack-notecard .uipack-notecard__meta {
+  display: block;
+  margin: 0;
+}
+.uipack-notecard .uipack-notecard__title {
+  font: 600 var(--ui-text-3)/1.35 var(--ua-sans);
+  letter-spacing: -0.005em;
+  color: var(--ua-fg);
+  text-wrap: balance;
+}
+/* Three lines on screen; the rest stays in the DOM, so in the link's name. */
+.uipack-notecard .uipack-notecard__desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  font: 400 var(--ui-text-2)/1.5 var(--ua-sans);
+  color: var(--ua-sub);
+}
+.uipack-notecard .uipack-notecard__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-1) var(--ui-space-2);
+  margin-top: auto;
+  padding-top: var(--ui-space-1);
+  font: 400 var(--ui-text-1)/16px var(--ua-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ua-sub);
+}
+.uipack-notecard .uipack-notecard__date + .uipack-notecard__time::before {
+  content: "·";
+  content: "·" / "";
+  margin-right: var(--ui-space-2);
+}
+.uipack-notecard .uipack-notecard__go {
+  margin-left: auto;
+  font: 400 var(--ui-text-3)/16px var(--ua-sans);
+  color: var(--ua-fg);
+}
+@media (hover: hover) {
+  a.uipack-notecard.uipack-notecard:hover {
+    border-color: var(--ua-accent);
+  }
+  a.uipack-notecard.uipack-notecard:hover .uipack-notecard__title,
+  a.uipack-notecard.uipack-notecard:hover .uipack-notecard__go {
+    color: var(--ua-accent-ink);
+  }
+}
+a.uipack-notecard.uipack-notecard:focus-visible {
+  border-color: var(--ua-accent);
+  outline: 2px solid var(--ua-accent);
+  outline-offset: 2px;
+}
+a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__title,
+a.uipack-notecard.uipack-notecard:focus-visible .uipack-notecard__go {
+  color: var(--ua-accent-ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  a.uipack-notecard.uipack-notecard {
+    transition:
+      border-color var(--ui-dur-quick) var(--ui-ease-settle),
+      transform var(--ui-dur-quick) var(--ui-ease-settle);
+  }
+  a.uipack-notecard .uipack-notecard__title,
+  a.uipack-notecard .uipack-notecard__go {
+    transition:
+      color var(--ui-dur-quick) var(--ui-ease-settle),
+      transform var(--ui-dur-quick) var(--ui-ease-settle);
+  }
+  @media (hover: hover) {
+    a.uipack-notecard.uipack-notecard:hover .uipack-notecard__go {
+      transform: translateX(3px);
+    }
+  }
+}
+
+/* Pressed: the style's one press, on whatever is a link card or a button. */
+a.uipack-notecard.uipack-notecard:active,
+.uipack-links .uipack-links__link:active,
+.uipack-layerhead .uipack-layerhead__map:active,
+.uipack-sorter .uipack-sorter__item:active {
+  transform: var(--ui-press);
+}
+
+/* ==================== NoteCluster ==================== */
+/* A dashed group box; its grid answers to the box's own width (1 column,
+   2 from 560px, 3 from 860px, measured on the outside of the box). */
+.uipack-cluster.uipack-cluster {
+  container: uipack-cluster / inline-size;
+  display: block;
+  margin: var(--ua-gap) 0;
+  padding: var(--ui-space-3) var(--ui-space-4) var(--ui-space-4);
+  color: var(--ua-fg);
+  background: none;
+  border: 1.25px dashed var(--ua-group);
+  border-radius: var(--ui-radius);
+  font: 400 var(--ui-text-2)/1.45 var(--ua-sans);
+  letter-spacing: normal;
+  text-align: left;
+  overflow-wrap: break-word;
+}
+/* `wide` breaks out of the text column to the room around it: up to 56rem, 1.25rem clear of each
+   edge, centred on the column. The room is the nearest container, so a page opts in with
+   `container-type: inline-size` on the area its text column is centred in. The query below matches
+   only inside one. With no container a wide part keeps to its column, because the viewport says
+   nothing about a column beside a sidebar. The Sorter and the StepSlider do the same. */
+.uipack-cluster.uipack-cluster--wide {
+  --ua-wide: var(--uipack-article-wide, 100%);
+  width: var(--ua-wide);
+  max-width: none;
+  margin-left: calc(50% - var(--ua-wide) / 2);
+}
+@container (min-width: 1px) {
+  .uipack-cluster.uipack-cluster--wide {
+    --ua-wide: var(--uipack-article-wide, max(100%, min(56rem, calc(100cqi - 2.5rem))));
+  }
+}
+.uipack-cluster .uipack-cluster__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin-bottom: 12px;
+}
+.uipack-cluster .uipack-cluster__count {
+  font: 400 var(--ui-text-1)/16px var(--ua-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ua-label);
+}
+.uipack-cluster .uipack-cluster__note {
+  margin: -6px 0 12px;
+  font: 400 var(--ui-text-2)/1.5 var(--ua-sans);
+  color: var(--ua-sub);
+}
+.uipack-cluster .uipack-cluster__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ui-space-3);
+}
+/* Cards in a row share the row's height. */
+.uipack-cluster .uipack-cluster__item {
+  display: flex;
+  min-width: 0;
+}
+.uipack-cluster .uipack-cluster__item > .uipack-notecard {
+  flex: 1 1 auto;
+  margin: 0;
+}
+/* Content-box thresholds: 525 + 16 + 16 + 2.5 ≈ 560, 825 + 34.5 ≈ 860. */
+@container uipack-cluster (min-width: 525px) {
+  .uipack-cluster .uipack-cluster__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container uipack-cluster (min-width: 825px) {
+  .uipack-cluster .uipack-cluster__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ==================== LayerHead ==================== */
+.uipack-layerhead.uipack-layerhead {
+  container: uipack-layerhead / inline-size;
+  display: block;
+  margin: calc(var(--ua-gap) + 1rem) 0 0;
+  padding: 0;
+  color: var(--ua-fg);
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--ua-hair);
+  font: 400 var(--ui-text-1)/16px var(--ua-sans);
+  letter-spacing: normal;
+  text-align: left;
+  overflow-wrap: break-word;
+}
+/* The heading right after the strip sits close under it. */
+.uipack-layerhead.uipack-layerhead + :is(h1, h2, h3, h4, h5, h6) {
+  margin-top: var(--ui-space-1);
+}
+/* Narrow: index and zone with the map link, the metric on its own line. */
+.uipack-layerhead .uipack-layerhead__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "where map"
+    "metric metric";
+  align-items: center;
+}
+.uipack-layerhead .uipack-layerhead__where {
+  grid-area: where;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-1) var(--ui-space-3);
+  min-height: 44px;
+}
+.uipack-layerhead .uipack-layerhead__index {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  font: 600 var(--ui-text-2)/16px var(--ua-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ua-fg);
+}
+.uipack-layerhead .uipack-layerhead__metric {
+  grid-area: metric;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px var(--ui-space-2);
+  padding-bottom: var(--ui-space-2);
+}
+.uipack-layerhead .uipack-layerhead__value {
+  font: 600 var(--ui-text-2)/16px var(--ua-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ua-fg);
+}
+/* Sentence case, not tracked: units and counts ("TB/s", "32k") keep their case. */
+.uipack-layerhead .uipack-layerhead__label {
+  font: 400 var(--ui-text-2)/16px var(--ua-sans);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ua-sub);
+}
+.uipack-layerhead .uipack-layerhead__map {
+  grid-area: map;
+  display: block;
+  min-width: 44px;
+  margin: 0 -6px 0 10px;
+  padding: 0 6px;
+  border-radius: var(--ui-radius-xs);
+  line-height: 44px;
+  text-align: center;
+  color: var(--ua-label);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+/* The arrow is drawn, not text: no underline, and not read aloud. */
+.uipack-layerhead .uipack-layerhead__map::before {
+  content: "↑";
+  content: "↑" / "";
+  display: inline-block;
+  margin-right: var(--ui-space-1);
+}
+@media (hover: hover) {
+  .uipack-layerhead .uipack-layerhead__map:hover {
+    color: var(--ua-accent-ink);
+  }
+}
+.uipack-layerhead .uipack-layerhead__map:focus-visible {
+  color: var(--ua-accent-ink);
+  outline: 2px solid var(--ua-accent);
+  outline-offset: -2px;
+}
+/* One line from 560px: where, then the metric pushed right, then the map link. */
+@container uipack-layerhead (min-width: 560px) {
+  .uipack-layerhead .uipack-layerhead__row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "where metric map";
+  }
+  .uipack-layerhead .uipack-layerhead__metric {
+    justify-content: flex-end;
+    padding: var(--ui-space-1) 0 var(--ui-space-1) var(--ui-space-4);
+    text-align: right;
+  }
+}
+
+/* ==================== TermList ==================== */
+/* A plain inline list, not chips: the terms are not controls. */
+.uipack-terms.uipack-terms {
+  display: block;
+  margin: var(--ua-gap) 0;
+  padding: 0;
+  color: var(--ua-fg);
+  font: 400 var(--ui-text-3)/1.6 var(--ua-sans);
+  letter-spacing: normal;
+  text-align: left;
+  overflow-wrap: break-word;
+}
+.uipack-terms .uipack-terms__label {
+  margin-bottom: var(--ui-space-1);
+}
+/* Each term is an atomic box, so a line breaks between terms and a term moves
+   whole to the next line (a split term reads as two). Only a term longer than
+   the whole line wraps, inside its own box. */
+.uipack-terms .uipack-terms__term {
+  display: inline-block;
+  max-width: 100%;
+  font: inherit;
+  color: var(--ua-fg);
+}
+/* A centred dot between terms, drawn in CSS and not read aloud. It sits before
+   every term but the first, in a 1.25em gutter the list pulls into its left
+   margin and clips: a term that starts a wrapped line hides its dot there, so no
+   line ends or starts on a dangling dot. */
+.uipack-terms .uipack-terms__list {
+  display: flex;
+  flex-wrap: wrap;
+  margin-left: -1.25em;
+  clip-path: inset(0 0 0 1.25em);
+}
+.uipack-terms .uipack-terms__term::before {
+  content: "·";
+  content: "·" / "";
+  display: inline-block;
+  width: 1.25em;
+  text-align: center;
+  color: var(--ua-sub);
+}
+
+/* ==================== Callout ==================== */
+/* Not a box: the filled, edged node box means "a link" (NoteCard). A 3px
+   accent rule marks a question to answer; ChangeNote's 1.25px ink rule
+   marks context. */
+.uipack-callout.uipack-callout {
+  display: block;
+  margin: var(--ua-gap) 0;
+  padding: 2px 0 2px var(--ui-space-4);
+  color: var(--ua-fg);
+  background: none;
+  border: 0;
+  border-left: 3px solid var(--ua-accent);
+  border-radius: 0;
+  font: 400 var(--ui-text-3)/1.5 var(--ua-sans);
+  letter-spacing: normal;
+  text-align: left;
+  overflow-wrap: break-word;
+}
+.uipack-callout.uipack-callout--note {
+  border-left-color: var(--ua-group);
+}
+.uipack-callout .uipack-callout__label {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  margin-bottom: var(--ui-space-1);
+}
+.uipack-callout.uipack-callout--note .uipack-callout__body {
+  font: 400 var(--ui-text-3)/1.5 var(--ua-sans);
+}
+/* A self-test is one question to answer before moving on. */
+.uipack-callout.uipack-callout--selftest .uipack-callout__body {
+  font: 600 var(--ui-text-3)/1.45 var(--ua-sans);
+  letter-spacing: -0.005em;
+}
+.uipack-callout .uipack-callout__body > :first-child,
+.uipack-change .uipack-change__body > :first-child,
+.uipack-links .uipack-links__body > :first-child {
+  margin-top: 0;
+}
+.uipack-callout .uipack-callout__body > :last-child,
+.uipack-change .uipack-change__body > :last-child,
+.uipack-links .uipack-links__body > :last-child {
+  margin-bottom: 0;
+}
+
+/* ==================== ChangeNote ==================== */
+/* Quieter than a Callout: no fill, one 1.25px ink rule. The body keeps the
+   host's prose font, a step smaller and at 85% ink; links keep their colour. */
+.uipack-change.uipack-change {
+  display: block;
+  margin: var(--ua-gap) 0;
+  padding: 2px 0 2px var(--ui-space-4);
+  background: none;
+  border: 0;
+  border-left: 1.25px solid var(--ua-edge);
+  border-radius: 0;
+  text-align: left;
+}
+.uipack-change .uipack-change__label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin-bottom: var(--ui-space-1);
+}
+.uipack-change .uipack-change__body {
+  font-size: 0.94em;
+  color: color-mix(in srgb, var(--ua-fg) 85%, transparent);
+}
+.uipack-change .uipack-change__kicker {
+  font: 400 var(--ui-text-1)/16px var(--ua-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ua-sub);
+}
+
+/* ==================== LinkList ==================== */
+.uipack-links.uipack-links {
+  container: uipack-links / inline-size;
+  display: block;
+  margin: var(--ua-gap) 0;
+  padding: 0;
+  color: var(--ua-fg);
+  font: 400 var(--ui-text-3)/1.4 var(--ua-sans);
+  letter-spacing: normal;
+  text-align: left;
+  overflow-wrap: break-word;
+}
+.uipack-links .uipack-links__label {
+  margin-bottom: 6px;
+}
+.uipack-links .uipack-links__list {
+  border-top: 1px solid var(--ua-hair);
+}
+.uipack-links .uipack-links__item {
+  border-bottom: 1px solid var(--ua-hair);
+}
+.uipack-links .uipack-links__link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px var(--ui-space-4);
+  min-height: 44px;
+  padding: var(--ui-space-3) 0;
+  border-radius: var(--ui-radius-xs);
+  color: var(--ua-fg);
+  background: none;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.uipack-links .uipack-links__title {
+  text-wrap: balance;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--ua-group);
+}
+.uipack-links .uipack-links__domain {
+  font: 400 var(--ui-text-1)/16px var(--ua-mono);
+  color: var(--ua-sub);
+  text-align: right;
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  .uipack-links .uipack-links__link:hover .uipack-links__title {
+    color: var(--ua-accent-ink);
+    text-decoration-color: currentColor;
+  }
+}
+.uipack-links .uipack-links__link:focus-visible {
+  outline: 2px solid var(--ua-accent);
+  outline-offset: 2px;
+}
+.uipack-links .uipack-links__link:focus-visible .uipack-links__title {
+  color: var(--ua-accent-ink);
+  text-decoration-color: currentColor;
+}
+/* Narrow: the domain moves under the title instead of squeezing it. */
+@container uipack-links (max-width: 419px) {
+  .uipack-links .uipack-links__link {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .uipack-links .uipack-links__domain {
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+.uipack-links .uipack-links__body {
+  margin-top: 10px;
+}
+
+/* ==================== Sorter ==================== */
+/* A radio group of items beside the bins they belong in. Choosing an item
+   marks its bin (accent edge, filled marker) and shows its answer: the bin's
+   name and why, in the host's prose font. The stylesheet keys the chosen
+   radio to its answer and bin by position (data-n 1–9, data-bin 1–5), with
+   :has(). Without :has() the radios stay native, no bin is marked, and every
+   answer shows, each naming its item and bin. Two columns from 560px of
+   sorter width (items | bins and answer); stacked below. No fill: the filled
+   node box means a link. */
+.uipack-sorter.uipack-sorter {
+  container: uipack-sorter / inline-size;
+  display: block;
+  margin: var(--ua-gap) 0;
+  padding: 0;
+  color: var(--ua-fg);
+  background: none;
+  border: 0;
+  letter-spacing: normal;
+  text-align: left;
+  overflow-wrap: break-word;
+}
+.uipack-sorter.uipack-sorter--wide {
+  --ua-wide: var(--uipack-article-wide, 100%);
+  width: var(--ua-wide);
+  max-width: none;
+  margin-left: calc(50% - var(--ua-wide) / 2);
+}
+@container (min-width: 1px) {
+  .uipack-sorter.uipack-sorter--wide {
+    --ua-wide: var(--uipack-article-wide, max(100%, min(56rem, calc(100cqi - 2.5rem))));
+  }
+}
+.uipack-sorter .uipack-sorter__label {
+  margin-bottom: var(--ui-space-1);
+}
+.uipack-sorter .uipack-sorter__note {
+  font: 400 var(--ui-text-2)/1.5 var(--ua-sans);
+  color: var(--ua-sub);
+}
+.uipack-sorter .uipack-sorter__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ui-space-4);
+  margin-top: 10px;
+}
+@container uipack-sorter (min-width: 560px) {
+  .uipack-sorter .uipack-sorter__grid {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: var(--ui-space-5);
+  }
+}
+
+/* Items: rows between hairlines, each a 44px label around its radio. */
+.uipack-sorter .uipack-sorter__items {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-top: 1px solid var(--ua-hair);
+}
+.uipack-sorter .uipack-sorter__item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--ua-hair);
+  border-radius: var(--ui-radius-xs);
+  font: 400 var(--ui-text-3)/1.35 var(--ua-sans);
+  color: var(--ua-fg);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Native until :has() takes over below: the fallback is a plain radio list. */
+.uipack-sorter .uipack-sorter__input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  accent-color: var(--ua-accent);
+}
+.uipack-sorter .uipack-sorter__text {
+  min-width: 0;
+}
+
+.uipack-sorter .uipack-sorter__board {
+  min-width: 0;
+}
+/* Bins: edged, unfilled boxes; they wrap to as many columns as fit. */
+.uipack-sorter .uipack-sorter__bins {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: var(--ui-space-2);
+}
+/* Two or four bins sit in two columns at every width, so four never wrap 3 + 1. */
+.uipack-sorter .uipack-sorter__bins:is([data-bins="2"], [data-bins="4"]) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.uipack-sorter .uipack-sorter__bin {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1.25px solid var(--ua-hair);
+  border-radius: var(--ua-radius);
+}
+.uipack-sorter .uipack-sorter__bin-label {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ui-space-2);
+  font: 600 var(--ui-text-2)/1.3 var(--ua-sans);
+  color: var(--ua-fg);
+}
+.uipack-sorter .uipack-sorter__bin-note {
+  font: 400 var(--ui-text-2)/1.4 var(--ua-sans);
+  color: var(--ua-sub);
+}
+
+/* The answer: a 3px accent rule, the item and its bin, then why. */
+.uipack-sorter .uipack-sorter__answers {
+  margin-top: 14px;
+}
+.uipack-sorter .uipack-sorter__answer {
+  padding: 2px 0 2px var(--ui-space-4);
+  border-left: 3px solid var(--ua-accent);
+}
+.uipack-sorter .uipack-sorter__answer + .uipack-sorter__answer {
+  margin-top: 14px;
+}
+.uipack-sorter .uipack-sorter__answer-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px var(--ui-space-2);
+  margin-bottom: var(--ui-space-1);
+}
+.uipack-sorter .uipack-sorter__answer-item {
+  font: 600 var(--ui-text-2)/1.35 var(--ua-sans);
+  color: var(--ua-fg);
+}
+.uipack-sorter .uipack-sorter__answer-bin {
+  color: var(--ua-accent-ink);
+}
+.uipack-sorter .uipack-sorter__answer-bin::before {
+  content: "→";
+  content: "→" / "";
+  margin-right: 6px;
+  letter-spacing: 0;
+}
+/* The host's prose font, a step smaller, like ChangeNote's body. */
+.uipack-sorter .uipack-sorter__why {
+  font-size: 0.94em;
+  color: var(--ua-fg);
+}
+.uipack-sorter .uipack-sorter__why > :first-child {
+  margin-top: 0;
+}
+.uipack-sorter .uipack-sorter__why > :last-child {
+  margin-bottom: 0;
+}
+
+@supports selector(:has(*)) {
+  /* The radio stays in the label (focus never scrolls the page) but is drawn as a square marker:
+     hollow at rest, filled accent when chosen, so selection never rests on colour alone. */
+  .uipack-sorter .uipack-sorter__input {
+    position: absolute;
+    top: 50%;
+    left: 8px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .uipack-sorter .uipack-sorter__item::before,
+  .uipack-sorter .uipack-sorter__bin-label::before {
+    content: "";
+    flex: none;
+    width: 10px;
+    height: 10px;
+    /* Centred on the first line: (20.25px − 10px) / 2 for an item, (18.2px − 10px) / 2 for a bin. */
+    margin-top: 5px;
+    border: 1.25px solid var(--ua-edge);
+    border-radius: var(--ui-radius-xs);
+  }
+  .uipack-sorter .uipack-sorter__bin-label::before {
+    margin-top: 4px;
+    border-color: var(--ua-group);
+  }
+  .uipack-sorter .uipack-sorter__item:has(> .uipack-sorter__input:checked) {
+    font-weight: 600;
+  }
+  .uipack-sorter .uipack-sorter__item:has(> .uipack-sorter__input:checked)::before {
+    background: var(--ua-accent);
+    border-color: var(--ua-accent);
+  }
+  .uipack-sorter .uipack-sorter__item:has(> .uipack-sorter__input:focus-visible) {
+    outline: 2px solid var(--ua-accent);
+    outline-offset: -2px;
+  }
+  .uipack-sorter .uipack-sorter__item:has(> .uipack-sorter__input:focus-visible) .uipack-sorter__text {
+    color: var(--ua-accent-ink);
+  }
+
+  /* The chosen item's bin: an accent edge drawn twice as heavy, and a filled marker. */
+  .uipack-sorter:has(.uipack-sorter__input[data-bin="1"]:checked) .uipack-sorter__bin[data-bin="1"],
+  .uipack-sorter:has(.uipack-sorter__input[data-bin="2"]:checked) .uipack-sorter__bin[data-bin="2"],
+  .uipack-sorter:has(.uipack-sorter__input[data-bin="3"]:checked) .uipack-sorter__bin[data-bin="3"],
+  .uipack-sorter:has(.uipack-sorter__input[data-bin="4"]:checked) .uipack-sorter__bin[data-bin="4"],
+  .uipack-sorter:has(.uipack-sorter__input[data-bin="5"]:checked) .uipack-sorter__bin[data-bin="5"] {
+    border-color: var(--ua-accent);
+    box-shadow: inset 0 0 0 1px var(--ua-accent);
+  }
+  .uipack-sorter:has(.uipack-sorter__input[data-bin="1"]:checked) .uipack-sorter__bin[data-bin="1"] .uipack-sorter__bin-label,
+  .uipack-sorter:has(.uipack-sorter__input[data-bin="2"]:checked) .uipack-sorter__bin[data-bin="2"] .uipack-sorter__bin-label,
+  .uipack-sorter:has(.uipack-sorter__input[data-bin="3"]:checked) .uipack-sorter__bin[data-bin="3"] .uipack-sorter__bin-label,
+  .uipack-sorter:has(.uipack-sorter__input[data-bin="4"]:checked) .uipack-sorter__bin[data-bin="4"] .uipack-sorter__bin-label,
+  .uipack-sorter:has(.uipack-sorter__input[data-bin="5"]:checked) .uipack-sorter__bin[data-bin="5"] .uipack-sorter__bin-label {
+    color: var(--ua-accent-ink);
+  }
+  .uipack-sorter:has(.uipack-sorter__input[data-bin="1"]:checked)
+    .uipack-sorter__bin[data-bin="1"]
+    .uipack-sorter__bin-label::before,
+  .uipack-sorter:has(.uipack-sorter__input[data-bin="2"]:checked)
+    .uipack-sorter__bin[data-bin="2"]
+    .uipack-sorter__bin-label::before,
+  .uipack-sorter:has(.uipack-sorter__input[data-bin="3"]:checked)
+    .uipack-sorter__bin[data-bin="3"]
+    .uipack-sorter__bin-label::before,
+  .uipack-sorter:has(.uipack-sorter__input[data-bin="4"]:checked)
+    .uipack-sorter__bin[data-bin="4"]
+    .uipack-sorter__bin-label::before,
+  .uipack-sorter:has(.uipack-sorter__input[data-bin="5"]:checked)
+    .uipack-sorter__bin[data-bin="5"]
+    .uipack-sorter__bin-label::before {
+    background: var(--ua-accent);
+    border-color: var(--ua-accent);
+  }
+
+  /* One answer at a time, all in one grid cell, so the box keeps the tallest answer's height
+     and the page below never jumps. */
+  .uipack-sorter .uipack-sorter__answers {
+    display: grid;
+  }
+  .uipack-sorter .uipack-sorter__answer {
+    grid-area: 1 / 1;
+    align-self: start;
+    visibility: hidden;
+    opacity: 0;
+  }
+  .uipack-sorter .uipack-sorter__answer + .uipack-sorter__answer {
+    margin-top: 0;
+  }
+  .uipack-sorter:has(.uipack-sorter__input[data-n="1"]:checked) .uipack-sorter__answer[data-n="1"],
+  .uipack-sorter:has(.uipack-sorter__input[data-n="2"]:checked) .uipack-sorter__answer[data-n="2"],
+  .uipack-sorter:has(.uipack-sorter__input[data-n="3"]:checked) .uipack-sorter__answer[data-n="3"],
+  .uipack-sorter:has(.uipack-sorter__input[data-n="4"]:checked) .uipack-sorter__answer[data-n="4"],
+  .uipack-sorter:has(.uipack-sorter__input[data-n="5"]:checked) .uipack-sorter__answer[data-n="5"],
+  .uipack-sorter:has(.uipack-sorter__input[data-n="6"]:checked) .uipack-sorter__answer[data-n="6"],
+  .uipack-sorter:has(.uipack-sorter__input[data-n="7"]:checked) .uipack-sorter__answer[data-n="7"],
+  .uipack-sorter:has(.uipack-sorter__input[data-n="8"]:checked) .uipack-sorter__answer[data-n="8"],
+  .uipack-sorter:has(.uipack-sorter__input[data-n="9"]:checked) .uipack-sorter__answer[data-n="9"] {
+    visibility: visible;
+    opacity: 1;
+  }
+}
+
+@media (hover: hover) {
+  .uipack-sorter .uipack-sorter__item:hover .uipack-sorter__text {
+    color: var(--ua-accent-ink);
+  }
+  .uipack-sorter .uipack-sorter__item:hover::before {
+    border-color: var(--ua-accent);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .uipack-sorter .uipack-sorter__text,
+  .uipack-sorter .uipack-sorter__item::before,
+  .uipack-sorter .uipack-sorter__bin,
+  .uipack-sorter .uipack-sorter__bin-label,
+  .uipack-sorter .uipack-sorter__bin-label::before {
+    transition:
+      color var(--ui-dur-quick) var(--ui-ease-settle),
+      background-color var(--ui-dur-quick) var(--ui-ease-settle),
+      border-color var(--ui-dur-quick) var(--ui-ease-settle),
+      box-shadow var(--ui-dur-quick) var(--ui-ease-settle);
+  }
+  .uipack-sorter .uipack-sorter__answer {
+    transition:
+      opacity var(--ui-dur-quick) var(--ui-ease-settle),
+      visibility var(--ui-dur-quick);
+  }
+}
+
+/* ==================== StepSlider ==================== */
+/* One to three stepped sliders, each a native radio group under its own
+   label, with a panel under it for the chosen step: its label, then what it
+   adds and what it costs. Where :has() works, each track is a line with a
+   notch per step (labels under the notches, one equal column per step, each
+   column a 44px+ target); the line is drawn in accent up to the chosen notch,
+   which becomes a filled knob, so the track reads as a level. The marked
+   step carries its mark text and a tick above its notch. Panels are keyed
+   per track by position (data-n 1–7). Without :has() the radios stay native
+   in a list and every step's panel shows. No fill but the knob, a control
+   marker: the filled node box means a link. */
+.uipack-stepslider.uipack-stepslider {
+  container: uipack-stepslider / inline-size;
+  display: block;
+  margin: var(--ua-gap) 0;
+  padding: 0;
+  color: var(--ua-fg);
+  background: none;
+  border: 0;
+  letter-spacing: normal;
+  text-align: left;
+  overflow-wrap: break-word;
+}
+.uipack-stepslider.uipack-stepslider--wide {
+  --ua-wide: var(--uipack-article-wide, 100%);
+  width: var(--ua-wide);
+  max-width: none;
+  margin-left: calc(50% - var(--ua-wide) / 2);
+}
+@container (min-width: 1px) {
+  .uipack-stepslider.uipack-stepslider--wide {
+    --ua-wide: var(--uipack-article-wide, max(100%, min(56rem, calc(100cqi - 2.5rem))));
+  }
+}
+.uipack-stepslider .uipack-stepslider__label {
+  margin-bottom: var(--ui-space-1);
+}
+.uipack-stepslider .uipack-stepslider__note {
+  font: 400 var(--ui-text-2)/1.5 var(--ua-sans);
+  color: var(--ua-sub);
+}
+.uipack-stepslider .uipack-stepslider__track {
+  margin-top: 14px;
+}
+.uipack-stepslider .uipack-stepslider__track + .uipack-stepslider__track {
+  margin-top: 28px;
+}
+.uipack-stepslider .uipack-stepslider__track-label {
+  margin-bottom: 6px;
+  font: 600 var(--ui-text-3)/1.35 var(--ua-sans);
+  color: var(--ua-fg);
+}
+
+/* The fallback, and the base the slider is drawn over: rows between hairlines, each a 44px label
+   around its native radio. */
+.uipack-stepslider .uipack-stepslider__rail {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-top: 1px solid var(--ua-hair);
+}
+.uipack-stepslider .uipack-stepslider__step {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--ua-hair);
+  border-radius: var(--ui-radius-xs);
+  font: 400 var(--ui-text-3)/1.35 var(--ua-sans);
+  color: var(--ua-fg);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.uipack-stepslider .uipack-stepslider__input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  accent-color: var(--ua-accent);
+}
+.uipack-stepslider .uipack-stepslider__notch {
+  display: none;
+}
+.uipack-stepslider .uipack-stepslider__text {
+  min-width: 0;
+}
+.uipack-stepslider .uipack-stepslider__mark {
+  font: 400 var(--ui-text-1)/20px var(--ua-label-font);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ua-accent-ink);
+}
+
+/* Panels: a 3px accent rule, the step's label (and mark), then Adds and Costs as two rows. */
+.uipack-stepslider .uipack-stepslider__panels {
+  margin-top: var(--ui-space-3);
+}
+.uipack-stepslider .uipack-stepslider__panel {
+  padding: 2px 0 2px var(--ui-space-4);
+  border-left: 3px solid var(--ua-accent);
+}
+.uipack-stepslider .uipack-stepslider__panel + .uipack-stepslider__panel {
+  margin-top: 14px;
+}
+.uipack-stepslider .uipack-stepslider__panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin-bottom: var(--ui-space-1);
+}
+.uipack-stepslider .uipack-stepslider__panel-step {
+  font: 600 var(--ui-text-2)/1.35 var(--ua-sans);
+  color: var(--ua-fg);
+}
+.uipack-stepslider .uipack-stepslider__panel-mark {
+  color: var(--ua-accent-ink);
+}
+.uipack-stepslider .uipack-stepslider__rows {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: baseline;
+  gap: 2px 14px;
+}
+.uipack-stepslider .uipack-stepslider__row {
+  display: contents;
+}
+/* The host's prose font, a step smaller, like the Sorter's why. */
+.uipack-stepslider .uipack-stepslider__row-text {
+  min-width: 0;
+  font-size: 0.94em;
+  color: var(--ua-fg);
+}
+
+@supports selector(:has(*)) {
+  /* The slider: one equal column per step, the notch centred at the top of each and its label
+     under it. --ss-top is the mark's row, kept only on a track that has a mark. */
+  .uipack-stepslider .uipack-stepslider__rail {
+    --ss-top: 0px;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    border-top: 0;
+  }
+  .uipack-stepslider .uipack-stepslider__rail[data-marked] {
+    --ss-top: 20px;
+  }
+  .uipack-stepslider .uipack-stepslider__step {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 2px;
+    padding: var(--ss-top) 3px 6px;
+    border-bottom: 0;
+    font-size: var(--ui-text-2);
+    line-height: 1.3;
+    text-align: center;
+    color: var(--ua-sub);
+    hyphens: auto;
+  }
+  /* The radio stays in its label (focus never scrolls the page), hidden on its notch. */
+  .uipack-stepslider .uipack-stepslider__input {
+    position: absolute;
+    top: calc(var(--ss-top) + 12px);
+    left: 50%;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  /* A notch: a hollow 12px ring in a 24px row; the chosen one an 18px filled knob. */
+  .uipack-stepslider .uipack-stepslider__notch {
+    position: relative;
+    z-index: 1;
+    display: block;
+    flex: none;
+    width: 12px;
+    height: 12px;
+    margin: 6px 0;
+    border: 1.5px solid var(--ua-edge);
+    border-radius: 50%;
+  }
+  /* The line, in two halves per column that stop short of the notch: 2px at 50% ink, 3px accent
+     up to the knob. */
+  .uipack-stepslider .uipack-stepslider__step::before,
+  .uipack-stepslider .uipack-stepslider__step::after {
+    content: "";
+    position: absolute;
+    top: calc(var(--ss-top) + 11px);
+    border-top: 2px solid var(--ua-group);
+  }
+  .uipack-stepslider .uipack-stepslider__step::before {
+    left: 0;
+    right: calc(50% + 9px);
+  }
+  .uipack-stepslider .uipack-stepslider__step::after {
+    left: calc(50% + 9px);
+    right: 0;
+  }
+  .uipack-stepslider .uipack-stepslider__step:first-child::before,
+  .uipack-stepslider .uipack-stepslider__step:last-child::after {
+    content: none;
+  }
+  .uipack-stepslider .uipack-stepslider__step:has(~ .uipack-stepslider__step > .uipack-stepslider__input:checked)::before,
+  .uipack-stepslider .uipack-stepslider__step:has(~ .uipack-stepslider__step > .uipack-stepslider__input:checked)::after,
+  .uipack-stepslider .uipack-stepslider__step:has(> .uipack-stepslider__input:checked)::before {
+    top: calc(var(--ss-top) + 10.5px);
+    border-top: 3px solid var(--ua-accent);
+  }
+  .uipack-stepslider
+    .uipack-stepslider__step:has(~ .uipack-stepslider__step > .uipack-stepslider__input:checked)
+    .uipack-stepslider__notch {
+    border-color: var(--ua-accent);
+  }
+  .uipack-stepslider .uipack-stepslider__step:has(~ .uipack-stepslider__step > .uipack-stepslider__input:checked) {
+    color: var(--ua-fg);
+  }
+  .uipack-stepslider .uipack-stepslider__step:has(> .uipack-stepslider__input:checked) {
+    color: var(--ua-accent-ink);
+  }
+  .uipack-stepslider .uipack-stepslider__step:has(> .uipack-stepslider__input:checked) .uipack-stepslider__notch {
+    width: 18px;
+    height: 18px;
+    margin: 3px 0;
+    background: var(--ua-accent);
+    border-color: var(--ua-accent);
+  }
+  .uipack-stepslider .uipack-stepslider__step:has(> .uipack-stepslider__input:focus-visible) .uipack-stepslider__notch {
+    outline: 2px solid var(--ua-accent);
+    outline-offset: 3px;
+  }
+  .uipack-stepslider .uipack-stepslider__step:has(> .uipack-stepslider__input:focus-visible) .uipack-stepslider__text {
+    color: var(--ua-accent-ink);
+  }
+
+  /* The mark: its text in the row above, centred on the notch (kept inside the track at either
+     end), and a tick down to the notch, so it never rests on colour alone. */
+  .uipack-stepslider .uipack-stepslider__mark {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    line-height: 16px;
+    white-space: nowrap;
+    color: var(--ua-label);
+  }
+  .uipack-stepslider .uipack-stepslider__step:first-child .uipack-stepslider__mark {
+    left: 0;
+    transform: none;
+  }
+  .uipack-stepslider .uipack-stepslider__step:last-child .uipack-stepslider__mark {
+    left: auto;
+    right: 0;
+    transform: none;
+  }
+  .uipack-stepslider .uipack-stepslider__step:has(> .uipack-stepslider__mark) .uipack-stepslider__notch::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 2px);
+    height: 4px;
+    border-left: 1.5px solid var(--ua-label);
+    transform: translateX(-50%);
+  }
+
+  /* One panel at a time per track, all in one grid cell, so the box keeps the tallest panel's
+     height and the page below never jumps. */
+  .uipack-stepslider .uipack-stepslider__panels {
+    display: grid;
+    margin-top: 10px;
+  }
+  .uipack-stepslider .uipack-stepslider__panel {
+    grid-area: 1 / 1;
+    align-self: start;
+    visibility: hidden;
+    opacity: 0;
+  }
+  .uipack-stepslider .uipack-stepslider__panel + .uipack-stepslider__panel {
+    margin-top: 0;
+  }
+  .uipack-stepslider
+    .uipack-stepslider__track:has(.uipack-stepslider__input[data-n="1"]:checked)
+    .uipack-stepslider__panel[data-n="1"],
+  .uipack-stepslider
+    .uipack-stepslider__track:has(.uipack-stepslider__input[data-n="2"]:checked)
+    .uipack-stepslider__panel[data-n="2"],
+  .uipack-stepslider
+    .uipack-stepslider__track:has(.uipack-stepslider__input[data-n="3"]:checked)
+    .uipack-stepslider__panel[data-n="3"],
+  .uipack-stepslider
+    .uipack-stepslider__track:has(.uipack-stepslider__input[data-n="4"]:checked)
+    .uipack-stepslider__panel[data-n="4"],
+  .uipack-stepslider
+    .uipack-stepslider__track:has(.uipack-stepslider__input[data-n="5"]:checked)
+    .uipack-stepslider__panel[data-n="5"],
+  .uipack-stepslider
+    .uipack-stepslider__track:has(.uipack-stepslider__input[data-n="6"]:checked)
+    .uipack-stepslider__panel[data-n="6"],
+  .uipack-stepslider
+    .uipack-stepslider__track:has(.uipack-stepslider__input[data-n="7"]:checked)
+    .uipack-stepslider__panel[data-n="7"] {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  /* Narrow: step labels a size down (12px, the parts' floor), wrapping inside their column. */
+  @container uipack-stepslider (max-width: 479px) {
+    .uipack-stepslider .uipack-stepslider__step {
+      padding-left: 1px;
+      padding-right: 1px;
+      font-size: var(--ui-text-1);
+    }
+  }
+
+  @media (hover: hover) {
+    .uipack-stepslider .uipack-stepslider__step:hover .uipack-stepslider__text {
+      color: var(--ua-accent-ink);
+    }
+    .uipack-stepslider .uipack-stepslider__step:hover .uipack-stepslider__notch {
+      border-color: var(--ua-accent);
+    }
+  }
+  @media (forced-colors: active) {
+    .uipack-stepslider .uipack-stepslider__step:has(> .uipack-stepslider__input:checked) .uipack-stepslider__notch {
+      forced-color-adjust: none;
+      background: Highlight;
+      border-color: Highlight;
+    }
+    .uipack-stepslider .uipack-stepslider__step:has(> .uipack-stepslider__input:focus-visible) .uipack-stepslider__notch {
+      outline-color: Highlight;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .uipack-stepslider .uipack-stepslider__step,
+  .uipack-stepslider .uipack-stepslider__text,
+  .uipack-stepslider .uipack-stepslider__step::before,
+  .uipack-stepslider .uipack-stepslider__step::after {
+    transition:
+      color var(--ui-dur-quick) var(--ui-ease-settle),
+      border-color var(--ui-dur-quick) var(--ui-ease-settle);
+  }
+  .uipack-stepslider .uipack-stepslider__notch {
+    transition:
+      width var(--ui-dur-quick) var(--ui-ease-settle),
+      height var(--ui-dur-quick) var(--ui-ease-settle),
+      margin var(--ui-dur-quick) var(--ui-ease-settle),
+      background-color var(--ui-dur-quick) var(--ui-ease-settle),
+      border-color var(--ui-dur-quick) var(--ui-ease-settle);
+  }
+  .uipack-stepslider .uipack-stepslider__panel {
+    transition:
+      opacity var(--ui-dur-quick) var(--ui-ease-settle),
+      visibility var(--ui-dur-quick);
+  }
+}
+
+/* Rhythm: parts that follow each other read as one block, --ua-step apart,
+   with the full --ua-gap above the first and below the last. */
+:is(.uipack-terms, .uipack-change, .uipack-callout, .uipack-links):has(
+  + :is(.uipack-terms, .uipack-change, .uipack-callout, .uipack-links)
+) {
+  margin-bottom: 0;
+}
+:is(.uipack-terms, .uipack-change, .uipack-callout, .uipack-links)
+  + :is(.uipack-terms, .uipack-change, .uipack-callout, .uipack-links) {
+  margin-top: var(--ua-step);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .uipack-links .uipack-links__title,
+  .uipack-layerhead .uipack-layerhead__map {
+    transition:
+      color var(--ui-dur-quick) var(--ui-ease-settle),
+      text-decoration-color var(--ui-dur-quick) var(--ui-ease-settle);
+  }
+  .uipack-layerhead .uipack-layerhead__map::before {
+    transition: transform var(--ui-dur-quick) var(--ui-ease-settle);
+  }
+  @media (hover: hover) {
+    .uipack-layerhead .uipack-layerhead__map:hover::before {
+      transform: translateY(-2px);
+    }
+  }
+}
+
+/* Entrance: a card settles in as it scrolls into view. It only moves: a part is
+   never faded out while it is outside the viewport, where a full-page capture
+   would find it missing. CSS-only, where scroll-driven animations exist;
+   elsewhere, and in print, it is simply there. Backwards only, so a finished card
+   holds no transform and its press still shows. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .uipack-notecard.uipack-notecard,
+    .uipack-sorter.uipack-sorter,
+    .uipack-stepslider.uipack-stepslider {
+      animation: uipack-article-enter var(--ui-ease-settle) backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+}
+/* A host that turns entrances off (<html data-uipack-entrance="off">) gets the resting card. */
+:root[data-uipack-entrance="off"] .uipack-notecard.uipack-notecard,
+:root[data-uipack-entrance="off"] .uipack-sorter.uipack-sorter,
+:root[data-uipack-entrance="off"] .uipack-stepslider.uipack-stepslider {
+  animation: none;
+}
+@keyframes uipack-article-enter {
+  from {
+    transform: translateY(8px);
+  }
+  to {
+    transform: none;
+  }
+}
+@media print {
+  .uipack-notecard.uipack-notecard,
+  .uipack-sorter.uipack-sorter,
+  .uipack-stepslider.uipack-stepslider {
+    animation: none !important;
+  }
+}
+
+/* Windows high contrast: keep the markers and the focus ring. */
+@media (forced-colors: active) {
+  .uipack-layerhead .uipack-layerhead__index::before,
+  .uipack-callout.uipack-callout--selftest .uipack-callout__label::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+  a.uipack-notecard.uipack-notecard:focus-visible,
+  .uipack-links .uipack-links__link:focus-visible,
+  .uipack-layerhead .uipack-layerhead__map:focus-visible {
+    outline-color: Highlight;
+  }
+}

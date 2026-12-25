@@ -1,0 +1,214 @@
+/* dashboard.css: layout for dashboard.tsx. Colours, faces, sizes and shadows are all uipack roles. */
+.quay {
+  --uipack-page-width: 86rem;
+  --uipack-gutter: clamp(1rem, 3vw, 3rem);
+  background: var(--ui-paper);
+  color: var(--ui-ink);
+}
+/* No specificity, so every uipack class and every rule below still wins. Gaps come from the grids. */
+:where(.quay) :where(h1, h2, h3, p, .uipack-field) {
+  margin: 0;
+}
+/* On a phone the rail is a bar that stays at the top. */
+:where(.quay) :where([id]) {
+  scroll-margin-top: var(--ui-space-8);
+}
+.quay aside footer {
+  display: grid;
+  gap: var(--ui-space-3);
+  justify-items: start;
+  color: var(--ui-ink-2);
+  font-size: var(--ui-text-1);
+}
+
+.quay main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ui-space-6);
+}
+.quay main > header {
+  align-items: end;
+  margin: 0;
+}
+.quay h1 {
+  max-width: 12em;
+  font-size: clamp(var(--ui-text-6), 5.4vw, 4.5rem);
+  line-height: 1;
+}
+.quay h1 + p {
+  margin-top: var(--ui-space-3);
+  color: var(--ui-ink-2);
+  font-size: var(--ui-text-3);
+}
+
+/* The plan is a raised part. A state is a fill and an outline, never a colour alone. */
+.quay-plan.uipack {
+  box-shadow: var(--ui-edge), var(--ui-shadow-2);
+}
+.quay-walk {
+  fill: color-mix(in srgb, currentColor 7%, var(--uipack-surface));
+  stroke: currentColor;
+  stroke-opacity: 0.6;
+}
+.quay-boat__hull {
+  fill: var(--uipack-fg);
+  stroke: var(--uipack-fg);
+  stroke-width: 1.5;
+}
+.quay-boat__deck {
+  fill: none;
+  stroke: var(--uipack-bg);
+  stroke-opacity: 0.7;
+}
+.quay-boat:is([data-state="due"], [data-state="late"]) .quay-boat__hull {
+  fill: var(--uipack-surface);
+  stroke-dasharray: 5 4;
+}
+.quay-boat:is([data-state="due"], [data-state="late"]) .quay-boat__deck {
+  stroke: var(--uipack-fg);
+  stroke-opacity: 0.35;
+}
+.quay-boat[data-state="late"] .quay-boat__hull {
+  stroke: var(--uipack-token-error);
+  stroke-width: 2.5;
+}
+.quay-boat[data-picked] .quay-boat__hull {
+  fill: var(--ui-accent-fill);
+  stroke: var(--uipack-accent);
+  stroke-width: 2.5;
+  stroke-dasharray: none;
+}
+.quay-boat[data-picked] .quay-boat__deck {
+  stroke: var(--ui-on-accent-fill);
+}
+.quay-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2) var(--ui-space-5);
+}
+.quay-key__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  white-space: nowrap;
+}
+.quay-key__item[data-state="late"] {
+  color: var(--ui-alert);
+  font-weight: 500;
+}
+.quay-key__mark {
+  flex: none;
+  overflow: visible;
+}
+.quay-key__mark .quay-boat:is([data-state="due"], [data-state="late"]) .quay-boat__hull {
+  stroke-dasharray: 4 3;
+}
+.quay-key p {
+  color: var(--ui-ink-2);
+}
+
+/* A dense table beside an empty panel. */
+.quay-records,
+.quay-lower {
+  display: grid;
+  gap: var(--ui-space-6);
+}
+.quay-records > *,
+.quay-lower > * {
+  min-width: 0;
+}
+.quay-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+  margin-bottom: var(--ui-space-3);
+}
+.quay-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-1);
+}
+/* Room for the bar beside a picked row, which the scrolling box would cut off. */
+.quay-scroll {
+  max-width: none;
+  margin-inline: -10px;
+  padding-inline: 10px;
+}
+.quay-table tbody :is(th, td) {
+  padding-block: var(--ui-space-1);
+  white-space: nowrap;
+}
+.quay-table tbody th {
+  font-weight: 600;
+}
+/* A boat's name is a button that reads as a link; rows without one keep the same height. */
+.quay-table tbody th > :is(button, span) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+}
+.quay-table button {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline var(--ui-line-solid) 1px;
+  text-underline-offset: 0.25em;
+}
+.quay-berth {
+  font-family: var(--ui-font-label);
+}
+.quay-waiting {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: var(--ui-space-3);
+}
+.quay-waiting h2 {
+  min-height: var(--uipack-control-height);
+  align-content: center;
+}
+
+.quay-panel {
+  display: grid;
+  gap: var(--ui-space-4);
+  align-content: start;
+}
+.quay-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--ui-space-4);
+}
+.quay-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-3);
+}
+.quay-actions p {
+  color: var(--ui-ink-2);
+}
+@media (max-width: 40rem) {
+  .quay-wide,
+  .quay aside footer p {
+    display: none;
+  }
+}
+@media (pointer: coarse) {
+  .quay-table tbody th > :is(button, span) {
+    min-height: 44px;
+  }
+}
+@media (min-width: 1280px) {
+  .quay-records {
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+  }
+  .quay-lower {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+  }
+}

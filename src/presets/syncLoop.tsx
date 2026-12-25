@@ -28,7 +28,7 @@ export const defaultSyncLoop: SyncLoopSpec = {
   },
   upstream: {
     label: "Upstream",
-    sub: "ong6/skillpack",
+    sub: "acme/handbook",
     items: [
       { label: "skills/", sub: "one folder per skill", icon: "doc" },
       { label: "catalog.yaml", sub: "build fails on drift", icon: "doc" },
@@ -36,8 +36,8 @@ export const defaultSyncLoop: SyncLoopSpec = {
     ],
   },
   consumers: [
-    { label: "private-notes", sub: "subtree", icon: "git", hooks: ["SessionStart", "Stop"] },
-    { label: "junxiong-homepage", sub: "subtree", icon: "git", hooks: ["SessionStart", "Stop"] },
+    { label: "docs-repo", sub: "subtree", icon: "git", hooks: ["SessionStart", "Stop"] },
+    { label: "web-app", sub: "subtree", icon: "git", hooks: ["SessionStart", "Stop"] },
     { label: "Plugin marketplace", sub: "read-only", icon: "cloud", plugin: true },
   ],
   pull: "merge at start",

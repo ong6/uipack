@@ -1,6 +1,7 @@
 import { CanvasView } from "./CanvasView";
 import { useFigureEntrance } from "./entrance";
-import { useIsoLayoutEffect, usePrefersReducedMotion } from "./env";
+import { useIsoLayoutEffect, useLatest, usePrefersReducedMotion } from "./env";
+import { BOXES, flowsIn, highlight } from "./highlight";
 import { SelectionContext, type SelectedItem } from "./selection";
 import { useCallback, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode, createElement } from "react";
 import {
@@ -10,22 +11,23 @@ import {
   type FigureChrome,
   type FigureMotion,
 } from "./context";
+import { Signature, SignatureContext } from "./FigureSignature";
 import { Legend, type LegendItem } from "./Legend";
-import { FigureHoverContext, type FigureHover } from "./hover";
+import { FigureHoverContext, isPointer, type FigureHover } from "./hover";
 import { FigureScaleContext, DEFAULT_RENDER_WIDTH, NARROW_SWITCH_MAX, fontFloor, useCanvasWidth } from "./scale";
 import { useRovingFocus } from "./roving";
 import type { UiStyleId } from "./style";
+import { watchSeen } from "./visibility";
 
 export interface FigureProps {
   /** Allow opening a zoomable canvas. Default: true, except under quiet chrome. */
   expandable?: boolean;
   /**
    * Tool chrome. "full": Open canvas and the legend as given. "quiet": no Open canvas, and no
-   * legend with fewer than two entries (a one-entry key explains nothing). Omitted, the nearest
-   * provider decides: a `uipack/web` page (WebSurface, WebPage) is quiet, anything else full.
+   * legend with fewer than two entries (a one-entry key explains nothing). Default "full".
    */
   chrome?: FigureChrome;
-  /** "Figure 01" or "Fig. 3". Rendered mono, uppercase, before the eyebrow title. */
+  /** "Figure 01" or "Fig. 3". Rendered mono, in the style's label case, before the eyebrow title. */
   number?: string;
   /** Short mono topic after the number: "What is Habitat?". */
   eyebrow?: string;
@@ -34,7 +36,7 @@ export interface FigureProps {
   headingLevel?: 2 | 3 | 4 | 5;
   caption?: string;
   legend?: LegendItem[];
-  /** Show Pause and Replay. Hidden automatically under reduced motion. */
+  /** Show Replay and Pause. Hidden automatically under reduced motion. */
   controls?: boolean;
   /** SVG viewBox for the wide drawing. */
   viewBox: string;
@@ -59,6 +61,7 @@ export interface FigureProps {
   /** Accessible description of what the figure shows. */
   alt: string;
   className?: string;
+  /** Hold one mode, as any theme host does (it sets data-theme). Omitted, the figure follows the page around it. */
   theme?: "light" | "dark";
   /**
    * The style it is painted in (sets data-ui-style): a registered style id, "technical"
@@ -151,6 +154,18 @@ export const ReplayGlyph = () => (
     <path d="M1.5 1.5v3h3z" />
   </svg>
 );
+const ExpandGlyph = () => (
+  <svg viewBox="0 0 12 12" aria-hidden="true">
+    <path
+      d="M7.25 1.5h3.25v3.25M10.5 1.5 7 5M4.75 10.5H1.5V7.25M1.5 10.5 5 7"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
 
 export function Figure({
   expandable: expandableProp,
@@ -180,6 +195,7 @@ export function Figure({
 }: FigureProps) {
   const pageChrome = useContext(FigureChromeContext);
   const hostWidth = useContext(FigureLayoutWidthContext);
+  const site = useContext(SignatureContext);
   const chrome = chromeProp ?? pageChrome;
   const expandable = expandableProp ?? chrome === "full";
   const legendItems = chrome === "quiet" && legend.length < 2 ? [] : legend;
@@ -192,19 +208,22 @@ export function Figure({
   const [cycle, setCycle] = useState(0);
   const [expanded, setExpanded] = useState(false);
   const [zoom, setZoom] = useState(1);
-  const [selected, select] = useState<SelectedItem | null>(null);
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const [selected, setSelected] = useState<SelectedItem | null>(null);
   const [hoverFlow, setHoverFlow] = useState<string | null>(null);
   const [hoverKind, setHoverKind] = useState<string | null>(null);
-  const hover = useMemo<FigureHover>(
-    () => ({
-      flow: selected?.flow ?? hoverFlow,
-      kind: hoverKind,
-      setFlow: setHoverFlow,
-      setKind: setHoverKind,
-    }),
-    [hoverFlow, hoverKind, selected],
+  // Lighting a flow tells it from the others. When the figure names only one, that would light
+  // everything, so the box's own links are traced instead (below) and the flow stays unlit.
+  const oneFlow = useCallback(() => !!canvasRef.current && flowsIn(canvasRef.current).size === 1, []);
+  const setFlow = useCallback((flow: string | null) => setHoverFlow(flow && oneFlow() ? null : flow), [oneFlow]);
+  const select = useCallback(
+    (item: SelectedItem | null) => setSelected(item?.flow && oneFlow() ? { ...item, flow: undefined } : item),
+    [oneFlow],
   );
-  const canvasRef = useRef<HTMLDivElement>(null);
+  const hover = useMemo<FigureHover>(
+    () => ({ flow: selected?.flow ?? hoverFlow, kind: hoverKind, setFlow, setKind: setHoverKind }),
+    [hoverFlow, hoverKind, selected, setFlow],
+  );
   useFigureEntrance(canvasRef, reduced || expanded);
   const noteRef = useRef<HTMLDivElement>(null);
   const [notePos, setNotePos] = useState<{ left: number; top: number } | null>(null);
@@ -230,25 +249,64 @@ export function Figure({
     [narrowViewBox, viewBox, narrowW, minFont],
   );
 
-  const svgs = () => [wideRef.current, narrowRef.current].filter(Boolean) as SVGSVGElement[];
+  const drawings = useCallback(() => [wideRef.current, narrowRef.current].filter((s): s is SVGSVGElement => !!s), []);
 
-  useEffect(() => {
-    for (const s of svgs()) {
-      if (typeof s.pauseAnimations !== "function") continue;
-      if (playing) s.unpauseAnimations();
+  // Packets run only while someone can see them. Each drawing is watched on its own: off screen, in
+  // a hidden tab, or the one of wide and narrow that is not displayed, its clock stops, and goes on
+  // from there once it shows. No render: scrolling past a figure costs it nothing.
+  const unseen = useRef(new WeakSet<SVGSVGElement>());
+  const playingRef = useLatest(playing);
+  const run = useCallback(
+    (s: SVGSVGElement) => {
+      if (typeof s.pauseAnimations !== "function") return;
+      if (playingRef.current && !unseen.current.has(s)) s.unpauseAnimations();
       else s.pauseAnimations();
-    }
-  }, [playing, expanded]);
+    },
+    [playingRef],
+  );
+  // The canvas and the page hold different elements, so opening one starts over.
+  useEffect(() => drawings().forEach(run), [playing, expanded, drawings, run]);
+  const hasNarrow = !!narrow;
+  useEffect(() => {
+    if (reduced) return;
+    const stops = drawings().map((s) =>
+      watchSeen(s, (seen) => {
+        if (seen) unseen.current.delete(s);
+        else unseen.current.add(s);
+        run(s);
+      }),
+    );
+    return () => stops.forEach((stop) => stop());
+  }, [reduced, expanded, hasNarrow, drawings, run]);
 
   const toggle = useCallback(() => setPlaying((p) => !p), []);
   const replay = useCallback(() => {
-    for (const s of svgs()) {
-      if (typeof s.setCurrentTime === "function") s.setCurrentTime(0);
-      if (typeof s.unpauseAnimations === "function") s.unpauseAnimations();
-    }
+    for (const s of drawings()) if (typeof s.setCurrentTime === "function") s.setCurrentTime(0);
     setPlaying(true);
     setCycle((c) => c + 1);
-  }, []);
+  }, [drawings]);
+
+  // In a figure of one flow, the box under the pointer (or the selected one) and its direct links.
+  const lit = useRef<{ box: Element; clear: () => void } | null>(null);
+  const trace = useCallback(
+    (at: Element | null) => {
+      const box = at && canvasRef.current?.contains(at) && oneFlow() ? at.closest(BOXES) : null;
+      if (box === (lit.current?.box ?? null)) return;
+      lit.current?.clear();
+      const drawing = box?.closest(".uipack__canvas > svg");
+      lit.current = box && drawing ? { box, clear: highlight(drawing, box) } : null;
+    },
+    [oneFlow],
+  );
+  const pinned = selected?.anchor;
+  useEffect(() => {
+    if (!pinned?.matches(BOXES)) return;
+    trace(pinned);
+    return () => trace(null);
+  }, [pinned, trace]);
+  const onPoint = (e: React.PointerEvent) => {
+    if (isPointer(e) && !pinned) trace(e.type === "pointerleave" ? null : (e.target as Element));
+  };
 
   const motion = useMemo<FigureMotion>(
     () => ({ playing: playing && !reduced, reduced, cycle, toggle, replay }),
@@ -276,7 +334,11 @@ export function Figure({
   useRovingFocus(canvasRef, expanded);
 
   const showControls = controls && !reduced;
-  const hasHead = expandable || number || eyebrow || title || caption || legendItems.length || showControls;
+  const showOpen = expandable && !expanded;
+  // Not in the open canvas, nor in a thumbnail, where it would be too small to read or press.
+  const signature = site && !expanded && hostWidth === undefined ? <Signature {...site} /> : null;
+  const key = <Legend items={legendItems} />;
+  const hasHead = number || eyebrow || title || caption || showOpen || showControls;
 
   return (
     <CanvasView
@@ -329,45 +391,60 @@ export function Figure({
                   ) : null}
                   {title ? createElement(`h${headingLevel}`, { className: "uipack__title" }, title) : null}
                   {caption ? <p className="uipack__caption">{caption}</p> : null}
-                  {showControls || expandable ? (
+                  {showOpen || showControls ? (
                     <div className="uipack__controls">
-                      {expandable && !expanded && (
+                      {showOpen ? (
                         <button
                           type="button"
                           className="uipack__ctl"
                           ref={opener}
+                          aria-label="Open canvas"
+                          title="Open canvas"
                           onClick={() => {
                             select(null);
                             setExpanded(true);
                           }}
                         >
-                          Open canvas
+                          <ExpandGlyph />
                         </button>
-                      )}
-                      {showControls && (
+                      ) : null}
+                      {showControls ? (
                         <>
-                          <button type="button" className="uipack__ctl uipack__ctl--motion" onClick={replay}>
-                            <ReplayGlyph /> Replay
+                          <button
+                            type="button"
+                            className="uipack__ctl uipack__ctl--motion"
+                            aria-label="Replay"
+                            title="Replay"
+                            onClick={replay}
+                          >
+                            <ReplayGlyph />
                           </button>
                           <button
                             type="button"
                             className="uipack__ctl uipack__ctl--motion"
+                            aria-label={playing ? "Pause" : "Play"}
+                            title={playing ? "Pause" : "Play"}
                             onClick={toggle}
                             aria-pressed={!playing}
                           >
-                            {playing ? <PauseGlyph /> : <PlayGlyph />} {playing ? "Pause" : "Play"}
+                            {playing ? <PauseGlyph /> : <PlayGlyph />}
                           </button>
                         </>
-                      )}
+                      ) : null}
                     </div>
                   ) : null}
-                  <Legend items={legendItems} />
                 </div>
               ) : null}
               <p className="uipack__sr" role="status">
                 {note ? `${note.label}: ${note.detail}` : ""}
               </p>
-              <div ref={canvasRef} className={`uipack__canvas uipack__canvas--${background}`} onClick={() => select(null)}>
+              <div
+                ref={canvasRef}
+                className={`uipack__canvas uipack__canvas--${background}`}
+                onClick={() => select(null)}
+                onPointerOver={onPoint}
+                onPointerLeave={onPoint}
+              >
                 {note ? (
                   <div
                     ref={noteRef}
@@ -405,7 +482,18 @@ export function Figure({
                   </svg>
                 ) : null}
               </div>
+              {/* On the canvas's bottom edge, beside what it names; outside its scroll area, so it stays put. */}
+              {signature && !footer ? (
+                <div className="uipack__base">
+                  {key}
+                  {signature}
+                </div>
+              ) : (
+                key
+              )}
               {footer ? <div className="uipack__foot">{footer}</div> : null}
+              {/* The frame's last line, so under a footer it has one of its own. */}
+              {signature && footer ? <div className="uipack__base">{signature}</div> : null}
             </figure>
           </FigureHoverContext.Provider>
         </FigureMotionContext.Provider>

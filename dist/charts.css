@@ -1,0 +1,2310 @@
+@import "./styles.css";
+/* uipack/charts.css — SpanChart and LayerStack, Technical style. Every rule
+   is scoped under .uipack-span or .uipack-stack. Colours come from the shared
+   --uipack-* properties: a host that sets them on any ancestor wins; then a
+   diagram theme scope's carriers (--uipack-diagram-*, src/diagram-theme.tsx);
+   unset ones fall back to the page's roles. Light or dark is the page's: the
+   charts follow the nearest color-scheme and set none of their own. */
+.uipack-span,
+.uipack-stack {
+  --sp-fg: var(--uipack-fg, var(--uipack-diagram-ink, var(--ui-ink)));
+  --sp-muted: var(--uipack-muted, var(--uipack-diagram-ink-2, var(--ui-ink-2)));
+  --sp-bg: var(--uipack-bg, var(--uipack-diagram-surface, var(--ui-surface)));
+  --sp-surface: var(--uipack-surface, var(--uipack-diagram-surface-raised, var(--ui-surface-raised)));
+  --sp-raised: var(--uipack-surface-raised, var(--uipack-diagram-surface-2, var(--ui-surface-2)));
+  --sp-border: var(--uipack-border, var(--uipack-diagram-line, var(--ui-line)));
+  --sp-accent: var(--uipack-accent, var(--uipack-diagram-accent, var(--ui-accent)));
+  /* The accent dark enough for text. In a figure or a theme scope --sp-accent is the 3:1 stroke
+     accent, for fills, edges and rings only. A host that sets one accent gets it for both. */
+  --sp-accent-text: var(
+    --uipack-accent-ink,
+    var(--uipack-accent, var(--uipack-diagram-accent-ink, var(--uipack-diagram-accent, var(--ui-accent-ink))))
+  );
+  --sp-change: var(--uipack-token-change, var(--uipack-diagram-flow-change, var(--ui-flow-change)));
+  --sp-mono: var(--uipack-mono, var(--uipack-diagram-font-label, var(--ui-font-label)));
+  --sp-sans: var(--uipack-sans, var(--uipack-diagram-font-text, var(--ui-font-text)));
+  --sp-sticky: var(--uipack-span-sticky-top, 0px);
+  /* Dark logo tiles are the ink itself: near-white, like app icons, never a mid-grey. */
+  --sp-logo-bg: var(--uipack-span-logo-bg, light-dark(var(--sp-surface), var(--sp-fg)));
+  --sp-logo-filter: var(--uipack-span-logo-filter, none);
+
+  /* Derived once; they follow whichever theme the base tokens resolve to. */
+  --sp-hair: var(--uipack-span-hairline, color-mix(in srgb, var(--sp-fg) 10%, transparent));
+  /* "Also" cells: fill and border at 3:1 against the page in both themes. */
+  --sp-tint: var(--uipack-span-tint, color-mix(in srgb, var(--sp-accent) 20%, var(--sp-bg)));
+  --sp-line: color-mix(in srgb, var(--sp-accent-text) 72%, var(--sp-bg));
+  --sp-sep: color-mix(in srgb, var(--sp-accent) 40%, var(--sp-tint));
+  /* The band tint is 10% accent on a light page and 20% on a dark one, where less would not show. */
+  --sp-band: var(
+    --uipack-span-column-highlight,
+    light-dark(color-mix(in srgb, var(--sp-accent) 10%, transparent), color-mix(in srgb, var(--sp-accent) 20%, transparent))
+  );
+  /* Badge text: 4.5:1 on light and dark pages. */
+  --sp-change-ink: color-mix(in srgb, var(--sp-change) 70%, var(--sp-fg));
+  --sp-chevron: color-mix(in srgb, var(--sp-fg) 70%, transparent);
+  --sp-inset: 3px;
+
+  /* The site's diagram node: a raised fill, a 1.25px edge at 70% ink, the
+     shared radius; tracked uppercase labels at 80% ink; dashed group boxes. */
+  --sp-radius: var(--uipack-radius, var(--ui-radius));
+  --sp-node-fill: var(--sp-raised);
+  --sp-node-edge: color-mix(in srgb, var(--sp-fg) 70%, transparent);
+  --sp-edge: var(--sp-node-edge);
+  --sp-group-edge: color-mix(in srgb, var(--sp-fg) 50%, transparent);
+  --sp-label-font: var(--uipack-label-font, var(--sp-mono));
+  --sp-label-ink: color-mix(in srgb, var(--sp-fg) 80%, transparent);
+  --sp-band-hover: light-dark(
+    color-mix(in srgb, var(--sp-accent) 5%, transparent),
+    color-mix(in srgb, var(--sp-accent) 10%, transparent)
+  );
+  /* Accent text on an accent tint: 4.5:1 in both themes. */
+  --sp-accent-ink: color-mix(in srgb, var(--sp-accent-text) 75%, var(--sp-fg));
+}
+
+/* Words an uppercase label must not change ("32k", "TB/s", "GPUs"). */
+.uipack-span .uipack-span__keep,
+.uipack-stack .uipack-stack__keep {
+  text-transform: none;
+}
+
+.uipack-span,
+.uipack-stack {
+  position: relative;
+  display: block;
+  margin: 0;
+  padding: 0;
+  color: var(--sp-fg);
+  font: 400 var(--ui-text-2)/1.4 var(--sp-sans);
+  letter-spacing: normal;
+  text-align: left;
+  /* Host prose often sets overflow-wrap: anywhere; codes must not split. */
+  overflow-wrap: normal;
+  word-break: keep-all;
+  hyphens: manual;
+  /* No outer frame: the figure sits on the page like the site's diagrams. */
+  background: none;
+  border: 0;
+  -webkit-text-size-adjust: 100%;
+}
+.uipack-span *,
+.uipack-span *::before,
+.uipack-span *::after,
+.uipack-stack *,
+.uipack-stack *::before,
+.uipack-stack *::after {
+  box-sizing: border-box;
+}
+/* Host prose rules (.prose ul, .prose p, .prose h3) must not reach inside,
+   whichever stylesheet loads last: the doubled root class outranks them, and
+   :where keeps this reset below the component's own rules. */
+.uipack-span.uipack-span
+  :where(h2, h3, h4, h5, h6, p, ul, ol, li, dl, dt, dd, details, summary, label, button, form, b, em, i, strong),
+.uipack-stack.uipack-stack :where(h2, h3, h4, h5, h6, p, ul, ol, li, details, summary, button, b, em, i, strong) {
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  text-transform: none;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  list-style: none;
+}
+.uipack-span.uipack-span :where(li)::before,
+.uipack-span.uipack-span :where(li)::marker,
+.uipack-stack.uipack-stack :where(li)::before,
+.uipack-stack.uipack-stack :where(li)::marker {
+  content: none;
+}
+.uipack-span .uipack-span__sr,
+.uipack-span .uipack-span__inputs,
+.uipack-stack .uipack-stack__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ==================== SpanChart ====================
+   Its 11px labels are off the type scale on purpose: src/charts/model.ts places every breakpoint
+   from their measured widths at 11px and 12px, and at 12px the columns would not hold them. */
+.uipack-span {
+  container: uipack-span / inline-size;
+}
+.uipack-span .uipack-span__form {
+  --sp-pad: 0px;
+  --sp-name: var(--uipack-span-name-width, 216px);
+  --sp-target: 36px;
+  --sp-link-target: 24px;
+  display: block;
+}
+@media (pointer: coarse) {
+  .uipack-span .uipack-span__form {
+    --sp-target: 44px;
+    --sp-link-target: 44px;
+  }
+}
+@container uipack-span (min-width: 1000px) {
+  .uipack-span .uipack-span__form {
+    --sp-name: var(--uipack-span-name-width, 240px);
+  }
+}
+
+/* ---------- head: title, caption, key, toolbar ---------- */
+.uipack-span .uipack-span__head {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  padding: 0 0 10px;
+}
+.uipack-span .uipack-span__title {
+  font: 600 var(--ui-text-4)/1.25 var(--sp-sans);
+  letter-spacing: -0.01em;
+}
+.uipack-span .uipack-span__caption {
+  max-width: 68ch;
+  font-size: var(--ui-text-2);
+  line-height: 1.55;
+}
+
+/* Boxes, like the site's diagrams: 6px for containers, 4px for controls, a
+   1px edge (3:1 on controls), dashed for anything pending, uppercase mono
+   for section labels. */
+.uipack-span .uipack-span__key-label,
+.uipack-span .uipack-span__seg-label,
+.uipack-span .uipack-span__now-label,
+.uipack-span .uipack-span__group-head {
+  font: 600 11px/16px var(--sp-label-font);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sp-label-ink);
+}
+
+/* The key: an unframed legend of labelled sections divided by thin vertical
+   rules, so it does not read as one more control. Two sections a line, in
+   columns (BARS | DEALS, then SIZE | TYPE), so four groups never crowd one
+   line; a section never splits. The clipped left margin hides the rule that
+   would start each line. */
+.uipack-span .uipack-span__key {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  justify-content: start;
+  row-gap: 4px;
+  margin-left: -9px;
+  overflow: hidden;
+  font-size: var(--ui-text-1);
+  line-height: 16px;
+}
+.uipack-span .uipack-span__key > li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  margin-left: -1px;
+  padding: 0 8px;
+  border-left: 1px solid var(--sp-border);
+  white-space: nowrap;
+}
+.uipack-span .uipack-span__key > li:last-child {
+  padding-right: 0;
+}
+/* The strip's section labels are a size smaller (the drawer's are not) so
+   the whole key fits one row in a 56rem host. */
+.uipack-span .uipack-span__key-label {
+  margin-right: 2px;
+}
+.uipack-span .uipack-span__key-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.uipack-span .uipack-span__key-item + .uipack-span__key-item {
+  margin-left: 4px;
+}
+.uipack-span .uipack-span__key .uipack-span__badge {
+  padding: 0 3px;
+}
+.uipack-span .uipack-span__swatch {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: var(--ui-radius-xs);
+}
+.uipack-span .uipack-span__swatch--main {
+  background: var(--sp-accent);
+}
+.uipack-span .uipack-span__swatch--also {
+  background: var(--sp-tint);
+  box-shadow: inset 0 0 0 1px var(--sp-line);
+}
+.uipack-span .uipack-span__sample {
+  font: 400 11px/16px var(--sp-mono);
+  color: var(--sp-muted);
+}
+.uipack-span .uipack-span__panel {
+  display: var(--sp-open, none);
+  flex-direction: column;
+}
+
+/* Toolbar: the size control, Deals and the search field on one line. */
+.uipack-span .uipack-span__toolbar {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.uipack-span .uipack-span__toolbar > .uipack-span__seg,
+.uipack-span .uipack-span__toolbar > .uipack-span__chip {
+  display: var(--sp-open, none);
+}
+.uipack-span .uipack-span__hint {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--sp-muted);
+}
+.uipack-span .uipack-span__hint > span:last-child {
+  display: none;
+}
+@media (pointer: coarse) {
+  .uipack-span .uipack-span__hint > span:first-child {
+    display: none;
+  }
+  .uipack-span .uipack-span__hint > span:last-child {
+    display: inline;
+  }
+}
+.uipack-span .uipack-span__hint--toolbar {
+  display: var(--sp-hint-toolbar, block);
+}
+.uipack-span .uipack-span__find:not([hidden]) {
+  display: block;
+  flex: 1 1 200px;
+  max-width: var(--sp-find-max, none);
+  margin-left: auto;
+}
+.uipack-span .uipack-span__find input {
+  width: 100%;
+  min-height: var(--sp-target);
+  margin: 0;
+  padding: 0 10px;
+  border: 1.25px solid var(--sp-edge);
+  border-radius: var(--sp-radius);
+  background: var(--sp-node-fill);
+  color: var(--sp-fg);
+  font: 400 var(--ui-text-2)/1.2 var(--sp-sans);
+}
+.uipack-span .uipack-span__find input::placeholder {
+  color: var(--sp-muted);
+}
+.uipack-span .uipack-span__find input:focus-visible {
+  outline: 2px solid var(--sp-accent);
+  outline-offset: 1px;
+}
+
+/* Segmented control: a label cell, then boxes joined edge to edge. */
+.uipack-span .uipack-span__seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+}
+.uipack-span .uipack-span__seg-label {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--sp-target);
+  padding: 0 10px;
+  border: 1.25px solid var(--sp-edge);
+  border-radius: var(--sp-radius) 0 0 var(--sp-radius);
+  background: var(--sp-node-fill);
+}
+.uipack-span .uipack-span__seg > .uipack-span__chip {
+  margin-left: -1px;
+  border-radius: 0;
+}
+.uipack-span .uipack-span__seg > .uipack-span__chip:last-child {
+  border-radius: 0 var(--sp-radius) var(--sp-radius) 0;
+}
+
+/* A control box. Chosen: accent edge (2px), accent text and a light accent
+   tint, set by --sp-sel from the chart's own rules. */
+.uipack-span .uipack-span__chip {
+  position: relative;
+  z-index: var(--sp-sel, 0);
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--sp-target);
+  padding: 0 10px;
+  border: 1.25px solid color-mix(in srgb, var(--sp-accent) calc(var(--sp-sel, 0) * 100%), var(--sp-edge));
+  border-radius: var(--sp-radius);
+  background: color-mix(in srgb, var(--sp-band) calc(var(--sp-sel, 0) * 100%), var(--sp-node-fill));
+  box-shadow: inset 0 0 0 calc(var(--sp-sel, 0) * 1px) var(--sp-accent);
+  outline: calc(var(--sp-focus, 0) * 2px) solid var(--sp-accent);
+  outline-offset: 2px;
+  /* The host's control font inside a figure (the playground's --show-control-font-sm), else the
+     chart's own. The weight still marks the chosen one. */
+  font: var(--show-control-font-sm, 400 var(--ui-text-1)/1 var(--sp-sans));
+  font-weight: calc(400 + var(--sp-sel, 0) * 200);
+  /* Chosen: the accent ink (accent 75%, ink 25%), 4.5:1 on the tint in both themes. */
+  color: color-mix(in srgb, var(--sp-accent-text) calc(var(--sp-sel, 0) * 75%), var(--sp-fg));
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.uipack-span .uipack-span__num {
+  font: 400 11px/1 var(--sp-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--sp-muted);
+}
+.uipack-span .uipack-span__chip .uipack-span__num {
+  color: inherit;
+  opacity: calc(0.8 + var(--sp-sel, 0) * 0.2);
+}
+.uipack-span .uipack-span__code {
+  display: var(--sp-label-abbr, inline);
+  font: 600 11px/1 var(--sp-mono);
+  color: var(--sp-muted);
+}
+
+/* With code headers: the key and every filter fold into one closed box. */
+.uipack-span .uipack-span__drawer {
+  display: var(--sp-closed, block);
+  border: 1.25px solid var(--sp-edge);
+  border-radius: var(--sp-radius);
+  background: var(--sp-node-fill);
+}
+.uipack-span .uipack-span__drawer > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+  min-height: 44px;
+  padding: 8px 12px 8px 32px;
+  position: relative;
+  font: var(--show-control-font-sm, 600 var(--ui-text-1)/18px var(--sp-sans));
+  cursor: pointer;
+  list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.uipack-span .uipack-span__drawer > summary::-webkit-details-marker {
+  display: none;
+}
+.uipack-span .uipack-span__drawer > summary::before {
+  content: "";
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -4px;
+  border-right: 1.75px solid var(--sp-chevron);
+  border-bottom: 1.75px solid var(--sp-chevron);
+  transform: rotate(-45deg);
+  transition: transform var(--ui-dur-quick) var(--ui-ease-settle);
+}
+.uipack-span .uipack-span__drawer[open] > summary::before {
+  transform: rotate(45deg);
+}
+.uipack-span .uipack-span__drawer > summary:focus-visible {
+  outline: 2px solid var(--sp-accent);
+  outline-offset: 2px;
+}
+.uipack-span:has(.uipack-span__inputs :focus-visible) .uipack-span__drawer:not([open]) > summary {
+  outline: 2px solid var(--sp-accent);
+  outline-offset: 2px;
+}
+.uipack-span .uipack-span__drawer-title {
+  margin-right: 2px;
+}
+/* The state line: the layer, then "· size", "· Deals". Each part keeps its
+   dot, so a wrap never leaves one at a line end. */
+.uipack-span .uipack-span__now-text {
+  display: var(--sp-now-text, none);
+  font-weight: 400;
+  color: var(--sp-muted);
+  white-space: nowrap;
+}
+.uipack-span .uipack-span__now-text::before {
+  content: "·\00a0";
+  content: "·\00a0" / "";
+}
+.uipack-span .uipack-span__drawer[open] {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 12px;
+}
+.uipack-span .uipack-span__drawer > :not(summary) {
+  margin: 0 12px;
+}
+/* In the drawer the key is a two-column grid of the same sections, unframed
+   like the legend row, with a rule above each row; it keeps the drawer's inset. */
+.uipack-span .uipack-span__drawer .uipack-span__key {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 12px;
+  row-gap: 0;
+}
+.uipack-span .uipack-span__drawer .uipack-span__key > li {
+  flex-wrap: wrap;
+  align-content: center;
+  gap: 4px 8px;
+  min-height: 32px;
+  margin: 0;
+  padding: 6px 8px;
+  border-top: 1px solid var(--sp-border);
+  white-space: normal;
+}
+.uipack-span .uipack-span__drawer .uipack-span__key > li > .uipack-span__key-label {
+  flex-basis: 100%;
+  font-size: 11px;
+}
+.uipack-span .uipack-span__drawer .uipack-span__filters {
+  display: grid;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--sp-hair);
+}
+.uipack-span .uipack-span__wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.uipack-span .uipack-span__wrap > .uipack-span__seg-label {
+  min-height: 0;
+  padding: 0 4px 0 0;
+  border: 0;
+  background: none;
+}
+/* In the drawer the size control wraps by box, like the layer chips. */
+.uipack-span .uipack-span__drawer .uipack-span__seg {
+  gap: 6px;
+  align-items: center;
+}
+.uipack-span .uipack-span__drawer .uipack-span__seg > .uipack-span__chip,
+.uipack-span .uipack-span__drawer .uipack-span__seg > .uipack-span__chip:last-child {
+  margin-left: 0;
+  border-radius: var(--sp-radius);
+}
+.uipack-span .uipack-span__drawer .uipack-span__seg-label {
+  min-height: 0;
+  padding: 0 4px 0 0;
+  border: 0;
+  background: none;
+}
+
+/* Phones: the two swatches and Deals outside the closed drawer. */
+.uipack-span .uipack-span__keyline {
+  display: var(--sp-closed, flex);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  font-size: var(--ui-text-2);
+  line-height: 18px;
+}
+.uipack-span .uipack-span__keyline > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.uipack-span .uipack-span__keyline > .uipack-span__chip {
+  margin-left: auto;
+}
+/* An open drawer holds the whole key and its own Deals toggle. */
+.uipack-span .uipack-span__drawer[open] ~ .uipack-span__keyline {
+  display: none;
+}
+
+/* Resting and active states shared by every label for a filter value. */
+.uipack-span:has(.uipack-span__all-input:checked) [data-l="*"],
+.uipack-span:has(.uipack-span__tier-all:checked) [data-t="*"] {
+  --sp-sel: 1;
+  --sp-now-text: inline;
+}
+.uipack-span:has(.uipack-span__deals-input:checked) [data-d] {
+  --sp-sel: 1;
+  --sp-now: inline-flex;
+  --sp-now-text: inline;
+}
+.uipack-span:has(.uipack-span__all-input:focus-visible) [data-l="*"],
+.uipack-span:has(.uipack-span__tier-all:focus-visible) [data-t="*"],
+.uipack-span:has(.uipack-span__deals-input:focus-visible) [data-d] {
+  --sp-focus: 1;
+}
+/* Where the column headers filter, "All layers" has no chip of its own, so
+   its focus rings the column-header row. */
+.uipack-span:has(.uipack-span__all-input:focus-visible) .uipack-span__cols {
+  outline: var(--sp-all-ring, 0px) solid var(--sp-accent);
+  outline-offset: -2px;
+  border-radius: var(--ui-radius-sm);
+}
+
+/* ---------- the grid: sticky header, then groups of rows ----------
+   Layout values arrive as custom properties: stacked rows by default, and
+   the chart's own container rule switches to a name column beside the bars
+   at the width its columns need. */
+.uipack-span .uipack-span__chart {
+  padding: 0 var(--sp-pad);
+}
+.uipack-span .uipack-span__header {
+  position: sticky;
+  top: var(--sp-sticky);
+  z-index: 4;
+  margin: 0 -8px;
+  padding: 0 8px;
+  background: var(--sp-bg);
+  border-bottom: 1px solid var(--sp-border);
+}
+.uipack-span .uipack-span__now-row {
+  display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 8px 0 2px;
+}
+.uipack-span:has(.uipack-span__layer-input:checked, .uipack-span__tier-input:checked, .uipack-span__deals-input:checked)
+  .uipack-span__now-row {
+  display: flex;
+}
+/* Active filters: square tags with ×. */
+.uipack-span .uipack-span__now {
+  display: var(--sp-now, none);
+  align-items: center;
+  gap: 8px;
+  min-height: var(--sp-target);
+  padding: 0 10px;
+  border: 1.25px solid var(--sp-accent);
+  border-radius: var(--ui-radius-sm);
+  background: var(--sp-band);
+  font: var(--show-control-font-sm, 600 var(--ui-text-1)/1 var(--sp-sans));
+  color: var(--sp-accent-ink);
+  cursor: pointer;
+}
+.uipack-span .uipack-span__now > span {
+  font-size: var(--ui-text-2);
+  color: var(--sp-muted);
+}
+/* Boxed buttons: Clear, Clear filters, and Show all at the top and foot. */
+.uipack-span .uipack-span__clear,
+.uipack-span .uipack-span__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--sp-target);
+  padding: 0 12px;
+  border: 1.25px solid var(--sp-edge);
+  border-radius: var(--sp-radius);
+  background: var(--sp-node-fill);
+  font: var(--show-control-font-sm, 600 var(--ui-text-1)/1 var(--sp-sans));
+  color: var(--sp-fg);
+  cursor: pointer;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.uipack-span .uipack-span__clear:focus-visible {
+  outline: 2px solid var(--sp-accent);
+  outline-offset: 2px;
+}
+
+.uipack-span .uipack-span__zones,
+.uipack-span .uipack-span__cols {
+  display: grid;
+  grid-template-columns: var(--sp-name-col, 0px) repeat(var(--sp-cols), minmax(0, 1fr));
+}
+.uipack-span .uipack-span__zones {
+  padding-top: 8px;
+}
+.uipack-span .uipack-span__zones > span {
+  grid-row: 1;
+  min-width: 0;
+  padding: 0 1px;
+  text-align: center;
+}
+.uipack-span .uipack-span__zones > span {
+  display: flex;
+  align-items: flex-end;
+}
+.uipack-span .uipack-span__zones > span > span {
+  display: block;
+  flex: 1;
+  /* Keep words off the zone divider; a long zone name wraps instead. */
+  padding: 0 3px 4px;
+  border-bottom: 1px solid var(--sp-border);
+  font: 500 11px/14px var(--sp-sans);
+  color: var(--sp-muted);
+  text-wrap: balance;
+}
+/* Corner cell: the filter hint above "Company", so it takes no line of its own. */
+.uipack-span .uipack-span__corner {
+  display: var(--sp-wide, none);
+  grid-column: 1;
+  grid-row: 1;
+  align-self: end;
+  padding: 0 12px 8px 0;
+  font: 500 var(--ui-text-1)/16px var(--sp-sans);
+  color: var(--sp-muted);
+}
+.uipack-span .uipack-span__corner > .uipack-span__hint {
+  display: block;
+  margin-bottom: 2px;
+}
+/* Column headers are filter controls at rest: a dotted underline marks them;
+   the chosen one gets bold accent text, a tint and a 3px bar. */
+.uipack-span .uipack-span__col {
+  position: relative;
+  grid-row: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  min-width: 0;
+  min-height: var(--sp-target);
+  padding: 6px 1px;
+  text-align: center;
+  color: color-mix(in srgb, var(--sp-accent-text) calc(var(--sp-sel, 0) * 75%), var(--sp-fg));
+  background: color-mix(in srgb, var(--sp-band) calc(var(--sp-sel, 0) * 100%), transparent);
+  border-radius: var(--ui-radius-sm) var(--ui-radius-sm) 0 0;
+  outline: calc(var(--sp-focus, 0) * 2px) solid var(--sp-accent);
+  outline-offset: -2px;
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.uipack-span .uipack-span__col::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: -1px;
+  height: calc(var(--sp-sel, 0) * 3px);
+  border-radius: var(--ui-radius-xs) var(--ui-radius-xs) 0 0;
+  background: var(--sp-accent);
+}
+.uipack-span .uipack-span__col > span {
+  max-width: 100%;
+  text-decoration: underline dotted;
+  text-decoration-color: var(--sp-muted);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.uipack-span .uipack-span__abbr {
+  display: var(--sp-label-abbr, block);
+  font: inherit;
+  font-family: var(--sp-mono);
+  /* The column's 500 is a Sans weight; the mono abbreviation takes a loaded Mono weight. */
+  font-weight: 400;
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.uipack-span .uipack-span__short {
+  display: var(--sp-label-short, none);
+  /* One word per line: "Post-train" breaks after its hyphen, single words stay whole. */
+  width: min-content;
+  font-size: 11px;
+  line-height: 14px;
+  letter-spacing: -0.01em;
+}
+.uipack-span .uipack-span__full {
+  display: var(--sp-label-full, none);
+  font-size: var(--sp-label-size, 11px);
+  line-height: 1.25;
+}
+/* How many companies sell into each layer, under its name (wide layout). */
+.uipack-span .uipack-span__col > .uipack-span__ccount {
+  display: var(--sp-ccount, none);
+  margin-top: 2px;
+  font: 400 11px/14px var(--sp-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--sp-muted);
+  text-decoration: none;
+}
+.uipack-span .uipack-span__col {
+  flex-direction: column;
+  align-items: center;
+}
+.uipack-span .uipack-span__zones > [data-zone-start] > span,
+.uipack-span .uipack-span__col[data-zone-start] {
+  box-shadow: inset 1px 0 0 var(--sp-hair);
+}
+.uipack-span .uipack-span__col[data-zone-start] {
+  border-top-left-radius: 0;
+}
+
+/* Shown count and the expand control, above the list and at its foot. */
+.uipack-span .uipack-span__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+  min-height: var(--sp-target);
+  padding: 0;
+  font-size: var(--ui-text-1);
+  color: var(--sp-muted);
+}
+.uipack-span .uipack-span__toggle--foot {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: var(--ui-text-2);
+}
+.uipack-span .uipack-span__toggle--foot::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-top: -3px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform var(--ui-dur-quick) var(--ui-ease-settle);
+}
+.uipack-span:has(.uipack-span__expand:not(:checked)) .uipack-span__toggle--foot {
+  /* One "Show all" at a time: the top toggle expands; the foot's only job is to collapse a long
+     expanded list from where the reader finished it. */
+  display: none;
+}
+.uipack-span:has(.uipack-span__expand:checked) .uipack-span__toggle--foot::before {
+  margin-top: 3px;
+  transform: rotate(-135deg);
+}
+.uipack-span:has(.uipack-span__expand:focus-visible) .uipack-span__toggle {
+  outline: 2px solid var(--sp-accent);
+  outline-offset: 2px;
+}
+.uipack-span .uipack-span__less,
+.uipack-span:has(.uipack-span__expand:checked) .uipack-span__more {
+  display: none;
+}
+.uipack-span:has(.uipack-span__expand:checked) .uipack-span__less {
+  display: inline;
+}
+
+/* ---------- body: zone rules, the column band, groups, rows ---------- */
+.uipack-span .uipack-span__body {
+  position: relative;
+}
+.uipack-span .uipack-span__rule,
+.uipack-span .uipack-span__body::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.uipack-span .uipack-span__rule {
+  display: var(--sp-wide, none);
+  left: calc(var(--sp-name-col, 0px) + (100% - var(--sp-name-col, 0px)) * var(--k) / var(--sp-cols));
+  width: 1px;
+  background: var(--sp-hair);
+}
+.uipack-span .uipack-span__body::before {
+  content: "";
+  display: none;
+  left: calc(var(--sp-name-col, 0px) + (100% - var(--sp-name-col, 0px)) * var(--sp-active, 0) / var(--sp-cols));
+  width: calc((100% - var(--sp-name-col, 0px)) / var(--sp-cols));
+  background: var(--sp-band);
+}
+.uipack-span:has(.uipack-span__layer-input:checked) .uipack-span__body::before {
+  display: var(--sp-wide, none);
+}
+/* Hovering a column header (fine pointers), or with enhanceSpanChart a
+   column in the rows, shows a fainter band; the chosen layer's band keeps its
+   own strength. */
+.uipack-span .uipack-span__body::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  display: none;
+  left: calc(var(--sp-name-col, 0px) + (100% - var(--sp-name-col, 0px)) * var(--sp-hover, 0) / var(--sp-cols));
+  width: calc((100% - var(--sp-name-col, 0px)) / var(--sp-cols));
+  background: var(--sp-band-hover);
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .uipack-span .uipack-span__body::after {
+    display: var(--sp-hover-on, none);
+  }
+}
+
+.uipack-span .uipack-span__group-head {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 12px 0 6px;
+}
+/* With the enhancement measuring the header, each group's label sticks under
+   it while the group's rows scroll past. It stacks above the bars and an open
+   row (z-index 2) and below the header (4), which it slides under at the
+   group's end. */
+.uipack-span[data-span-enhanced] .uipack-span__group-head {
+  position: sticky;
+  top: calc(var(--sp-sticky) + var(--sp-head-h, 0px));
+  z-index: 3;
+  margin: 0 -8px;
+  padding: 12px 8px 6px;
+  background: var(--sp-bg);
+  --sp-gh-inset: 8px;
+}
+/* The group's own column, underlined on its heading line across that column's
+   width (inset 6px a side), so it reads as "this column" rather than a stray
+   point: the staircase reads even when each group shows one row. Only beside
+   a name column; in the stacked layouts it would need a line of its own. */
+.uipack-span .uipack-span__mark {
+  --sp-col-w: calc((100% - 2 * var(--sp-gh-inset, 0px) - var(--sp-name-col, 0px)) / var(--sp-cols));
+  display: var(--sp-wide, none);
+  position: absolute;
+  top: 18.5px;
+  left: calc(var(--sp-gh-inset, 0px) + var(--sp-name-col, 0px) + var(--sp-col-w) * var(--k) + 6px);
+  width: calc(var(--sp-col-w) - 12px);
+  height: 3px;
+  border-radius: var(--ui-radius-xs);
+  background: var(--sp-accent);
+}
+.uipack-span .uipack-span__count {
+  font: 400 11px/16px var(--sp-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--sp-muted);
+}
+/* "1 of 6" in the featured view, the total when expanded or filtered, and the
+   live count from enhanceSpanChart under a filter. */
+.uipack-span .uipack-span__count--featured,
+.uipack-span .uipack-span__count--live,
+.uipack-span:not([data-span-searching]):has(.uipack-span__expand:not(:checked)):not(
+    :has(.uipack-span__layer-input:checked, .uipack-span__tier-input:checked, .uipack-span__deals-input:checked)
+  )
+  .uipack-span__count--total,
+.uipack-span[data-span-counting]:has(
+    .uipack-span__layer-input:checked,
+    .uipack-span__tier-input:checked,
+    .uipack-span__deals-input:checked
+  )
+  .uipack-span__count--total,
+.uipack-span[data-span-searching] .uipack-span__count--total {
+  display: none;
+}
+.uipack-span:not([data-span-searching]):has(.uipack-span__expand:not(:checked)):not(
+    :has(.uipack-span__layer-input:checked, .uipack-span__tier-input:checked, .uipack-span__deals-input:checked)
+  )
+  .uipack-span__count--featured,
+.uipack-span[data-span-counting]:has(
+    .uipack-span__layer-input:checked,
+    .uipack-span__tier-input:checked,
+    .uipack-span__deals-input:checked
+  )
+  .uipack-span__count--live,
+.uipack-span[data-span-searching] .uipack-span__count--live {
+  display: inline;
+}
+
+.uipack-span .uipack-span__rows {
+  padding: 0;
+}
+.uipack-span .uipack-span__item {
+  display: block;
+  margin: 0 -8px;
+  border-bottom: 1px solid var(--sp-hair);
+}
+/* Rows hidden in the featured view with hidden="until-found" (enhanced). */
+.uipack-span .uipack-span__item[hidden],
+.uipack-span .uipack-span__group[hidden] {
+  border: 0;
+}
+.uipack-span .uipack-span__item > details {
+  display: block;
+}
+.uipack-span .uipack-span__item summary {
+  display: block;
+  padding: 0 8px;
+  list-style: none;
+  cursor: pointer;
+  scroll-margin-top: calc(var(--sp-sticky) + var(--sp-head-h, 100px) + 40px);
+  -webkit-tap-highlight-color: transparent;
+}
+.uipack-span .uipack-span__item summary::-webkit-details-marker {
+  display: none;
+}
+.uipack-span .uipack-span__item summary::marker {
+  content: "";
+}
+.uipack-span .uipack-span__item summary:focus-visible {
+  outline: 2px solid var(--sp-accent);
+  outline-offset: -2px;
+}
+
+.uipack-span .uipack-span__line {
+  display: grid;
+  grid-template-columns: var(--sp-line-cols, minmax(0, 1fr));
+  align-items: center;
+  row-gap: 6px;
+  /* Every row the same height in the wide layout, with or without a badge. */
+  min-height: var(--sp-line-min, 36px);
+  padding: var(--sp-line-pad, 8px 0 10px);
+}
+
+/* Name cell: chevron and logo, the name (up to two lines) with its size, and
+   any badge and tags on a line under the name. */
+.uipack-span .uipack-span__name {
+  display: grid;
+  grid-template-columns: 8px 24px minmax(0, 1fr);
+  grid-template-areas:
+    "chev logo nv"
+    "chev logo sub";
+  align-items: center;
+  column-gap: 8px;
+  min-width: 0;
+  padding: var(--sp-name-pad, 0);
+}
+.uipack-span .uipack-span__name > i {
+  grid-area: chev;
+  justify-self: center;
+  width: 8px;
+  height: 8px;
+  margin-right: 2px;
+  border-right: 1.75px solid var(--sp-chevron);
+  border-bottom: 1.75px solid var(--sp-chevron);
+  transform: rotate(-45deg);
+  transition: transform var(--ui-dur-quick) var(--ui-ease-settle);
+}
+.uipack-span .uipack-span__item > details[open] .uipack-span__name > i {
+  transform: translateY(-2px) rotate(45deg);
+}
+.uipack-span .uipack-span__logo {
+  grid-area: logo;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  overflow: hidden;
+  border: 1px solid var(--sp-hair);
+  border-radius: var(--ui-radius-sm);
+  background: var(--sp-logo-bg);
+  filter: var(--sp-logo-filter);
+}
+.uipack-span .uipack-span__logo img {
+  display: block;
+  width: 20px;
+  height: 20px;
+  max-width: none;
+  margin: 0;
+  object-fit: contain;
+}
+/* No logo: two letters on a transparent tile, so a column of them stays quiet. */
+.uipack-span .uipack-span__logo--mono {
+  border-color: transparent;
+  background: transparent;
+  filter: none;
+  font: 600 11px/1 var(--sp-mono);
+  letter-spacing: -0.02em;
+  color: var(--sp-muted);
+}
+/* Name and size on one line. The name gives way first, wrapping to two lines
+   down to about 9ch (82px at 14px); only then does the size shrink, cut with an ellipsis
+   (its full text is in the row's sentence and detail). In the wide layout
+   the name grows, so sizes sit at the cell's right edge. */
+.uipack-span .uipack-span__nv {
+  grid-area: nv;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.uipack-span .uipack-span__nv > b {
+  flex: var(--sp-label-grow, 0) 1 auto;
+  min-width: min(9ch, 100%);
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-weight: 500;
+  line-height: 18px;
+  overflow-wrap: break-word;
+}
+.uipack-span .uipack-span__nv > em {
+  flex: 0 0.0001 auto;
+  margin-left: auto;
+  max-width: 72px;
+  min-width: 0;
+  overflow: hidden;
+  text-align: right;
+  font: 400 11px/16px var(--sp-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--sp-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.uipack-span .uipack-span__sub {
+  grid-area: sub;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  min-width: 0;
+  margin-top: 2px;
+}
+.uipack-span .uipack-span__tag {
+  font: 400 11px/14px var(--sp-mono);
+  color: var(--sp-muted);
+  white-space: nowrap;
+}
+/* Deal badges never cut: the pill wraps inside a long buyer name. Pending is
+   a dashed pill and licensed a wave arrow; the legend and each row's
+   sentence say so in words. */
+.uipack-span .uipack-span__badge {
+  min-width: 0;
+  max-width: 100%;
+  padding: 0 5px;
+  border: 1px solid var(--sp-change);
+  border-radius: var(--ui-radius-xs);
+  font: 400 11px/14px var(--sp-mono);
+  color: var(--sp-change-ink);
+  text-wrap: balance;
+}
+.uipack-span .uipack-span__badge[data-kind="pending"] {
+  border-style: dashed;
+}
+.uipack-span .uipack-span__badge[data-kind="shutdown"] {
+  border-color: var(--sp-border);
+  color: var(--sp-muted);
+}
+
+.uipack-span .uipack-span__track {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--sp-cols), minmax(0, 1fr));
+  align-items: center;
+  height: 16px;
+}
+.uipack-span .uipack-span__track > span {
+  position: relative;
+  z-index: 2;
+  grid-column: var(--a) / span var(--n);
+  height: 14px;
+  margin: 0 var(--sp-inset);
+  overflow: hidden;
+  border: 1px solid var(--sp-line);
+  border-radius: var(--ui-radius-xs);
+  /* A faint tick on each column boundary inside a long bar. */
+  background:
+    linear-gradient(to left, var(--sp-sep) 1px, transparent 1px) calc(-1 * (var(--sp-inset) + 1px)) 0 /
+      calc((100% + 2 * (var(--sp-inset) + 1px)) / var(--n)) 100% repeat-x,
+    var(--sp-tint);
+}
+.uipack-span .uipack-span__track > span > span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--at) * (100% + 2 * (var(--sp-inset) + 1px)) / var(--n) - var(--sp-inset) - 1px);
+  width: calc((100% + 2 * (var(--sp-inset) + 1px)) / var(--n));
+  background: var(--sp-accent);
+}
+/* Under a layer filter every visible bar touches the chosen column: give the
+   bars full accent edges so they stay distinct inside the band. */
+.uipack-span:has(.uipack-span__layer-input:checked) .uipack-span__track > span {
+  border-color: var(--sp-accent);
+}
+/* Stacked rows: the band is drawn per track so it never crosses a name. */
+.uipack-span:has(.uipack-span__layer-input:checked) .uipack-span__track::before {
+  content: "";
+  display: var(--sp-stacked, block);
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  left: calc(100% * var(--sp-active, 0) / var(--sp-cols));
+  width: calc(100% / var(--sp-cols));
+  background: var(--sp-band);
+  pointer-events: none;
+}
+
+/* The opened row: a card in the diagram node style, under the name. */
+.uipack-span .uipack-span__detail {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 4px;
+  margin: var(--sp-detail-margin, 0 8px 10px 40px);
+  padding: 10px 12px;
+  border: 1.25px solid var(--sp-node-edge);
+  border-radius: var(--sp-radius);
+  background: var(--sp-node-fill);
+  font-size: var(--ui-text-2);
+  line-height: 1.5;
+}
+.uipack-span .uipack-span__detail > p:first-child:not(.uipack-span__meta) {
+  max-width: 72ch;
+}
+.uipack-span .uipack-span__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  /* Gaps, not separator glyphs, so a wrap never leaves a dangling dot. */
+  gap: 2px 16px;
+  font-size: var(--ui-text-1);
+  color: var(--sp-muted);
+}
+.uipack-span .uipack-span__meta a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--sp-link-target);
+  color: var(--sp-accent-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.uipack-span .uipack-span__meta a:focus-visible {
+  outline: 2px solid var(--sp-accent);
+  outline-offset: 2px;
+  border-radius: var(--ui-radius-xs);
+}
+
+.uipack-span .uipack-span__empty,
+.uipack-span .uipack-span__nomatch:not([hidden]) {
+  position: relative;
+  z-index: 2;
+  display: none;
+  justify-items: center;
+  gap: 10px;
+  margin: 16px 0;
+  padding: 20px 16px;
+  border: 1.25px solid var(--sp-node-edge);
+  border-radius: var(--sp-radius);
+  background: var(--sp-node-fill);
+  text-align: center;
+  font-size: var(--ui-text-2);
+  color: var(--sp-muted);
+}
+.uipack-span .uipack-span__nomatch:not([hidden]) {
+  display: grid;
+}
+.uipack-span .uipack-span__empty .uipack-span__clear {
+  margin-top: 4px;
+  font-size: var(--ui-text-2);
+}
+
+/* ---------- footer ---------- */
+.uipack-span .uipack-span__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  min-height: 44px;
+  margin: 0 -8px;
+  padding: 12px 8px 16px;
+}
+.uipack-span .uipack-span__status {
+  font-size: var(--ui-text-2);
+  font-weight: 500;
+}
+.uipack-span .uipack-span__asof {
+  margin-left: auto;
+  font: 400 11px/16px var(--sp-mono);
+  color: var(--sp-muted);
+}
+
+/* ---------- subset and filter state ---------- */
+/* Collapsed and unfiltered: only featured rows. Any active filter, or a
+   search, shows every matching row, featured or not. With find-in-page support
+   the enhancement hides them with hidden="until-found" instead. */
+.uipack-span:not([data-span-find], [data-span-searching]):has(.uipack-span__expand:not(:checked)):not(
+    :has(.uipack-span__layer-input:checked, .uipack-span__tier-input:checked, .uipack-span__deals-input:checked)
+  )
+  .uipack-span__item:not([data-featured]),
+.uipack-span:not([data-span-find], [data-span-searching]):has(.uipack-span__expand:not(:checked)):not(
+    :has(.uipack-span__layer-input:checked, .uipack-span__tier-input:checked, .uipack-span__deals-input:checked)
+  )
+  .uipack-span__group:not([data-featured]),
+.uipack-span .uipack-span__item[data-span-miss],
+.uipack-span .uipack-span__group[data-span-miss],
+.uipack-span[data-span-searching] .uipack-span__top,
+.uipack-span[data-span-searching] .uipack-span__toggle--foot,
+.uipack-span:has(.uipack-span__deals-input:checked) .uipack-span__item:not([data-deal]),
+.uipack-span:has(.uipack-span__deals-input:checked) .uipack-span__group:not([data-deals]),
+.uipack-span:has(.uipack-span__layer-input:checked, .uipack-span__tier-input:checked, .uipack-span__deals-input:checked)
+  .uipack-span__top,
+.uipack-span:has(.uipack-span__layer-input:checked, .uipack-span__tier-input:checked, .uipack-span__deals-input:checked)
+  .uipack-span__toggle--foot {
+  display: none;
+}
+
+@media (hover: hover) {
+  .uipack-span .uipack-span__item summary:hover {
+    background: var(--sp-raised);
+  }
+  /* The hovered column's header takes the faint band, layered over the
+     chosen one's. (A color-mix of the two crashes WebKit on hover.) */
+  .uipack-span .uipack-span__col:hover,
+  .uipack-span .uipack-span__col[data-span-hover] {
+    background-image: linear-gradient(var(--sp-band-hover), var(--sp-band-hover));
+  }
+  .uipack-span .uipack-span__chip:hover {
+    border-color: color-mix(in srgb, var(--sp-accent) calc(var(--sp-sel, 0) * 100%), var(--sp-fg));
+  }
+  .uipack-span .uipack-span__toggle--foot:hover {
+    border-color: var(--sp-fg);
+  }
+}
+
+/* From 640px, zone labels take the tracked uppercase label style. */
+@container uipack-span (min-width: 640px) {
+  .uipack-span .uipack-span__zones > span {
+    padding: 0 4px;
+  }
+  .uipack-span .uipack-span__zones > span > span {
+    overflow: hidden;
+    font: 600 11px/16px var(--sp-label-font);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--sp-label-ink);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+
+/* ==================== LayerStack ==================== */
+/* On a phone the chart's small print steps up to 12px: the key's section
+   labels and the deal badges, which read as words, not marks. */
+@container uipack-span (max-width: 639.98px) {
+  .uipack-span .uipack-span__key-label,
+  .uipack-span .uipack-span__drawer .uipack-span__key > li > .uipack-span__key-label,
+  .uipack-span .uipack-span__badge {
+    font-size: var(--ui-text-1);
+  }
+}
+/* The site's diagram language: bands are nodes (raised fill, 1.25px edge at
+   70% ink, the shared radius) that link to their sections; zones are dashed
+   group boxes labelled inside at the top left; rails are bracket connectors,
+   a line over exactly their bands with a square at each end. */
+.uipack-stack {
+  --ls-bracket-w: 148px;
+  --ls-target: 44px;
+  --ls-gap: 6px;
+  container: uipack-stack / inline-size;
+  font-size: var(--ui-text-2);
+  line-height: 1.45;
+}
+
+.uipack-stack .uipack-stack__head {
+  display: grid;
+  gap: 8px;
+  padding: 0 0 14px;
+}
+.uipack-stack .uipack-stack__title {
+  font: 600 var(--ui-text-4)/1.25 var(--sp-sans);
+  letter-spacing: -0.01em;
+}
+.uipack-stack .uipack-stack__caption {
+  max-width: 68ch;
+  font-size: var(--ui-text-2);
+  line-height: 1.55;
+}
+
+.uipack-stack .uipack-stack__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--ls-gap);
+  column-gap: 12px;
+}
+.uipack-stack .uipack-stack__zone {
+  display: contents;
+}
+.uipack-stack .uipack-stack__box,
+.uipack-stack .uipack-stack__zone-head,
+.uipack-stack .uipack-stack__band,
+.uipack-stack .uipack-stack__end,
+.uipack-stack .uipack-stack__bracket {
+  grid-column: 1 / -1;
+  grid-row: var(--rc);
+  min-width: 0;
+}
+
+/* Zone: a dashed box from its label row to its end row. The end row (12px)
+   and the box's 8px bottom margin leave 10px under the last band and 14px
+   between boxes. */
+.uipack-stack .uipack-stack__box {
+  margin-bottom: 8px;
+  border: 1.25px dashed var(--sp-group-edge);
+  border-radius: var(--sp-radius);
+}
+.uipack-stack .uipack-stack__end {
+  height: 12px;
+}
+.uipack-stack .uipack-stack__zone-head,
+.uipack-stack .uipack-stack__check,
+.uipack-stack .uipack-stack__rail-label,
+.uipack-stack .uipack-stack__across-head,
+.uipack-stack .uipack-stack__bracket {
+  /* 12px: the stack's smallest text, labels and notes included. */
+  font: 600 var(--ui-text-1)/16px var(--sp-label-font);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sp-label-ink);
+}
+/* "MODELS · BUILT ONCE PER MODEL"; on phones the note takes its own line. */
+.uipack-stack .uipack-stack__zone-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 3px;
+  margin: 0 12px;
+  padding-top: 9px;
+}
+.uipack-stack .uipack-stack__note {
+  flex-basis: 100%;
+}
+
+/* Band: one node. A link band carries "Go to section ↓" at its right edge;
+   a band with `detail` opens instead; a band with neither is plain text. */
+.uipack-stack .uipack-stack__band {
+  display: block;
+  margin: 0 10px;
+  border: 1.25px solid var(--sp-node-edge);
+  border-radius: var(--sp-radius);
+  background: var(--sp-node-fill);
+  color: var(--sp-fg);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Phones: a metric, when given, sits under the words; from 640px it takes
+   its own column before the affordance. */
+.uipack-stack .uipack-stack__face {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  grid-template-areas:
+    "idx text go"
+    ". metric go";
+  align-items: start;
+  column-gap: 8px;
+  min-height: var(--ls-target);
+  /* On the 4px grid; a one-line band is still the 44px target (20px of text and 24 of padding). */
+  padding: 12px;
+  list-style: none;
+}
+.uipack-stack summary.uipack-stack__face {
+  cursor: pointer;
+}
+.uipack-stack .uipack-stack__face::-webkit-details-marker {
+  display: none;
+}
+.uipack-stack .uipack-stack__face::marker {
+  content: "";
+}
+.uipack-stack .uipack-stack__index {
+  grid-area: idx;
+  font: 400 var(--ui-text-1)/20px var(--sp-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--sp-muted);
+}
+/* Title and constraint share a line where they fit; otherwise the
+   constraint wraps whole under the title. */
+.uipack-stack .uipack-stack__text {
+  grid-area: text;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  min-width: 0;
+}
+.uipack-stack .uipack-stack__text > b {
+  font: 600 var(--ui-text-3)/20px var(--sp-sans);
+}
+.uipack-stack .uipack-stack__summary {
+  min-width: 0;
+  font-size: var(--ui-text-2);
+  line-height: 18px;
+  color: color-mix(in srgb, var(--sp-fg) 75%, transparent);
+  text-wrap: pretty;
+}
+.uipack-stack .uipack-stack__metric {
+  grid-area: metric;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+  margin-top: 2px;
+}
+.uipack-stack .uipack-stack__metric > strong {
+  font: 600 var(--ui-text-2)/18px var(--sp-sans);
+  font-variant-numeric: tabular-nums;
+}
+.uipack-stack .uipack-stack__metric > span:last-child {
+  font: 400 var(--ui-text-1)/14px var(--sp-sans);
+  color: var(--sp-muted);
+}
+.uipack-stack .uipack-stack__go,
+.uipack-stack .uipack-stack__face > i {
+  grid-area: go;
+  align-self: center;
+}
+/* Arrows are CSS content: visible, but not text that a label-in-name check compares. */
+.uipack-stack .uipack-stack__go::before,
+.uipack-stack .uipack-stack__arrow::before {
+  content: "↓";
+}
+.uipack-stack .uipack-stack__go {
+  font: 500 var(--ui-text-2)/16px var(--sp-sans);
+  color: var(--sp-muted);
+  white-space: nowrap;
+}
+/* At rest only the arrow shows. From 640px the words fade in on hover and
+   focus, in the metric's cell (the metric fades out), so nothing moves;
+   narrower bands keep just the arrow. */
+.uipack-stack .uipack-stack__go-text {
+  display: none;
+  grid-area: metric;
+  align-self: center;
+  justify-self: end;
+  font: 500 var(--ui-text-1)/16px var(--sp-sans);
+  color: var(--ls-title, var(--sp-muted));
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity var(--ui-dur-quick) var(--ui-ease-settle);
+}
+.uipack-stack .uipack-stack__metric {
+  transition: opacity var(--ui-dur-quick) var(--ui-ease-settle);
+}
+.uipack-stack a.uipack-stack__band:focus-visible .uipack-stack__go-text {
+  opacity: 1;
+}
+.uipack-stack a.uipack-stack__band:focus-visible .uipack-stack__metric {
+  opacity: 0;
+}
+/* Disclosure mark of a band with `detail`: points down, turns up when open. */
+.uipack-stack .uipack-stack__face > i {
+  width: 8px;
+  height: 8px;
+  margin: -4px 2px 0;
+  border-right: 1.75px solid var(--sp-chevron);
+  border-bottom: 1.75px solid var(--sp-chevron);
+  transform: rotate(45deg);
+  transition: transform var(--ui-dur-quick) var(--ui-ease-settle);
+}
+.uipack-stack .uipack-stack__band[open] .uipack-stack__face > i {
+  margin-top: 4px;
+  transform: rotate(-135deg);
+}
+.uipack-stack .uipack-stack__detail {
+  display: grid;
+  gap: 4px;
+  padding: 0 12px 10px 40px;
+  font-size: var(--ui-text-2);
+  line-height: 1.5;
+}
+.uipack-stack .uipack-stack__check {
+  margin-right: 4px;
+}
+.uipack-stack .uipack-stack__read {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--ls-target);
+  color: var(--sp-accent-ink);
+  font-size: var(--ui-text-2);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+/* Emphasis, as in the diagrams: an accent edge and accent title. */
+.uipack-stack a.uipack-stack__band:focus-visible,
+.uipack-stack .uipack-stack__band > summary:focus-visible,
+.uipack-stack .uipack-stack__read:focus-visible,
+.uipack-stack .uipack-stack__rail:focus-visible,
+.uipack-stack .uipack-stack__node:focus-visible {
+  outline: 2px solid var(--sp-accent);
+  outline-offset: 2px;
+}
+.uipack-stack a.uipack-stack__band:focus-visible,
+.uipack-stack .uipack-stack__band:has(> summary:focus-visible),
+.uipack-stack a.uipack-stack__node:focus-visible {
+  border-color: var(--sp-accent);
+  --ls-title: var(--sp-accent-ink);
+}
+.uipack-stack .uipack-stack__band > summary:focus-visible {
+  outline-offset: 3px;
+  border-radius: var(--sp-radius);
+}
+.uipack-stack .uipack-stack__text > b,
+.uipack-stack .uipack-stack__go,
+.uipack-stack .uipack-stack__node > b {
+  color: var(--ls-title, inherit);
+}
+.uipack-stack .uipack-stack__go {
+  color: var(--ls-title, var(--sp-muted));
+}
+@media (hover: hover) {
+  .uipack-stack a.uipack-stack__band:hover,
+  .uipack-stack .uipack-stack__band:has(> summary:hover),
+  .uipack-stack a.uipack-stack__node:hover {
+    border-color: var(--sp-accent);
+    --ls-title: var(--sp-accent-ink);
+  }
+  .uipack-stack a.uipack-stack__rail:hover {
+    --ls-ink: var(--sp-accent);
+    color: var(--sp-accent-ink);
+  }
+  .uipack-stack a.uipack-stack__band:hover .uipack-stack__go-text {
+    opacity: 1;
+  }
+  .uipack-stack a.uipack-stack__band:hover .uipack-stack__metric {
+    opacity: 0;
+  }
+}
+
+/* Brackets, below 1000px: a small label above the zone they start in (or
+   inside it, above their top band). */
+.uipack-stack .uipack-stack__bracket {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 2px;
+  padding-top: 4px;
+}
+.uipack-stack .uipack-stack__bracket[data-inside] {
+  margin: 0 12px;
+}
+.uipack-stack .uipack-stack__bracket::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--ui-radius-xs);
+  background: var(--sp-node-edge);
+}
+
+/* Rails: bracket connectors beside the stack from 640px. Below that the
+   list under the stack carries them, as nodes. */
+.uipack-stack .uipack-stack__rail {
+  display: none;
+}
+.uipack-stack .uipack-stack__across {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.uipack-stack .uipack-stack__across ul {
+  display: grid;
+  gap: var(--ls-gap);
+}
+/* Name and range on one line, the summary under them. */
+.uipack-stack .uipack-stack__node {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  min-height: var(--ls-target);
+  padding: 8px 36px 8px 12px;
+  border: 1.25px solid var(--sp-node-edge);
+  border-radius: var(--sp-radius);
+  background: var(--sp-node-fill);
+  color: var(--sp-fg);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.uipack-stack .uipack-stack__node > b {
+  font: 600 var(--ui-text-2)/20px var(--sp-sans);
+}
+.uipack-stack .uipack-stack__span {
+  font: 400 var(--ui-text-1)/16px var(--sp-mono);
+  color: var(--sp-muted);
+}
+.uipack-stack .uipack-stack__node > .uipack-stack__arrow {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+  font: 500 var(--ui-text-2)/1 var(--sp-sans);
+  color: var(--ls-title, var(--sp-muted));
+}
+.uipack-stack .uipack-stack__across-summary {
+  flex-basis: 100%;
+  font-size: var(--ui-text-2);
+  line-height: 18px;
+  color: color-mix(in srgb, var(--sp-fg) 75%, transparent);
+}
+
+/* Phones: each band is one 44px line (index, name, arrow); the constraint
+   and any metric stay in the link's name and the page's text, not on screen. */
+@container uipack-stack (max-width: 479.98px) {
+  .uipack-stack .uipack-stack__summary,
+  .uipack-stack .uipack-stack__metric {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* From 640px: the bracket rails and the note beside its zone label. */
+@container uipack-stack (min-width: 640px) {
+  .uipack-stack .uipack-stack__grid {
+    grid-template-columns: minmax(0, 1fr) repeat(var(--ls-rails), max-content);
+  }
+  .uipack-stack[data-rails="0"] .uipack-stack__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .uipack-stack .uipack-stack__box,
+  .uipack-stack .uipack-stack__zone-head,
+  .uipack-stack .uipack-stack__band,
+  .uipack-stack .uipack-stack__end,
+  .uipack-stack .uipack-stack__bracket {
+    grid-column: 1;
+  }
+  /* Beside the zone's name, the note follows a dot with a no-break space on each side, and no flex
+     gap on top of them: "SERVING AND PRODUCT · RUN". */
+  .uipack-stack .uipack-stack__zone-head {
+    column-gap: 0;
+  }
+  .uipack-stack .uipack-stack__note {
+    flex-basis: auto;
+  }
+  .uipack-stack .uipack-stack__note::before {
+    content: "\00a0·\00a0";
+    content: "\00a0·\00a0" / "";
+  }
+  .uipack-stack .uipack-stack__face {
+    grid-template-columns: 20px minmax(0, 1fr) auto auto;
+    grid-template-areas: "idx text metric go";
+    padding: 12px 16px 12px 12px;
+  }
+  .uipack-stack .uipack-stack__go-text {
+    display: block;
+  }
+  .uipack-stack .uipack-stack__metric {
+    display: grid;
+    align-self: center;
+    justify-items: end;
+    gap: 0;
+    margin: 0;
+    text-align: right;
+  }
+  .uipack-stack .uipack-stack__detail {
+    padding: 0 14px 10px 42px;
+  }
+  /* The line runs over exactly the rail's bands; the squares mark its ends
+     and the label sits beside the top one. */
+  .uipack-stack .uipack-stack__rail {
+    --ls-ink: var(--sp-node-edge);
+    position: relative;
+    display: block;
+    grid-column: var(--cn);
+    grid-row: var(--rc);
+    min-height: 0;
+    padding-left: 13px;
+    background: linear-gradient(var(--ls-ink), var(--ls-ink)) no-repeat 3.375px 0 / 1.25px 100%;
+    color: var(--sp-label-ink);
+    text-decoration: none;
+  }
+  .uipack-stack .uipack-stack__rail::before,
+  .uipack-stack .uipack-stack__rail::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: var(--ui-radius-xs);
+    background: var(--ls-ink);
+  }
+  .uipack-stack .uipack-stack__rail::before {
+    top: 0;
+  }
+  .uipack-stack .uipack-stack__rail::after {
+    bottom: 0;
+  }
+  .uipack-stack .uipack-stack__rail-label {
+    display: block;
+    margin-top: -4px;
+    color: inherit;
+    white-space: nowrap;
+  }
+  /* The link's arrow sits under its label, down the line, so it costs the
+     rail no width. */
+  .uipack-stack .uipack-stack__rail-label > .uipack-stack__arrow {
+    display: block;
+    font: 500 var(--ui-text-2)/16px var(--sp-sans);
+    letter-spacing: 0;
+  }
+  .uipack-stack a.uipack-stack__rail:focus-visible {
+    --ls-ink: var(--sp-accent);
+    color: var(--sp-accent-ink);
+    outline-offset: 4px;
+  }
+  .uipack-stack .uipack-stack__across {
+    display: none;
+  }
+}
+
+/* From 1000px with brackets: a bracket column on the left, drawn like the
+   rails but facing the stack, and rows without the bracket label rows. */
+@container uipack-stack (min-width: 1000px) {
+  .uipack-stack[data-brackets] .uipack-stack__grid {
+    grid-template-columns: var(--ls-bracket-w) minmax(0, 1fr) repeat(var(--ls-rails), max-content);
+  }
+  .uipack-stack[data-brackets][data-rails="0"] .uipack-stack__grid {
+    grid-template-columns: var(--ls-bracket-w) minmax(0, 1fr);
+  }
+  .uipack-stack[data-brackets] .uipack-stack__box,
+  .uipack-stack[data-brackets] .uipack-stack__zone-head,
+  .uipack-stack[data-brackets] .uipack-stack__band,
+  .uipack-stack[data-brackets] .uipack-stack__end {
+    grid-column: 2;
+    grid-row: var(--rw);
+  }
+  .uipack-stack[data-brackets] .uipack-stack__rail {
+    grid-column: var(--cw);
+    grid-row: var(--rw);
+  }
+  .uipack-stack[data-brackets] .uipack-stack__bracket {
+    position: relative;
+    display: block;
+    grid-column: 1;
+    grid-row: var(--rw);
+    margin: 0;
+    padding: 0 14px 0 0;
+    text-align: right;
+    background: linear-gradient(var(--sp-node-edge), var(--sp-node-edge)) no-repeat right 3.375px top 0 / 1.25px 100%;
+  }
+  .uipack-stack[data-brackets] .uipack-stack__bracket > span:first-child {
+    display: block;
+    margin-top: -4px;
+  }
+  .uipack-stack[data-brackets] .uipack-stack__bracket::before,
+  .uipack-stack[data-brackets] .uipack-stack__bracket::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: var(--ui-radius-xs);
+    background: var(--sp-node-edge);
+  }
+  .uipack-stack[data-brackets] .uipack-stack__bracket::before {
+    top: 0;
+  }
+  .uipack-stack[data-brackets] .uipack-stack__bracket::after {
+    bottom: 0;
+  }
+}
+
+/* Hover feedback eases in (colour, border, background only; nothing that
+   moves a box). The LayerStack's "↓" nudges 2px toward where it goes. */
+@media (prefers-reduced-motion: no-preference) {
+  .uipack-span .uipack-span__item summary {
+    transition: background-color var(--ui-dur-quick) var(--ui-ease-settle);
+  }
+  .uipack-span .uipack-span__chip,
+  .uipack-span .uipack-span__toggle--foot,
+  .uipack-span .uipack-span__clear,
+  .uipack-stack .uipack-stack__band,
+  .uipack-stack .uipack-stack__node,
+  .uipack-stack .uipack-stack__read {
+    transition:
+      border-color var(--ui-dur-quick) var(--ui-ease-settle),
+      transform var(--ui-dur-quick) var(--ui-ease-settle);
+  }
+  .uipack-stack .uipack-stack__text > b,
+  .uipack-stack .uipack-stack__node > b,
+  .uipack-stack .uipack-stack__rail {
+    transition: color var(--ui-dur-quick) var(--ui-ease-settle);
+  }
+  .uipack-stack .uipack-stack__go {
+    transition:
+      color var(--ui-dur-quick) var(--ui-ease-settle),
+      transform var(--ui-dur-quick) var(--ui-ease-settle);
+  }
+  @media (hover: hover) {
+    .uipack-stack a.uipack-stack__band:hover .uipack-stack__go {
+      transform: translateY(2px);
+    }
+  }
+}
+
+/* Pressed: the style's one press, on whatever acts as a button or a link card. */
+.uipack-span .uipack-span__chip:active,
+.uipack-span .uipack-span__toggle--foot:active,
+.uipack-span .uipack-span__clear:active,
+.uipack-stack a.uipack-stack__band:active,
+.uipack-stack a.uipack-stack__node:active,
+.uipack-stack a.uipack-stack__read:active {
+  transform: var(--ui-press);
+}
+
+/* Entrance: as a stack scrolls into view its bands settle in, a step apart. They
+   only move. A finished band is never faded out while it is outside the viewport,
+   because a full-page capture, a print or a reader's "find" lands there. Timeline
+   rows have no entrance: they cannot move under the sticky header, and a fade
+   would hide them. CSS-only, where scroll-driven animations exist. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .uipack-stack .uipack-stack__band {
+      --ls-i: 0;
+      /* Backwards only: a finished band holds no transform of its own, so its press still shows. */
+      animation: uipack-stack-enter var(--ui-ease-settle) backwards;
+      animation-timeline: view();
+      animation-range: entry calc(var(--ls-i) * 5%) entry calc(40% + var(--ls-i) * 5%);
+    }
+    .uipack-stack .uipack-stack__band + .uipack-stack__band {
+      --ls-i: 1;
+    }
+    .uipack-stack .uipack-stack__band + .uipack-stack__band + .uipack-stack__band {
+      --ls-i: 2;
+    }
+    .uipack-stack .uipack-stack__band + .uipack-stack__band + .uipack-stack__band + .uipack-stack__band {
+      --ls-i: 3;
+    }
+  }
+}
+/* A host that turns entrances off (<html data-uipack-entrance="off">, src/entrance.ts) gets the
+   resting frame here too. */
+:root[data-uipack-entrance="off"] .uipack-stack .uipack-stack__band {
+  animation: none;
+}
+@keyframes uipack-stack-enter {
+  from {
+    transform: translateY(8px);
+  }
+  to {
+    transform: none;
+  }
+}
+@media print {
+  .uipack-stack .uipack-stack__band {
+    animation: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uipack-span .uipack-span__name > i,
+  .uipack-span .uipack-span__toggle--foot::before,
+  .uipack-span .uipack-span__drawer > summary::before,
+  .uipack-stack .uipack-stack__face > i,
+  .uipack-stack .uipack-stack__go-text,
+  .uipack-stack .uipack-stack__metric {
+    transition: none;
+  }
+}
+
+/* ==================== SeriesChart & TrendSparkline ==================== */
+.uipack-series {
+  --lc-fg: var(--uipack-fg, var(--ui-ink));
+  --lc-muted: var(--uipack-muted, var(--ui-ink-2));
+  --lc-subtle: var(--ui-ink-3, var(--lc-muted));
+  --lc-surface: var(--uipack-surface, var(--ui-surface));
+  --lc-surface-raised: var(--uipack-surface-raised, var(--ui-surface-raised, var(--lc-surface)));
+  --lc-surface-2: var(--ui-surface-2, var(--lc-surface-raised));
+  --lc-line: var(--uipack-border, var(--ui-line));
+  --lc-line-soft: var(--ui-line-soft, color-mix(in srgb, var(--lc-fg) 12%, transparent));
+  --lc-accent: var(--uipack-accent, var(--ui-accent));
+  --lc-accent-ink: var(--uipack-accent-ink, var(--uipack-accent, var(--ui-accent-ink)));
+  --lc-mono: var(--uipack-mono, var(--ui-font-label));
+  --lc-sans: var(--uipack-sans, var(--ui-font-text));
+  --lc-display: var(--ui-font-display, var(--lc-sans));
+  --lc-radius: var(--uipack-radius, var(--ui-radius, 2px));
+  --lc-pos: var(--ui-data-pos);
+  --lc-neg: var(--ui-data-neg);
+
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--lc-line);
+  border-radius: var(--lc-radius);
+  background: var(--lc-surface);
+  color: var(--lc-fg);
+  font-family: var(--lc-sans);
+  overflow: hidden;
+}
+
+.uipack-series__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3) var(--ui-space-4);
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border-bottom: 1px solid var(--lc-line-soft);
+  background: var(--lc-surface-raised);
+}
+
+.uipack-series__titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.uipack-series__title {
+  margin: 0;
+  font-family: var(--lc-display);
+  font-size: var(--ui-text-2);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--lc-fg);
+}
+
+.uipack-series__subtitle {
+  margin: 0;
+  font-family: var(--lc-mono);
+  font-size: var(--ui-text-1);
+  line-height: 1.4;
+  color: var(--lc-subtle);
+}
+
+.uipack-series__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+
+.uipack-series__readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2) var(--ui-space-4);
+  padding: var(--ui-space-2) var(--ui-space-4);
+  border-bottom: 1px solid var(--lc-line-soft);
+  font-family: var(--lc-mono);
+  font-size: var(--ui-text-1);
+  font-variant-numeric: tabular-nums;
+  background: var(--lc-surface);
+}
+
+.uipack-series__date {
+  font-weight: 600;
+  color: var(--lc-fg);
+  white-space: nowrap;
+}
+
+.uipack-series__values {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2) var(--ui-space-3);
+  min-width: 0;
+}
+
+.uipack-series__datum {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.uipack-series__datum-name {
+  color: var(--lc-muted);
+}
+
+.uipack-series__datum-val {
+  font-weight: 600;
+  color: var(--lc-fg);
+}
+
+.uipack-series__val--pos {
+  color: var(--lc-pos);
+}
+
+.uipack-series__val--neg {
+  color: var(--lc-neg);
+}
+
+.uipack-series__swatch {
+  display: inline-block;
+  width: 12px;
+  height: 0;
+  border-top: 2px solid currentColor;
+  flex-shrink: 0;
+}
+
+.uipack-series__swatch--dashed {
+  border-top-style: dashed;
+}
+
+.uipack-series__stage {
+  position: relative;
+  padding: 10px 8px 6px;
+  background: var(--lc-surface);
+}
+
+.uipack-series__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: crosshair;
+}
+
+.uipack-series__svg:focus-visible {
+  outline: 2px solid var(--lc-accent);
+  outline-offset: -2px;
+}
+
+.uipack-series__grid {
+  stroke: var(--lc-line-soft);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+
+.uipack-series__baseline {
+  stroke: color-mix(in srgb, var(--lc-fg) 38%, transparent);
+  stroke-width: 1.15;
+}
+
+.uipack-series__ytick,
+.uipack-series__xtick {
+  fill: var(--lc-subtle);
+  font-family: var(--lc-mono);
+  /* The plot is drawn one unit to a px (SeriesChart.tsx), so this is its size at every width. */
+  font-size: var(--ui-text-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.uipack-series__ytick--base {
+  fill: var(--lc-fg);
+  font-weight: 600;
+}
+
+.uipack-series__xtick-mark {
+  stroke: var(--lc-line);
+  stroke-width: 1;
+}
+
+.uipack-series__path--dim,
+.uipack-series__area--dim,
+.uipack-series__dot--dim {
+  opacity: 0.22;
+}
+
+.uipack-series__datum--dim {
+  opacity: 0.45;
+}
+
+.uipack-series__datum--focus {
+  color: var(--lc-fg);
+}
+
+.uipack-series__datum--focus .uipack-series__datum-name {
+  color: var(--lc-fg);
+  font-weight: 600;
+}
+
+.uipack-series__marker-line {
+  stroke: var(--lc-accent);
+  stroke-width: 1.1;
+  stroke-dasharray: 4 3;
+  opacity: 0.72;
+}
+
+.uipack-series__marker-label {
+  fill: var(--lc-accent-ink);
+  font-family: var(--lc-mono);
+  font-size: var(--ui-text-1);
+  font-weight: 600;
+}
+
+.uipack-series__crosshair {
+  stroke: color-mix(in srgb, var(--lc-fg) 18%, transparent);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.uipack-series__crosshair--active {
+  stroke: color-mix(in srgb, var(--lc-accent) 70%, var(--lc-fg));
+  stroke-width: 1.25;
+}
+
+.uipack-series__dot {
+  stroke: var(--lc-surface);
+  stroke-width: 1.75;
+}
+
+.uipack-series__legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border-top: 1px solid var(--lc-line-soft);
+  background: var(--lc-surface-raised);
+}
+
+.uipack-series__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-1) var(--ui-space-3);
+  min-height: 32px;
+  border: 1px solid var(--lc-line);
+  border-radius: var(--lc-radius);
+  background: var(--lc-surface);
+  color: var(--lc-fg);
+  font-family: var(--lc-mono);
+  font-size: var(--ui-text-1);
+  line-height: 1.2;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.uipack-series__pill--static {
+  cursor: default;
+}
+
+.uipack-series__pill[aria-pressed="false"] {
+  background: transparent;
+  border-style: dashed;
+  color: var(--lc-muted);
+}
+
+.uipack-series__pill[aria-pressed="false"] .uipack-series__swatch {
+  opacity: 0.45;
+}
+
+.uipack-series__pill[data-focused="true"] {
+  border-color: var(--lc-fg);
+  background: var(--lc-surface-2);
+}
+
+.uipack-series__pill:focus-visible,
+.uipack-series__reset:focus-visible {
+  outline: 2px solid var(--lc-accent);
+  outline-offset: 2px;
+}
+
+.uipack-series__reset {
+  margin-left: auto;
+  padding: var(--ui-space-1) var(--ui-space-3);
+  min-height: 32px;
+  border: 1px solid var(--lc-line);
+  border-radius: var(--lc-radius);
+  background: transparent;
+  color: var(--lc-muted);
+  font-family: var(--lc-mono);
+  font-size: var(--ui-text-1);
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .uipack-series__pill:hover:not(.uipack-series__pill--static) {
+    border-color: var(--lc-fg);
+    background: var(--lc-surface-2);
+  }
+  .uipack-series__reset:hover {
+    color: var(--lc-fg);
+    border-color: var(--lc-fg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .uipack-series__path,
+  .uipack-series__area,
+  .uipack-series__dot,
+  .uipack-series__datum {
+    transition:
+      opacity var(--ui-dur-quick) var(--ui-ease-settle),
+      stroke-width var(--ui-dur-quick) var(--ui-ease-settle);
+  }
+  .uipack-series__pill,
+  .uipack-series__reset {
+    transition:
+      color var(--ui-dur-quick) var(--ui-ease-settle),
+      border-color var(--ui-dur-quick) var(--ui-ease-settle),
+      background-color var(--ui-dur-quick) var(--ui-ease-settle),
+      transform var(--ui-dur-quick) var(--ui-ease-settle);
+  }
+}
+
+.uipack-series__pill:active:not(.uipack-series__pill--static),
+.uipack-series__reset:active {
+  transform: var(--ui-press);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uipack-series,
+  .uipack-series * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .uipack-series__pill,
+  .uipack-series__reset {
+    min-height: 44px;
+    padding: var(--ui-space-2) var(--ui-space-3);
+  }
+}
+
+@media (max-width: 640px) {
+  .uipack-series__readout {
+    padding: var(--ui-space-2) var(--ui-space-3);
+    gap: var(--ui-space-1) var(--ui-space-3);
+  }
+  .uipack-series__values {
+    width: 100%;
+    gap: var(--ui-space-1) var(--ui-space-3);
+  }
+  .uipack-series__datum {
+    min-width: 0;
+  }
+  .uipack-series__legend {
+    padding: var(--ui-space-2) var(--ui-space-3);
+  }
+}
+
+.uipack-series__footer {
+  border-top: 1px solid var(--lc-line);
+  background: var(--lc-surface);
+}
+
+/* ==================== Sparkline ==================== */
+.uipack-spark {
+  display: inline-block;
+  vertical-align: middle;
+  overflow: visible;
+  color: var(--ui-ink-2);
+}
+
+.uipack-spark--pos {
+  color: var(--ui-data-pos);
+}
+
+.uipack-spark--neg {
+  color: var(--ui-data-neg);
+}
+
+.uipack-spark--accent {
+  color: var(--ui-accent);
+}
+
+.uipack-spark--neutral {
+  color: var(--ui-ink-2);
+}
+
+.uipack-spark__base {
+  stroke: color-mix(in srgb, var(--ui-ink) 26%, transparent);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+
+.uipack-spark__line {
+  stroke: currentColor;
+}
+
+.uipack-spark__dot {
+  fill: currentColor;
+}

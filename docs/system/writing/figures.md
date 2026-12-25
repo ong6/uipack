@@ -8,12 +8,10 @@ every site too: a figure reads the same on the blog and the main site.
 
 ## Lengths
 
-<!-- generated:figure-lengths -->
 | Text | Length | The check |
 | --- | --- | --- |
 | Label in a drawing | 2–3 words | `slot-budget` stops at 3 |
 | Figure title | 3–14 words, one sentence | `title-length` stops at 14 |
-<!-- /generated -->
 
 ## The caption
 

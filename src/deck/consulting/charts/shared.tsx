@@ -5,7 +5,7 @@ import { CX_TYPE, formatValue } from "../scale";
 export type Format = (value: number) => string;
 export const defaultFormat: Format = (v) => formatValue(v, { decimals: Number.isInteger(v) ? 0 : 1 });
 
-/** Fixed size for tests or static use; otherwise a chart fills its panel. */
+/** Fixed size for tests or static use; otherwise a chart fills its panel, or outside a deck its column at 16:9. */
 export interface ChartSize {
   width?: number;
   height?: number;
@@ -34,9 +34,14 @@ export function Frame({
   children: ReactNode;
 }) {
   const grown = useGrown();
-  const { ref, width, height } = size;
+  const { ref, style, width, height } = size;
   return (
-    <div ref={ref} className={["uipack-cx-chart", className].filter(Boolean).join(" ")} data-grown={grown ? "" : undefined}>
+    <div
+      ref={ref}
+      className={["uipack-cx-chart", className].filter(Boolean).join(" ")}
+      style={style}
+      data-grown={grown ? "" : undefined}
+    >
       <svg
         className="uipack-cx-svg"
         width={width}

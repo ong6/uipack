@@ -1,0 +1,78 @@
+/* uipack/shadcn.css: a shadcn/ui app in this look. Your components stay as they are; the variables
+   they read (--background, --primary, --radius and the rest) are filled from the pack's roles.
+
+   Paste into globals.css, with a line for each set of parts you use, then the brand if you set one:
+
+     @import "tailwindcss";
+     @import "uipack/shadcn.css";
+     @import "uipack/parts/base.css" layer(components);
+     @import "uipack/parts/ui.css" layer(components);
+     @import "uipack/parts/theme.css" layer(components);
+     @import "uipack/parts/brand.css";
+
+     :root { --ui-brand: #6d28d9; --ui-neutral: #1f1633; --ui-radius-base: 6px; }
+
+   It brings uipack/tailwind.css with it. Import nothing of the pack's from JavaScript.
+
+   Leave your :root and .dark blocks in place or delete them: the selectors here are one step
+   stronger, so they win wherever this file is imported. Keep your @theme inline block, which turns
+   the variables into utilities. To change one colour, change the role it reads. Dark mode stays
+   on the .dark class (or any theme host, uipack/styles.css).
+
+   The other way round, the pack in your existing shadcn look, is uipack/inherit-shadcn.css. Use one
+   of the two, never both: each reads what the other writes. */
+
+@import "./tailwind.css";
+
+:root:root,
+:root :is(.dark, .light, [data-theme="dark"], [data-theme="light"], [data-ui-theme], [data-ui-style], [data-ui-brand]) {
+  --background: var(--ui-paper);
+  --foreground: var(--ui-ink);
+  --card: var(--ui-surface);
+  --card-foreground: var(--ui-ink);
+  --popover: var(--ui-surface-raised);
+  --popover-foreground: var(--ui-ink);
+  --primary: var(--ui-accent-fill);
+  --primary-foreground: var(--ui-on-accent-fill);
+  --secondary: var(--ui-surface-2);
+  --secondary-foreground: var(--ui-ink);
+  --muted: var(--ui-surface-2);
+  --muted-foreground: var(--ui-ink-3);
+  /* shadcn's "accent" is the hover and selected ground, not a brand colour. */
+  --accent: var(--ui-surface-2);
+  --accent-foreground: var(--ui-ink);
+  --destructive: var(--ui-alert);
+  --destructive-foreground: var(--ui-on-accent);
+  --border: var(--ui-line);
+  --input: var(--ui-line);
+  --ring: var(--ui-accent-stroke);
+  --chart-1: var(--ui-data-1);
+  --chart-2: var(--ui-data-2);
+  --chart-3: var(--ui-data-3);
+  --chart-4: var(--ui-data-4);
+  --chart-5: var(--ui-flow-change);
+  --sidebar: var(--ui-surface);
+  --sidebar-foreground: var(--ui-ink);
+  --sidebar-primary: var(--ui-accent-fill);
+  --sidebar-primary-foreground: var(--ui-on-accent-fill);
+  --sidebar-accent: var(--ui-surface-2);
+  --sidebar-accent-foreground: var(--ui-ink);
+  --sidebar-border: var(--ui-line);
+  --sidebar-ring: var(--ui-accent-stroke);
+  --radius: var(--ui-radius);
+}
+
+/* The page's text, over the font-sans on <html>. The font-sans and font-mono utilities take the pack's
+   faces too once --font-sans and --font-mono are gone from your own @theme block. */
+:root:root {
+  font-family: var(--ui-font-text);
+}
+
+/* The shadow steps shadcn's cards, menus and dialogs use, tinted by the ink. */
+@theme inline {
+  --shadow-xs: var(--ui-shadow-1);
+  --shadow-sm: var(--ui-shadow-1);
+  --shadow-md: var(--ui-shadow-2);
+  --shadow-lg: var(--ui-shadow-3);
+  --shadow-xl: var(--ui-shadow-3);
+}

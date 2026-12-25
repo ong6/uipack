@@ -11,11 +11,9 @@ The site's spec chooses the title form for its decks (Technical: a short spoken 
 presented, a full-sentence claim read alone; [its writing style](../../specs/technical.md#writing-style)).
 The core ceilings:
 
-<!-- generated:title-forms -->
 - **Short spoken verdict** (a speaker in the room): the check stops at 6 words (`title-length`, `presented` mode).
 - **Full-sentence claim** (read without its author: a pre-read, a forwarded deck, a figure): one sentence; the check stops at 14 words (`read-alone` mode).
 - **Plain name** (a web section head, a docs heading): names what the reader gets, never a sentence; held to the headline slot's 14 words, not linted on the web yet.
-<!-- /generated -->
 
 Points, cues and every other slot are in the [slot budgets](general.md#slot-budgets); a spec may
 tighten them, never loosen them.

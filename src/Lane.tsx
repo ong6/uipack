@@ -1,3 +1,4 @@
+import { labelVoice } from "./label-voice";
 import { useFontFloor } from "./scale";
 import { useFigureHover, hoverAttrs, type Flow } from "./hover";
 
@@ -14,23 +15,14 @@ export interface LaneProps {
   flow?: Flow;
 }
 
-/** Mono uppercase column header (CLIENTS / PLATFORM / STORAGE). */
+/** Mono column header in the style's label case (CLIENTS / PLATFORM / STORAGE). */
 export function Lane({ x, w, y, title, h, size: size0 = 11, flow }: LaneProps) {
   const size = useFontFloor(size0);
   const hover = useFigureHover();
   return (
     <g data-uipack="lane" {...hoverAttrs(flow, undefined, hover)}>
-      <text
-        x={x + w / 2}
-        y={y}
-        textAnchor="middle"
-        fontSize={size}
-        fontWeight={600}
-        fontFamily="var(--uipack-mono)"
-        letterSpacing=".08em"
-        fill="currentColor"
-      >
-        {title.toUpperCase()}
+      <text x={x + w / 2} y={y} textAnchor="middle" fontSize={size} fill="currentColor" {...labelVoice}>
+        {title}
       </text>
       {h ? (
         <line x1={x + w} y1={y + 12} x2={x + w} y2={y + h} stroke="currentColor" strokeOpacity={0.15} strokeDasharray="2 6" />

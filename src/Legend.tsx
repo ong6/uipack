@@ -11,7 +11,7 @@ export interface LegendProps {
   items: LegendItem[];
 }
 
-/** Shape-coded key rendered in the Figure header. Hovering an item highlights every element of that kind. */
+/** Shape-coded key on the canvas's bottom edge. Hovering an item highlights every element of that kind. */
 export function Legend({ items }: LegendProps) {
   const hover = useFigureHover();
   if (!items.length) return null;

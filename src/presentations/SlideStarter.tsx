@@ -7,6 +7,7 @@ import type { UiStyleId } from "../style";
 
 export interface SlideStarterProps {
   slide: SlideStarterData;
+  /** Light or dark for the starter and its speaker guide; omitted, they follow the page. */
   theme?: PresentationTheme;
   /** The style it is painted in (sets data-ui-style); omitted, the nearest ancestor's, else Technical. */
   uiStyle?: UiStyleId;
@@ -22,14 +23,7 @@ const SLIDE_UNITS = 1200;
 /** Slide units for 12px at a preview `width` CSS px wide, whole so the drawing changes only on a step. */
 const textFloor = (width: number) => Math.ceil((MIN_TEXT_PX * SLIDE_UNITS) / width);
 
-export function SlideStarter({
-  slide,
-  theme = "light",
-  uiStyle,
-  showSpeech = true,
-  className = "",
-  onCopySpeech,
-}: SlideStarterProps) {
+export function SlideStarter({ slide, theme, uiStyle, showSpeech = true, className = "", onCopySpeech }: SlideStarterProps) {
   const preview = useRef<HTMLDivElement>(null);
   // The server, and the first client render, assume the width a Figure does; the effect measures.
   // Until then presentations.css keeps a narrow preview's small text at about 10px.
@@ -47,7 +41,7 @@ export function SlideStarter({
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const svg = useMemo(() => renderSlideSvgWithFloor(slide, { theme, paint: "css" }, floor), [slide, theme, floor]);
+  const svg = useMemo(() => renderSlideSvgWithFloor(slide, { paint: "css" }, floor), [slide, floor]);
   return (
     <section
       className={`uipack-slide-starter ${className}`.trim()}

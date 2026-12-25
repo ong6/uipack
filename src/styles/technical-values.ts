@@ -1,7 +1,7 @@
 /**
  * Technical's colour roles as literals, for output that cannot read CSS custom properties: static
  * SVG export (`uipack/static`, `renderSlideSvg`) consumed through <img>, a README or a slide.
- * A mirror of src/styles/technical.css; test/styles.test.tsx fails when the two drift.
+ * A mirror of src/styles/technical.css; test/technical-values.test.tsx fails when the two drift.
  */
 export interface TechnicalColors {
   paper: string;
@@ -13,47 +13,48 @@ export interface TechnicalColors {
   /** Ink at 26% (borders) and 13% (grid), as rgba. */
   line: string;
   "line-soft": string;
+  /** The accent as text. */
   accent: string;
+  /** The accent as a line or a mark. */
+  "accent-stroke": string;
   "flow-request": string;
   "flow-response": string;
   "flow-change": string;
   "flow-error": string;
-  /** Slides: the starters' rule (optional role --tune-slide-line). */
-  "slide-line": string;
 }
 
 export const technicalValues: Record<"light" | "dark", TechnicalColors> = {
   light: {
-    paper: "#f3f6f9",
-    surface: "#fcfdfe",
+    paper: "#e8eef4",
+    surface: "#f5f7fa",
     "surface-raised": "#ffffff",
-    "surface-2": "#e2e9f1",
+    "surface-2": "#d8e2ed",
     ink: "#0b2748",
-    "ink-2": "#3d5878",
+    "ink-2": "#2e4867",
     line: "rgba(11, 39, 72, 0.26)",
     "line-soft": "rgba(11, 39, 72, 0.13)",
-    accent: "#9c5700",
+    accent: "#8a4f00",
+    "accent-stroke": "#b86e00",
     "flow-request": "#0b77a3",
     "flow-response": "#2b7a4b",
     "flow-change": "#7048c0",
     "flow-error": "#c2392b",
-    "slide-line": "#b9c8d9",
   },
   dark: {
-    paper: "#0a2342",
-    surface: "#0d2a4f",
-    "surface-raised": "#12345f",
-    "surface-2": "#11315a",
+    paper: "#061d3a",
+    surface: "#0d2a4e",
+    "surface-raised": "#163763",
+    "surface-2": "#1d406f",
     ink: "#edf3fb",
-    "ink-2": "#acc2dc",
+    "ink-2": "#c1d8f2",
     line: "rgba(237, 243, 251, 0.26)",
     "line-soft": "rgba(237, 243, 251, 0.13)",
-    accent: "#f0c45a",
+    accent: "#f3bb5f",
+    "accent-stroke": "#f3bb5f",
     "flow-request": "#8fd6ff",
     "flow-response": "#8be6ae",
     "flow-change": "#d2b4ff",
     "flow-error": "#ff8c7a",
-    "slide-line": "#2e5180",
   },
 };
 

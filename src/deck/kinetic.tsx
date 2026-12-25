@@ -142,11 +142,11 @@ export function LetterReveal({ children, as: Tag = "span", step, className }: Le
 }
 
 export interface PolyhedraProps {
-  /** How many solids, scattered round the canvas edges. Default 9. Ignored when `solids` is given. */
+  /** How many solids, scattered in the canvas margins. Default 9. Ignored when `solids` is given. */
   count?: number;
   /** Seed for the scatter: the same seed draws the same field. */
   seed?: number;
-  /** Place the solids yourself (canvas pixels on 1920×1080). */
+  /** Place the solids yourself (canvas pixels on 1920×1080). Nothing keeps these clear of the words. */
   solids?: readonly PolyhedronSpec[];
 }
 
@@ -154,7 +154,8 @@ export interface PolyhedraProps {
  * Wireframe solids drifting and turning slowly behind a deck's slides: the Motion style's ambient
  * effect (one per viewport, so a deck with it adds no other). Pass it as `DeckPlayer backdrop`: it
  * is drawn into every slide's background on one shared clock, so the field stays put as slides
- * change and travels with a slide that turns or slides. Faint ink lines, the far edges dashed, one
+ * change and travels with a slide that turns or slides. The field stays in the slide's margins, so
+ * it never crosses a headline or a table. Faint ink lines, the far edges dashed, one
  * solid in the accent and one bolder with accent vertices. Still in thumbnails, print and reduced
  * motion; paused while off screen; 30 frames a second on touch screens.
  */

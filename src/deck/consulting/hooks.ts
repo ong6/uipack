@@ -1,11 +1,16 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useIsoLayoutEffect } from "../../env";
 import { useDeckSlide } from "../parts";
+
+/** Chart units to a page px outside a deck: the chart's 20-unit text shows at about 13px there. */
+const PAGE_UNITS = 1.5;
 
 /**
  * The layout size of a chart's box in canvas pixels. ResizeObserver reports layout sizes, which
  * ignore the stage's scale transform, so a chart draws at canvas resolution in every view.
- * `fixed` sizes skip measuring (tests, static exports).
+ * Outside a deck nothing scales the canvas down, so the drawing itself is that much larger than its
+ * box. `fixed` sizes skip measuring (tests, static exports); `style` hands them to consulting.css,
+ * which sizes the box by them outside a deck.
  */
 export function useChartSize(fixed?: { width?: number; height?: number }, fallback = { width: 640, height: 360 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -19,8 +24,9 @@ export function useChartSize(fixed?: { width?: number; height?: number }, fallba
     const el = ref.current;
     if (!el || (fixedW !== undefined && fixedH !== undefined)) return;
     const measure = () => {
-      const w = fixedW ?? el.clientWidth;
-      const h = fixedH ?? el.clientHeight;
+      const units = el.closest(".uipack-deck") ? 1 : PAGE_UNITS;
+      const w = (fixedW ?? el.clientWidth) * units;
+      const h = (fixedH ?? el.clientHeight) * units;
       if (w > 0 && h > 0)
         setSize((s) => (Math.abs(s.width - w) < 0.5 && Math.abs(s.height - h) < 0.5 ? s : { width: w, height: h }));
     };
@@ -30,7 +36,11 @@ export function useChartSize(fixed?: { width?: number; height?: number }, fallba
     ro.observe(el);
     return () => ro.disconnect();
   }, [fixedW, fixedH]);
-  return { ref, ...size };
+  const style = {
+    "--uipack-cx-width": fixedW === undefined ? undefined : `${fixedW}px`,
+    "--uipack-cx-height": fixedH === undefined ? undefined : `${fixedH}px`,
+  } as CSSProperties;
+  return { ref, style, ...size };
 }
 
 /**

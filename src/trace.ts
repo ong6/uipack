@@ -2,8 +2,8 @@ import type { Point } from "./geometry";
 
 /**
  * What a box is wired to, read off a drawing's own geometry: which connectors end on it, where they
- * lead, and which packets ride them. `enhanceFigure` uses it for boxes that name no `flow`, so a
- * figure traces on hover without anyone listing its paths.
+ * lead, and which packets ride them. The hover highlight (highlight.ts) uses it, so a figure traces
+ * without anyone listing its paths.
  */
 
 interface Box {
@@ -39,6 +39,16 @@ const pathPoints = (d: string | null): Point[] =>
 function boxOf(el: Element, frame: string): Box | null {
   const r = el.querySelector(frame);
   if (!r) return null;
+  if (r.tagName === "circle") {
+    const [cx, cy, radius] = [num(r, "cx"), num(r, "cy"), num(r, "r")];
+    return { el, x: cx - radius, y: cy - radius, w: radius * 2, h: radius * 2 };
+  }
+  if (r.tagName === "path") {
+    const pts = pathPoints(r.getAttribute("d"));
+    const [xs, ys] = [pts.map((p) => p[0]), pts.map((p) => p[1])];
+    const [x, y] = [Math.min(...xs), Math.min(...ys)];
+    return pts.length ? { el, x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y } : null;
+  }
   const b = { el, x: num(r, "x"), y: num(r, "y"), w: num(r, "width"), h: num(r, "height") };
   return [b.x, b.y, b.w, b.h].every(Number.isFinite) ? b : null;
 }
@@ -46,7 +56,7 @@ function boxOf(el: Element, frame: string): Box | null {
 /** Distance from a point to a box, 0 inside it. */
 const toBox = ([x, y]: Point, b: Box) => Math.hypot(Math.max(b.x - x, 0, x - b.x - b.w), Math.max(b.y - y, 0, y - b.y - b.h));
 
-/** Distance from a point to a box's border, for a Group, whose inside is not the thing pointed at. */
+/** Distance from a point to a box's border, for a frame, whose inside is not the thing pointed at. */
 function toEdge(p: Point, b: Box) {
   const out = toBox(p, b);
   return out > 0 ? out : Math.min(p[0] - b.x, b.x + b.w - p[0], p[1] - b.y, b.y + b.h - p[1]);
@@ -83,10 +93,24 @@ export function traceDrawing(drawing: Element): Tracer {
   const named = drawn.filter((b) => b.el.textContent?.trim());
   // Blank outlines stacked behind a box (its copies) stand for that box.
   const boxes = drawn.map((b) => {
-    const front = named.includes(b) ? b : named.find((n) => n.x < b.x + b.w && b.x < n.x + n.w && n.y < b.y + b.h && b.y < n.y + n.h);
+    const front = named.includes(b)
+      ? b
+      : named.find((n) => n.x < b.x + b.w && b.x < n.x + n.w && n.y < b.y + b.h && b.y < n.y + n.h);
     return { ...b, el: (front ?? b).el };
   });
-  const groups = all("group").flatMap((el) => boxOf(el, ":scope > .uipack__group-frame > rect") ?? []);
+  // User-flow parts are boxes too, whatever their outline.
+  for (const [kind, frame] of [
+    ["action", "rect"],
+    ["outcome", "rect"],
+    ["actor", "circle"],
+    ["decision", "path"],
+  ])
+    boxes.push(...all(kind).flatMap((el) => boxOf(el, `:scope > ${frame}`) ?? []));
+  // Frames that hold other parts: only their border can be pointed at.
+  const frames = [
+    ...all("group").flatMap((el) => boxOf(el, ":scope > .uipack__group-frame > rect") ?? []),
+    ...[...all("sheet"), ...all("screen")].flatMap((el) => boxOf(el, ":scope > rect") ?? []),
+  ];
   // A lifeline is its header box carried down the page.
   for (const el of all("lifeline")) {
     const [x, y1, y2] = [num(el, "x1"), num(el, "y1"), num(el, "y2")];
@@ -97,7 +121,7 @@ export function traceDrawing(drawing: Element): Tracer {
   const lines = all("connector").flatMap((el): Line[] => {
     const pts = pathPoints(el.getAttribute("d"));
     if (pts.length < 2) return [];
-    const end = (at: Point, tip: boolean): End => ({ at, tip, el: nearest(at, boxes, toBox) ?? nearest(at, groups, toEdge) });
+    const end = (at: Point, tip: boolean): End => ({ at, tip, el: nearest(at, boxes, toBox) ?? nearest(at, frames, toEdge) });
     return [{ el, pts, ends: [end(pts[0], false), end(pts[pts.length - 1], el.hasAttribute("marker-end"))] }];
   });
   const packets = all("packet").flatMap((el) => {
@@ -162,14 +186,18 @@ function lineToBox(pts: Point[], b: Box) {
   for (let i = 1; i < pts.length; i++) {
     const [[ax, ay], [bx, by]] = [pts[i - 1], pts[i]];
     const steps = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 4));
-    for (let s = 0; s <= steps; s++) best = Math.min(best, toBox([ax + ((bx - ax) * s) / steps, ay + ((by - ay) * s) / steps], b));
+    for (let s = 0; s <= steps; s++)
+      best = Math.min(best, toBox([ax + ((bx - ax) * s) / steps, ay + ((by - ay) * s) / steps], b));
   }
   return best;
 }
 
 /** The labels, crosses and badges that annotate a connector, each with the connector(s) nearest it. */
 export function marksOf(drawing: Element): Mark[] {
-  const lines = [...drawing.querySelectorAll('[data-uipack="connector"]')].map((el) => ({ el, pts: pathPoints(el.getAttribute("d")) }));
+  const lines = [...drawing.querySelectorAll('[data-uipack="connector"]')].map((el) => ({
+    el,
+    pts: pathPoints(el.getAttribute("d")),
+  }));
   return Object.entries(MARK_REACH).flatMap(([kind, reach]) =>
     [...drawing.querySelectorAll(`[data-uipack="${kind}"]`)].flatMap((el): Mark[] => {
       const b = markBox(el);

@@ -6,8 +6,8 @@
   --docs-font-heading: var(--ui-font-heading, var(--ui-font-text));
   --docs-font-mono: var(--ui-font-label);
   /* The layout's one corner radius: code blocks, inline code, the sidebar's rows and section icons.
-     A host sets it to its own (a site with square furniture: 0). */
-  --docs-radius: 4px;
+     The style's small radius; a host may set its own. */
+  --docs-radius: var(--ui-radius-sm);
 }
 /* Leading and label tracking are hooks, each with this layout's own value as its fallback, so a
    host with a leading set of its own names it once on an ancestor: --docs-leading-display (the
@@ -16,47 +16,30 @@
    --docs-leading-text (tables, code blocks, search excerpts), --docs-leading-prose (the body), and
    --docs-label-tracking (the mono caps labels). --docs-title-gap is the space under the page title. */
 
-/* Two palettes, both from the roles (src/styles): the warm docs palette by default (optional
-   --ui-docs-warm-* roles; a style that leaves them unset falls back to its core roles), and the
-   style's own palette with palette="technical". Dark follows data-theme only. */
+/* One palette, the style's own: every --docs-* colour is a role (src/styles), so a host that maps
+   the roles gets its docs in its own colours, light and dark, with nothing to set here. The layout
+   follows the page's theme; `theme` on DocsLayout fixes it. A host may still set any of these. */
 .uipack-docs {
-  --docs-ink: var(--tune-docs-warm-ink, var(--ui-ink));
-  --docs-muted: var(--tune-docs-warm-ink-2, var(--ui-ink-2));
-  --docs-rule: var(--tune-docs-warm-line, var(--ui-line-soft));
-  --docs-surface: var(--tune-docs-warm-surface, var(--ui-surface));
-  --docs-surface-strong: var(--tune-docs-warm-surface-strong, var(--ui-surface-2));
-  --docs-accent: var(--tune-docs-warm-accent, var(--ui-accent));
-  --docs-focus: var(--tune-docs-warm-focus, var(--ui-accent));
-  --docs-faint: var(--docs-muted);
-  --docs-rule-strong: color-mix(in srgb, var(--docs-ink) 26%, transparent);
-  --docs-paper: var(--tune-docs-warm-surface, var(--ui-paper));
-  --docs-raised: var(--tune-docs-warm-surface, var(--ui-surface-raised));
-  color-scheme: light;
+  --docs-ink: var(--ui-ink);
+  --docs-muted: var(--ui-ink-2);
+  --docs-faint: var(--ui-ink-3);
+  --docs-rule: var(--ui-line-soft);
+  --docs-rule-strong: var(--ui-line);
+  /* Code blocks, table heads, quotes and the current page. Inline code takes the stronger step. */
+  --docs-surface: var(--ui-surface);
+  --docs-surface-strong: var(--ui-surface-2);
+  --docs-accent: var(--ui-accent);
+  /* The accent as text: links. */
+  --docs-accent-ink: var(--ui-accent-ink);
+  --docs-focus: var(--ui-accent);
+  /* The ground the layout sits on: the drawer, and the knock-out behind markers. */
+  --docs-paper: var(--ui-paper);
+  --docs-raised: var(--ui-surface-raised);
   color: var(--docs-ink);
   font-family: var(--docs-font-text);
   line-height: var(--docs-leading-label, normal);
   position: relative;
   padding: 40px 0 32px;
-}
-
-.uipack-docs[data-theme="dark"] {
-  color-scheme: dark;
-}
-
-/* The Technical palette (docs/design-direction.md), opt-in with palette="technical" so hosts on
-   the warm default keep their look. In another style it is that style's palette. */
-.uipack-docs[data-palette="technical"] {
-  --docs-ink: var(--ui-ink);
-  --docs-muted: var(--ui-ink-2);
-  --docs-rule: var(--tune-docs-line, var(--ui-line-soft));
-  --docs-surface: var(--tune-docs-surface, var(--ui-surface-2));
-  --docs-surface-strong: var(--tune-docs-surface-strong, var(--ui-surface-2));
-  --docs-accent: var(--ui-accent);
-  --docs-focus: var(--ui-accent);
-  --docs-faint: var(--ui-ink-3);
-  --docs-rule-strong: var(--ui-line);
-  --docs-paper: var(--ui-paper);
-  --docs-raised: var(--ui-surface-raised);
 }
 
 /* A host block (`.uipack-docs__block`: a live demo, a host's own page) keeps its own styles, so
@@ -72,7 +55,7 @@
 
 .uipack-docs a:where(:not(.uipack-docs__block *)),
 :where(.uipack-docs__block) .uipack-docs a {
-  color: var(--docs-accent);
+  color: var(--docs-accent-ink);
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
@@ -82,7 +65,7 @@
 .uipack-docs summary:focus-visible,
 .uipack-docs__prose pre:focus-visible,
 .uipack-docs__table:focus-visible {
-  border-radius: 2px;
+  border-radius: var(--ui-radius-xs);
   outline: 2px solid var(--docs-focus);
   outline-offset: 3px;
 }
@@ -111,18 +94,18 @@
   position: fixed;
   top: 8px;
   text-decoration: none;
-  z-index: 1000;
+  z-index: var(--ui-z-modal);
 }
 
 .uipack-docs__identity {
   align-items: center;
   display: flex;
   font-family: var(--docs-font-mono);
-  font-size: 12px;
+  font-size: var(--ui-text-1);
   font-weight: 600;
   gap: 9px;
-  /* The grid's width (200 + 680 + 160 + two 24px gaps), centred like the grid, so the
-     breadcrumb starts on the navigation column's edge. */
+  /* The grid's width (200 + 680 + 160 + two 24px gaps, all fixed), centred like the grid, so
+     the breadcrumb starts on the navigation column's edge. */
   margin: 0 auto 32px;
   max-width: 1088px;
   min-height: 32px;
@@ -171,14 +154,14 @@
 }
 
 .uipack-docs__nav-section + .uipack-docs__nav-section {
-  margin-top: 24px;
+  margin-top: var(--ui-space-5);
 }
 
 .uipack-docs__nav-section h2,
 .uipack-docs__toc > p {
   color: var(--docs-muted);
   font-family: var(--docs-font-mono);
-  font-size: 12px;
+  font-size: var(--ui-text-1);
   font-weight: 600;
   letter-spacing: var(--docs-label-tracking, 0.08em);
   margin: 0 0 7px;
@@ -196,7 +179,7 @@
   border-left: 2px solid transparent;
   color: var(--docs-muted);
   display: flex;
-  font-size: 13px;
+  font-size: var(--ui-text-2);
   line-height: var(--docs-leading-label, 1.35);
   min-height: 40px;
   padding: 7px 10px;
@@ -226,7 +209,7 @@
 }
 
 .uipack-docs__navigation .uipack-docs__nav-sub a {
-  font-size: 12.5px;
+  font-size: var(--ui-text-1);
   min-height: 34px;
   padding-left: 22px;
 }
@@ -234,20 +217,20 @@
 /* The page's group and its source links, one quiet row above the page. */
 .uipack-docs__page-bar {
   align-items: center;
-  column-gap: 16px;
+  column-gap: var(--ui-space-4);
   display: flex;
   flex-wrap: wrap;
   font-family: var(--docs-font-mono);
-  font-size: 12px;
+  font-size: var(--ui-text-1);
   justify-content: space-between;
   min-height: 32px;
-  row-gap: 4px;
+  row-gap: var(--ui-space-1);
 }
 
 .uipack-docs__source-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 16px;
+  gap: var(--ui-space-1) var(--ui-space-4);
   margin-left: auto;
 }
 
@@ -333,7 +316,7 @@
   border-left: 2px solid transparent;
   color: var(--docs-muted);
   display: flex;
-  font-size: 12px;
+  font-size: var(--ui-text-1);
   line-height: var(--docs-leading-label, 1.45);
   margin-left: -1px;
   min-height: 32px;
@@ -360,7 +343,7 @@
 }
 
 .uipack-docs__prose {
-  font-size: 17px;
+  font-size: var(--ui-text-3);
   line-height: var(--docs-leading-prose, 1.78);
 }
 
@@ -400,18 +383,18 @@
 }
 
 .uipack-docs__prose h1 {
-  font-size: var(--docs-title-size, clamp(38px, 5vw, 52px));
+  font-size: var(--docs-title-size, clamp(var(--ui-text-6), 5vw, var(--ui-text-7)));
   margin: 0 0 var(--docs-title-gap, 28px);
 }
 
 .uipack-docs__prose h2 {
-  font-size: var(--docs-section-size, 26px);
+  font-size: var(--docs-section-size, var(--ui-text-5));
   margin: 56px 0 16px;
 }
 
 .uipack-docs__prose h3 {
-  font-size: 20px;
-  margin: 36px 0 12px;
+  font-size: var(--ui-text-4);
+  margin: var(--ui-space-6) 0 var(--ui-space-3);
 }
 
 /* Subheadings step down in weight and tracking, the scale's card-title role (20 / 600): the
@@ -424,7 +407,7 @@
 .uipack-docs__prose h4,
 .uipack-docs__prose h5,
 .uipack-docs__prose h6 {
-  font-size: 17px;
+  font-size: var(--ui-text-3);
   margin: 28px 0 10px;
 }
 
@@ -463,7 +446,7 @@
 .uipack-docs__prose blockquote,
 .uipack-docs__prose pre,
 .uipack-docs__table {
-  margin: 0 0 24px;
+  margin: 0 0 var(--ui-space-5);
 }
 
 /* Markers sit inside the column, so they are neither clipped at 390px nor
@@ -487,7 +470,7 @@
 
 .uipack-docs__prose li > ul,
 .uipack-docs__prose li > ol {
-  margin: 7px 0 0;
+  margin: var(--ui-space-2) 0 0;
 }
 
 .uipack-docs__prose li::marker {
@@ -495,14 +478,14 @@
 }
 
 .uipack-docs__prose li + li {
-  margin-top: 7px;
+  margin-top: var(--ui-space-2);
 }
 
 .uipack-docs__prose code {
   background: var(--docs-surface-strong);
   border-radius: var(--docs-radius);
   font-family: var(--docs-font-mono);
-  /* 0.86 of the text around it, on a whole pixel (15px in 18px prose, 12px in a 14px table), so
+  /* 0.86 of the text around it, on a whole pixel (14px in 16px prose, 12px in a 14px table), so
      code adds no in-between sizes to the page; the plain value is for a browser without round(). */
   font-size: 0.86em;
   font-size: round(0.86em, 1px);
@@ -515,7 +498,7 @@
   border-radius: var(--docs-radius);
   line-height: var(--docs-leading-text, 1.6);
   overflow: auto;
-  padding: 16px;
+  padding: var(--ui-space-4);
 }
 
 /* An image never widens the column (a 1440px screenshot in a 680px measure). */
@@ -556,7 +539,7 @@
 
 .uipack-docs__table table {
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: var(--ui-text-2);
   line-height: var(--docs-leading-text, 1.55);
   min-width: 100%;
 }
@@ -578,19 +561,19 @@
 .uipack-docs__pagination {
   border-top: 1px solid var(--docs-rule);
   display: grid;
-  gap: 16px;
+  gap: var(--ui-space-4);
   grid-template-columns: 1fr 1fr;
-  margin-top: 64px;
-  padding-top: 24px;
+  margin-top: var(--ui-space-7);
+  padding-top: var(--ui-space-5);
 }
 
 .uipack-docs__pagination a {
   align-content: center;
   color: var(--docs-ink);
   display: grid;
-  gap: 5px;
+  gap: var(--ui-space-1);
   min-height: 72px;
-  padding: 12px 0;
+  padding: var(--ui-space-3) 0;
   text-decoration: none;
 }
 
@@ -613,13 +596,13 @@
 .uipack-docs__pagination small {
   color: var(--docs-muted);
   font-family: var(--docs-font-mono);
-  font-size: 12px;
+  font-size: var(--ui-text-1);
   letter-spacing: var(--docs-label-tracking, 0.06em);
   text-transform: uppercase;
 }
 
 .uipack-docs__pagination span {
-  font-size: 14px;
+  font-size: var(--ui-text-2);
   font-weight: 600;
 }
 
@@ -645,7 +628,7 @@
     border-bottom: 1px solid var(--docs-rule);
     border-top: 1px solid var(--docs-rule);
     display: block;
-    margin-bottom: 36px;
+    margin-bottom: var(--ui-space-6);
   }
 
   .uipack-docs__mobile-navigation summary {
@@ -670,7 +653,7 @@
     stroke-linecap: round;
     stroke-linejoin: round;
     stroke-width: 2;
-    transition: transform 150ms ease;
+    transition: transform var(--ui-dur-quick) var(--ui-ease-settle);
     width: 16px;
   }
 
@@ -679,14 +662,14 @@
   }
 
   .uipack-docs__mobile-navigation summary span {
-    font-size: 14px;
+    font-size: var(--ui-text-2);
     font-weight: 600;
   }
 
   .uipack-docs__mobile-navigation summary small {
     color: var(--docs-muted);
     font-family: var(--docs-font-mono);
-    font-size: 12px;
+    font-size: var(--ui-text-1);
     margin-left: auto;
     text-align: right;
   }
@@ -708,7 +691,6 @@
 
 @media (max-width: 499px) {
   .uipack-docs__prose {
-    font-size: 16px;
     line-height: var(--docs-leading-prose, 1.72);
   }
 
@@ -718,7 +700,7 @@
 
   .uipack-docs__prose h2 {
     font-size: var(--docs-section-size, 23px);
-    margin-top: 44px;
+    margin-top: var(--ui-space-6);
   }
 
   .uipack-docs__pagination {
@@ -761,7 +743,7 @@
   color: var(--docs-ink);
   cursor: pointer;
   display: flex;
-  font: 600 12px / var(--docs-leading-label, 1) var(--docs-font-mono);
+  font: 600 var(--ui-text-1) / var(--docs-leading-label, 1) var(--docs-font-mono);
   /* 4 + the 24px icon + 12: the label starts on the page links' 40px text edge. */
   gap: 12px;
   letter-spacing: var(--docs-label-tracking, 0.08em);
@@ -821,7 +803,7 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 2;
-  transition: transform 200ms var(--ui-ease-settle, ease);
+  transition: transform var(--ui-dur-quick) var(--ui-ease-settle);
 }
 
 .uipack-docs__nav-section[data-open] > .uipack-docs__nav-heading .uipack-docs__nav-chevron {
@@ -861,7 +843,7 @@
   align-items: center;
   color: var(--docs-faint);
   display: flex;
-  font: 500 12px / var(--docs-leading-label, 1.2) var(--docs-font-mono);
+  font: 500 var(--ui-text-1) / var(--docs-leading-label, 1.2) var(--docs-font-mono);
   gap: 8px;
   letter-spacing: 0.02em;
   margin: 0;
@@ -876,11 +858,11 @@
 }
 
 /* Three text levels, each AA or better and at a reading size: the section label (mono caps, ink),
-   a page (14px, ink-2) and a sub-page (13px, ink-2, on the tree line). */
+   a page (ink-2) and a sub-page (ink-2, on the tree line). */
 .uipack-docs__navigation[data-collapsible] a {
   border-left: 0;
   border-radius: var(--docs-radius);
-  font-size: 14px;
+  font-size: var(--ui-text-2);
   min-height: 34px;
   padding: 6px 8px 6px 40px;
   position: relative;
@@ -904,7 +886,7 @@
 
 .uipack-docs__navigation[data-collapsible] .uipack-docs__nav-sub a {
   color: var(--docs-muted);
-  font-size: 13px;
+  font-size: var(--ui-text-2);
   min-height: 32px;
   padding: 4px 8px 4px 58px;
 }
@@ -956,10 +938,10 @@
   position: absolute;
   top: 0;
   transition:
-    color 500ms ease,
-    opacity 160ms ease;
+    color var(--ui-dur-slow) var(--ui-ease-settle),
+    opacity var(--ui-dur-quick) var(--ui-ease-settle);
   width: 64px;
-  z-index: 1;
+  z-index: var(--ui-z-raised);
 }
 
 .uipack-docs__nav-track[data-hidden] {
@@ -973,7 +955,7 @@
   stroke-dasharray: 0 4.5;
   stroke-linecap: round;
   stroke-width: 2;
-  transition: opacity 600ms ease;
+  transition: opacity var(--ui-dur-slow) var(--ui-ease-settle);
 }
 
 /* The portal a mark changes in between sections (markerMorph="portal"): a ring in the track's hue,
@@ -1019,9 +1001,9 @@
 @media (prefers-reduced-motion: no-preference) {
   .uipack-docs__marker-mark rect {
     transition:
-      rx var(--ui-dur-quick, 160ms) ease,
-      fill var(--ui-dur-quick, 160ms) ease,
-      stroke var(--ui-dur-quick, 160ms) ease;
+      rx var(--ui-dur-quick) var(--ui-ease-settle),
+      fill var(--ui-dur-quick) var(--ui-ease-settle),
+      stroke var(--ui-dur-quick) var(--ui-ease-settle);
   }
 }
 
@@ -1062,9 +1044,9 @@
 .uipack-docs__toc-list a {
   color: var(--docs-muted);
   display: block;
-  /* One size for both levels (a sub-heading is set apart by its indent): 14px would wrap headings
-     in the narrow rail. */
-  font-size: 13px;
+  /* One size for both levels (a sub-heading is set apart by its indent): a step up would wrap
+     headings in the narrow rail. */
+  font-size: var(--ui-text-1);
   line-height: var(--docs-leading-label, 1.45);
   padding: 6px 0 6px 28px;
   text-decoration: none;
@@ -1102,7 +1084,7 @@
 
 .uipack-docs__contents summary span {
   flex: none;
-  font-size: 14px;
+  font-size: var(--ui-text-2);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -1110,7 +1092,7 @@
 .uipack-docs__contents summary small {
   color: var(--docs-muted);
   font-family: var(--docs-font-mono);
-  font-size: 12px;
+  font-size: var(--ui-text-1);
   line-height: var(--docs-leading-label, 1.3);
   margin-left: auto;
   text-align: right;
@@ -1124,7 +1106,7 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 2;
-  transition: transform 150ms ease;
+  transition: transform var(--ui-dur-quick) var(--ui-ease-settle);
   width: 16px;
 }
 
@@ -1141,14 +1123,14 @@
   align-items: center;
   color: var(--docs-muted);
   display: flex;
-  font-size: 14px;
+  font-size: var(--ui-text-2);
   min-height: 44px;
   padding: 0 2px;
   text-decoration: none;
 }
 
 .uipack-docs__contents li[data-level="3"] a {
-  font-size: 13px;
+  font-size: var(--ui-text-2);
   padding-left: 18px;
 }
 
@@ -1186,9 +1168,9 @@
   position: fixed;
   transform: translateX(-102%);
   transition:
-    transform 280ms var(--ui-ease-settle, ease),
-    overlay 280ms allow-discrete,
-    display 280ms allow-discrete;
+    transform var(--ui-dur-base) var(--ui-ease-settle),
+    overlay var(--ui-dur-base) allow-discrete,
+    display var(--ui-dur-base) allow-discrete;
   width: min(330px, 88vw);
 }
 
@@ -1205,9 +1187,9 @@
 .uipack-docs__drawer::backdrop {
   background: rgb(0 0 0 / 0);
   transition:
-    background-color 200ms ease,
-    overlay 280ms allow-discrete,
-    display 280ms allow-discrete;
+    background-color var(--ui-dur-base) var(--ui-ease-settle),
+    overlay var(--ui-dur-base) allow-discrete,
+    display var(--ui-dur-base) allow-discrete;
 }
 
 .uipack-docs__drawer[open]::backdrop {
@@ -1224,7 +1206,7 @@
   align-items: center;
   color: var(--docs-muted);
   display: flex;
-  font: 600 12px / var(--docs-leading-label, 1) var(--docs-font-mono);
+  font: 600 var(--ui-text-1) / var(--docs-leading-label, 1) var(--docs-font-mono);
   height: 52px;
   justify-content: space-between;
   letter-spacing: var(--docs-label-tracking, 0.08em);
@@ -1236,7 +1218,7 @@
   font: inherit;
   background: transparent;
   border: 0;
-  border-radius: var(--docs-radius, 4px);
+  border-radius: var(--docs-radius);
   color: var(--docs-ink);
   cursor: pointer;
   display: inline-grid;
@@ -1247,6 +1229,13 @@
 
 .uipack-docs__drawer-head button:hover {
   background: color-mix(in srgb, var(--docs-ink) 6%, transparent);
+}
+
+/* Pressed: the style's one press, on the buttons and the two page cards. */
+.uipack-docs__nav-heading button:active,
+.uipack-docs__drawer-head button:active,
+.uipack-docs__pagination a:active {
+  transform: var(--ui-press);
 }
 
 .uipack-docs__drawer-head svg {

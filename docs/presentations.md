@@ -4,7 +4,7 @@
 
 For talks, use [`uipack/deck`](deck.md): it plays a whole deck with one transition grammar, a speaker view and PDF export. These starters are single 16:9 layouts.
 
-Choose a layout below to see the designed slide and the talk track that goes with it; the component takes the content, and these words belong to the example. Then a complete narrative (opening, argument, visual explanation, comparison and closing) composed from them. It is a composition example, not a slide editor: use `Figure` for 2D diagrams and `SlideScene` for 3D inside these layouts.
+Choose a layout below to see the designed slide and the talk track that goes with it; the component takes the content, and these words belong to the example. Then a complete narrative (opening, argument, visual explanation, comparison and closing) composed from them. It is a composition example, not a slide editor: use `Figure` for 2D diagrams and `ObjectScene` (`uipack/objects`) for 3D beside these layouts.
 
 ```uipack-demo slide-starters wide
 The three starters with their talk tracks, then a five-chapter narrative composed from them, with a 3D scene and a figure.
@@ -30,7 +30,7 @@ const slide: SlideStarterData = {
   },
 };
 
-<SlideStarter slide={slide} theme="light" />;
+<SlideStarter slide={slide} />;
 ```
 
 Write the slide words and the speech the way [Talks and slides](system/writing/talks.md) describes for a presented deck: a short headline (the eyebrow is optional and off by default), fragments on screen, and `say` as a few cue lines rather than a script.

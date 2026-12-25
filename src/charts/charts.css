@@ -2,7 +2,8 @@
    is scoped under .uipack-span or .uipack-stack. Colours come from the shared
    --uipack-* properties: a host that sets them on any ancestor wins; then a
    diagram theme scope's carriers (--uipack-diagram-*, src/diagram-theme.tsx);
-   unset ones fall back to the page's roles, switched like src/theme.css. */
+   unset ones fall back to the page's roles. Light or dark is the page's: the
+   charts follow the nearest color-scheme and set none of their own. */
 .uipack-span,
 .uipack-stack {
   --sp-fg: var(--uipack-fg, var(--uipack-diagram-ink, var(--ui-ink)));
@@ -12,22 +13,31 @@
   --sp-raised: var(--uipack-surface-raised, var(--uipack-diagram-surface-2, var(--ui-surface-2)));
   --sp-border: var(--uipack-border, var(--uipack-diagram-line, var(--ui-line)));
   --sp-accent: var(--uipack-accent, var(--uipack-diagram-accent, var(--ui-accent)));
+  /* The accent dark enough for text. In a figure or a theme scope --sp-accent is the 3:1 stroke
+     accent, for fills, edges and rings only. A host that sets one accent gets it for both. */
+  --sp-accent-text: var(
+    --uipack-accent-ink,
+    var(--uipack-accent, var(--uipack-diagram-accent-ink, var(--uipack-diagram-accent, var(--ui-accent-ink))))
+  );
   --sp-change: var(--uipack-token-change, var(--uipack-diagram-flow-change, var(--ui-flow-change)));
   --sp-mono: var(--uipack-mono, var(--uipack-diagram-font-label, var(--ui-font-label)));
   --sp-sans: var(--uipack-sans, var(--uipack-diagram-font-text, var(--ui-font-text)));
   --sp-sticky: var(--uipack-span-sticky-top, 0px);
-  --sp-logo-bg: var(--uipack-span-logo-bg, var(--sp-surface));
+  /* Dark logo tiles are the ink itself: near-white, like app icons, never a mid-grey. */
+  --sp-logo-bg: var(--uipack-span-logo-bg, light-dark(var(--sp-surface), var(--sp-fg)));
   --sp-logo-filter: var(--uipack-span-logo-filter, none);
-  --sp-band-mix: 10%;
-  color-scheme: light;
 
   /* Derived once; they follow whichever theme the base tokens resolve to. */
   --sp-hair: var(--uipack-span-hairline, color-mix(in srgb, var(--sp-fg) 10%, transparent));
   /* "Also" cells: fill and border at 3:1 against the page in both themes. */
   --sp-tint: var(--uipack-span-tint, color-mix(in srgb, var(--sp-accent) 20%, var(--sp-bg)));
-  --sp-line: color-mix(in srgb, var(--sp-accent) 72%, var(--sp-bg));
+  --sp-line: color-mix(in srgb, var(--sp-accent-text) 72%, var(--sp-bg));
   --sp-sep: color-mix(in srgb, var(--sp-accent) 40%, var(--sp-tint));
-  --sp-band: var(--uipack-span-column-highlight, color-mix(in srgb, var(--sp-accent) var(--sp-band-mix), transparent));
+  /* The band tint is 10% accent on a light page and 20% on a dark one, where less would not show. */
+  --sp-band: var(
+    --uipack-span-column-highlight,
+    light-dark(color-mix(in srgb, var(--sp-accent) 10%, transparent), color-mix(in srgb, var(--sp-accent) 20%, transparent))
+  );
   /* Badge text: 4.5:1 on light and dark pages. */
   --sp-change-ink: color-mix(in srgb, var(--sp-change) 70%, var(--sp-fg));
   --sp-chevron: color-mix(in srgb, var(--sp-fg) 70%, transparent);
@@ -42,34 +52,18 @@
   --sp-group-edge: color-mix(in srgb, var(--sp-fg) 50%, transparent);
   --sp-label-font: var(--uipack-label-font, var(--sp-mono));
   --sp-label-ink: color-mix(in srgb, var(--sp-fg) 80%, transparent);
-  --sp-band-hover: color-mix(in srgb, var(--sp-accent) calc(var(--sp-band-mix) / 2), transparent);
+  --sp-band-hover: light-dark(
+    color-mix(in srgb, var(--sp-accent) 5%, transparent),
+    color-mix(in srgb, var(--sp-accent) 10%, transparent)
+  );
   /* Accent text on an accent tint: 4.5:1 in both themes. */
-  --sp-accent-ink: color-mix(in srgb, var(--sp-accent) 75%, var(--sp-fg));
+  --sp-accent-ink: color-mix(in srgb, var(--sp-accent-text) 75%, var(--sp-fg));
 }
 
 /* Words an uppercase label must not change ("32k", "TB/s", "GPUs"). */
 .uipack-span .uipack-span__keep,
 .uipack-stack .uipack-stack__keep {
   text-transform: none;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .uipack-span,
-  :root:not([data-theme="light"]) .uipack-stack {
-    color-scheme: dark;
-    --sp-logo-bg: var(--uipack-span-logo-bg, var(--sp-fg));
-    --sp-logo-filter: var(--uipack-span-logo-filter, none);
-    --sp-band-mix: 20%;
-  }
-}
-[data-theme="dark"] .uipack-span,
-.uipack-span[data-theme="dark"],
-[data-theme="dark"] .uipack-stack,
-.uipack-stack[data-theme="dark"] {
-  color-scheme: dark;
-  --sp-logo-bg: var(--uipack-span-logo-bg, var(--sp-fg));
-  --sp-logo-filter: var(--uipack-span-logo-filter, none);
-  --sp-band-mix: 20%;
 }
 
 .uipack-span,
@@ -79,7 +73,7 @@
   margin: 0;
   padding: 0;
   color: var(--sp-fg);
-  font: 400 14px/1.4 var(--sp-sans);
+  font: 400 var(--ui-text-2)/1.4 var(--sp-sans);
   letter-spacing: normal;
   text-align: left;
   /* Host prose often sets overflow-wrap: anywhere; codes must not split. */
@@ -136,7 +130,9 @@
   border: 0;
 }
 
-/* ==================== SpanChart ==================== */
+/* ==================== SpanChart ====================
+   Its 11px labels are off the type scale on purpose: src/charts/model.ts places every breakpoint
+   from their measured widths at 11px and 12px, and at 12px the columns would not hold them. */
 .uipack-span {
   container: uipack-span / inline-size;
 }
@@ -167,12 +163,12 @@
   padding: 0 0 10px;
 }
 .uipack-span .uipack-span__title {
-  font: 600 20px/1.25 var(--sp-sans);
+  font: 600 var(--ui-text-4)/1.25 var(--sp-sans);
   letter-spacing: -0.01em;
 }
 .uipack-span .uipack-span__caption {
   max-width: 68ch;
-  font-size: 14px;
+  font-size: var(--ui-text-2);
   line-height: 1.55;
 }
 
@@ -201,7 +197,7 @@
   row-gap: 4px;
   margin-left: -9px;
   overflow: hidden;
-  font-size: 12px;
+  font-size: var(--ui-text-1);
   line-height: 16px;
 }
 .uipack-span .uipack-span__key > li {
@@ -237,7 +233,7 @@
   flex: none;
   width: 12px;
   height: 12px;
-  border-radius: 1px;
+  border-radius: var(--ui-radius-xs);
 }
 .uipack-span .uipack-span__swatch--main {
   background: var(--sp-accent);
@@ -302,7 +298,7 @@
   border-radius: var(--sp-radius);
   background: var(--sp-node-fill);
   color: var(--sp-fg);
-  font: 400 13px/1.2 var(--sp-sans);
+  font: 400 var(--ui-text-2)/1.2 var(--sp-sans);
 }
 .uipack-span .uipack-span__find input::placeholder {
   color: var(--sp-muted);
@@ -354,10 +350,10 @@
   outline-offset: 2px;
   /* The host's control font inside a figure (the playground's --show-control-font-sm), else the
      chart's own. The weight still marks the chosen one. */
-  font: var(--show-control-font-sm, 400 13px/1 var(--sp-sans));
+  font: var(--show-control-font-sm, 400 var(--ui-text-1)/1 var(--sp-sans));
   font-weight: calc(400 + var(--sp-sel, 0) * 200);
   /* Chosen: the accent ink (accent 75%, ink 25%), 4.5:1 on the tint in both themes. */
-  color: color-mix(in srgb, var(--sp-accent) calc(var(--sp-sel, 0) * 75%), var(--sp-fg));
+  color: color-mix(in srgb, var(--sp-accent-text) calc(var(--sp-sel, 0) * 75%), var(--sp-fg));
   white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -392,7 +388,7 @@
   min-height: 44px;
   padding: 8px 12px 8px 32px;
   position: relative;
-  font: var(--show-control-font-sm, 600 13px/18px var(--sp-sans));
+  font: var(--show-control-font-sm, 600 var(--ui-text-1)/18px var(--sp-sans));
   cursor: pointer;
   list-style: none;
   -webkit-tap-highlight-color: transparent;
@@ -411,7 +407,7 @@
   border-right: 1.75px solid var(--sp-chevron);
   border-bottom: 1.75px solid var(--sp-chevron);
   transform: rotate(-45deg);
-  transition: transform 120ms ease;
+  transition: transform var(--ui-dur-quick) var(--ui-ease-settle);
 }
 .uipack-span .uipack-span__drawer[open] > summary::before {
   transform: rotate(45deg);
@@ -511,7 +507,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 16px;
-  font-size: 13px;
+  font-size: var(--ui-text-2);
   line-height: 18px;
 }
 .uipack-span .uipack-span__keyline > span {
@@ -548,7 +544,7 @@
 .uipack-span:has(.uipack-span__all-input:focus-visible) .uipack-span__cols {
   outline: var(--sp-all-ring, 0px) solid var(--sp-accent);
   outline-offset: -2px;
-  border-radius: 4px;
+  border-radius: var(--ui-radius-sm);
 }
 
 /* ---------- the grid: sticky header, then groups of rows ----------
@@ -586,14 +582,14 @@
   min-height: var(--sp-target);
   padding: 0 10px;
   border: 1.25px solid var(--sp-accent);
-  border-radius: 4px;
+  border-radius: var(--ui-radius-sm);
   background: var(--sp-band);
-  font: var(--show-control-font-sm, 600 12px/1 var(--sp-sans));
+  font: var(--show-control-font-sm, 600 var(--ui-text-1)/1 var(--sp-sans));
   color: var(--sp-accent-ink);
   cursor: pointer;
 }
 .uipack-span .uipack-span__now > span {
-  font-size: 14px;
+  font-size: var(--ui-text-2);
   color: var(--sp-muted);
 }
 /* Boxed buttons: Clear, Clear filters, and Show all at the top and foot. */
@@ -607,7 +603,7 @@
   border: 1.25px solid var(--sp-edge);
   border-radius: var(--sp-radius);
   background: var(--sp-node-fill);
-  font: var(--show-control-font-sm, 600 12px/1 var(--sp-sans));
+  font: var(--show-control-font-sm, 600 var(--ui-text-1)/1 var(--sp-sans));
   color: var(--sp-fg);
   cursor: pointer;
   appearance: none;
@@ -653,7 +649,7 @@
   grid-row: 1;
   align-self: end;
   padding: 0 12px 8px 0;
-  font: 500 12px/16px var(--sp-sans);
+  font: 500 var(--ui-text-1)/16px var(--sp-sans);
   color: var(--sp-muted);
 }
 .uipack-span .uipack-span__corner > .uipack-span__hint {
@@ -672,9 +668,9 @@
   min-height: var(--sp-target);
   padding: 6px 1px;
   text-align: center;
-  color: color-mix(in srgb, var(--sp-accent) calc(var(--sp-sel, 0) * 75%), var(--sp-fg));
+  color: color-mix(in srgb, var(--sp-accent-text) calc(var(--sp-sel, 0) * 75%), var(--sp-fg));
   background: color-mix(in srgb, var(--sp-band) calc(var(--sp-sel, 0) * 100%), transparent);
-  border-radius: 4px 4px 0 0;
+  border-radius: var(--ui-radius-sm) var(--ui-radius-sm) 0 0;
   outline: calc(var(--sp-focus, 0) * 2px) solid var(--sp-accent);
   outline-offset: -2px;
   font-weight: 500;
@@ -688,7 +684,7 @@
   right: 4px;
   bottom: -1px;
   height: calc(var(--sp-sel, 0) * 3px);
-  border-radius: 2px 2px 0 0;
+  border-radius: var(--ui-radius-xs) var(--ui-radius-xs) 0 0;
   background: var(--sp-accent);
 }
 .uipack-span .uipack-span__col > span {
@@ -750,13 +746,13 @@
   gap: 0 12px;
   min-height: var(--sp-target);
   padding: 0;
-  font-size: 12px;
+  font-size: var(--ui-text-1);
   color: var(--sp-muted);
 }
 .uipack-span .uipack-span__toggle--foot {
   min-height: 44px;
   padding: 0 14px;
-  font-size: 13px;
+  font-size: var(--ui-text-2);
 }
 .uipack-span .uipack-span__toggle--foot::before {
   content: "";
@@ -766,7 +762,7 @@
   border-right: 1.5px solid currentColor;
   border-bottom: 1.5px solid currentColor;
   transform: rotate(45deg);
-  transition: transform 120ms ease;
+  transition: transform var(--ui-dur-quick) var(--ui-ease-settle);
 }
 .uipack-span:has(.uipack-span__expand:not(:checked)) .uipack-span__toggle--foot {
   /* One "Show all" at a time: the top toggle expands; the foot's only job is to collapse a long
@@ -870,7 +866,7 @@
   left: calc(var(--sp-gh-inset, 0px) + var(--sp-name-col, 0px) + var(--sp-col-w) * var(--k) + 6px);
   width: calc(var(--sp-col-w) - 12px);
   height: 3px;
-  border-radius: 1.5px;
+  border-radius: var(--ui-radius-xs);
   background: var(--sp-accent);
 }
 .uipack-span .uipack-span__count {
@@ -976,7 +972,7 @@
   border-right: 1.75px solid var(--sp-chevron);
   border-bottom: 1.75px solid var(--sp-chevron);
   transform: rotate(-45deg);
-  transition: transform 120ms ease;
+  transition: transform var(--ui-dur-quick) var(--ui-ease-settle);
 }
 .uipack-span .uipack-span__item > details[open] .uipack-span__name > i {
   transform: translateY(-2px) rotate(45deg);
@@ -989,7 +985,7 @@
   height: 24px;
   overflow: hidden;
   border: 1px solid var(--sp-hair);
-  border-radius: 4px;
+  border-radius: var(--ui-radius-sm);
   background: var(--sp-logo-bg);
   filter: var(--sp-logo-filter);
 }
@@ -1067,7 +1063,7 @@
   max-width: 100%;
   padding: 0 5px;
   border: 1px solid var(--sp-change);
-  border-radius: 2px;
+  border-radius: var(--ui-radius-xs);
   font: 400 11px/14px var(--sp-mono);
   color: var(--sp-change-ink);
   text-wrap: balance;
@@ -1095,7 +1091,7 @@
   margin: 0 var(--sp-inset);
   overflow: hidden;
   border: 1px solid var(--sp-line);
-  border-radius: 1px;
+  border-radius: var(--ui-radius-xs);
   /* A faint tick on each column boundary inside a long bar. */
   background:
     linear-gradient(to left, var(--sp-sep) 1px, transparent 1px) calc(-1 * (var(--sp-inset) + 1px)) 0 /
@@ -1139,7 +1135,7 @@
   border: 1.25px solid var(--sp-node-edge);
   border-radius: var(--sp-radius);
   background: var(--sp-node-fill);
-  font-size: 13px;
+  font-size: var(--ui-text-2);
   line-height: 1.5;
 }
 .uipack-span .uipack-span__detail > p:first-child:not(.uipack-span__meta) {
@@ -1151,14 +1147,14 @@
   align-items: center;
   /* Gaps, not separator glyphs, so a wrap never leaves a dangling dot. */
   gap: 2px 16px;
-  font-size: 12px;
+  font-size: var(--ui-text-1);
   color: var(--sp-muted);
 }
 .uipack-span .uipack-span__meta a {
   display: inline-flex;
   align-items: center;
   min-height: var(--sp-link-target);
-  color: var(--sp-accent);
+  color: var(--sp-accent-ink);
   font-weight: 600;
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -1167,7 +1163,7 @@
 .uipack-span .uipack-span__meta a:focus-visible {
   outline: 2px solid var(--sp-accent);
   outline-offset: 2px;
-  border-radius: 2px;
+  border-radius: var(--ui-radius-xs);
 }
 
 .uipack-span .uipack-span__empty,
@@ -1183,7 +1179,7 @@
   border-radius: var(--sp-radius);
   background: var(--sp-node-fill);
   text-align: center;
-  font-size: 13px;
+  font-size: var(--ui-text-2);
   color: var(--sp-muted);
 }
 .uipack-span .uipack-span__nomatch:not([hidden]) {
@@ -1191,7 +1187,7 @@
 }
 .uipack-span .uipack-span__empty .uipack-span__clear {
   margin-top: 4px;
-  font-size: 13px;
+  font-size: var(--ui-text-2);
 }
 
 /* ---------- footer ---------- */
@@ -1205,7 +1201,7 @@
   padding: 12px 8px 16px;
 }
 .uipack-span .uipack-span__status {
-  font-size: 13px;
+  font-size: var(--ui-text-2);
   font-weight: 500;
 }
 .uipack-span .uipack-span__asof {
@@ -1280,7 +1276,7 @@
   .uipack-span .uipack-span__key-label,
   .uipack-span .uipack-span__drawer .uipack-span__key > li > .uipack-span__key-label,
   .uipack-span .uipack-span__badge {
-    font-size: 12px;
+    font-size: var(--ui-text-1);
   }
 }
 /* The site's diagram language: bands are nodes (raised fill, 1.25px edge at
@@ -1292,7 +1288,7 @@
   --ls-target: 44px;
   --ls-gap: 6px;
   container: uipack-stack / inline-size;
-  font-size: 14px;
+  font-size: var(--ui-text-2);
   line-height: 1.45;
 }
 
@@ -1302,12 +1298,12 @@
   padding: 0 0 14px;
 }
 .uipack-stack .uipack-stack__title {
-  font: 600 20px/1.25 var(--sp-sans);
+  font: 600 var(--ui-text-4)/1.25 var(--sp-sans);
   letter-spacing: -0.01em;
 }
 .uipack-stack .uipack-stack__caption {
   max-width: 68ch;
-  font-size: 14px;
+  font-size: var(--ui-text-2);
   line-height: 1.55;
 }
 
@@ -1347,7 +1343,7 @@
 .uipack-stack .uipack-stack__across-head,
 .uipack-stack .uipack-stack__bracket {
   /* 12px: the stack's smallest text, labels and notes included. */
-  font: 600 12px/16px var(--sp-label-font);
+  font: 600 var(--ui-text-1)/16px var(--sp-label-font);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--sp-label-ink);
@@ -1403,7 +1399,7 @@
 }
 .uipack-stack .uipack-stack__index {
   grid-area: idx;
-  font: 400 12px/20px var(--sp-mono);
+  font: 400 var(--ui-text-1)/20px var(--sp-mono);
   font-variant-numeric: tabular-nums;
   color: var(--sp-muted);
 }
@@ -1418,11 +1414,11 @@
   min-width: 0;
 }
 .uipack-stack .uipack-stack__text > b {
-  font: 600 15px/20px var(--sp-sans);
+  font: 600 var(--ui-text-3)/20px var(--sp-sans);
 }
 .uipack-stack .uipack-stack__summary {
   min-width: 0;
-  font-size: 13px;
+  font-size: var(--ui-text-2);
   line-height: 18px;
   color: color-mix(in srgb, var(--sp-fg) 75%, transparent);
   text-wrap: pretty;
@@ -1436,11 +1432,11 @@
   margin-top: 2px;
 }
 .uipack-stack .uipack-stack__metric > strong {
-  font: 600 14px/18px var(--sp-sans);
+  font: 600 var(--ui-text-2)/18px var(--sp-sans);
   font-variant-numeric: tabular-nums;
 }
 .uipack-stack .uipack-stack__metric > span:last-child {
-  font: 400 12px/14px var(--sp-sans);
+  font: 400 var(--ui-text-1)/14px var(--sp-sans);
   color: var(--sp-muted);
 }
 .uipack-stack .uipack-stack__go,
@@ -1454,7 +1450,7 @@
   content: "↓";
 }
 .uipack-stack .uipack-stack__go {
-  font: 500 14px/16px var(--sp-sans);
+  font: 500 var(--ui-text-2)/16px var(--sp-sans);
   color: var(--sp-muted);
   white-space: nowrap;
 }
@@ -1466,14 +1462,14 @@
   grid-area: metric;
   align-self: center;
   justify-self: end;
-  font: 500 12px/16px var(--sp-sans);
+  font: 500 var(--ui-text-1)/16px var(--sp-sans);
   color: var(--ls-title, var(--sp-muted));
   white-space: nowrap;
   opacity: 0;
-  transition: opacity 120ms ease;
+  transition: opacity var(--ui-dur-quick) var(--ui-ease-settle);
 }
 .uipack-stack .uipack-stack__metric {
-  transition: opacity 120ms ease;
+  transition: opacity var(--ui-dur-quick) var(--ui-ease-settle);
 }
 .uipack-stack a.uipack-stack__band:focus-visible .uipack-stack__go-text {
   opacity: 1;
@@ -1489,7 +1485,7 @@
   border-right: 1.75px solid var(--sp-chevron);
   border-bottom: 1.75px solid var(--sp-chevron);
   transform: rotate(45deg);
-  transition: transform 120ms ease;
+  transition: transform var(--ui-dur-quick) var(--ui-ease-settle);
 }
 .uipack-stack .uipack-stack__band[open] .uipack-stack__face > i {
   margin-top: 4px;
@@ -1499,7 +1495,7 @@
   display: grid;
   gap: 4px;
   padding: 0 12px 10px 40px;
-  font-size: 14px;
+  font-size: var(--ui-text-2);
   line-height: 1.5;
 }
 .uipack-stack .uipack-stack__check {
@@ -1511,8 +1507,8 @@
   align-items: center;
   gap: 6px;
   min-height: var(--ls-target);
-  color: var(--sp-accent);
-  font-size: 13px;
+  color: var(--sp-accent-ink);
+  font-size: var(--ui-text-2);
   font-weight: 600;
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -1531,7 +1527,7 @@
 .uipack-stack .uipack-stack__band:has(> summary:focus-visible),
 .uipack-stack a.uipack-stack__node:focus-visible {
   border-color: var(--sp-accent);
-  --ls-title: var(--sp-accent);
+  --ls-title: var(--sp-accent-ink);
 }
 .uipack-stack .uipack-stack__band > summary:focus-visible {
   outline-offset: 3px;
@@ -1550,11 +1546,11 @@
   .uipack-stack .uipack-stack__band:has(> summary:hover),
   .uipack-stack a.uipack-stack__node:hover {
     border-color: var(--sp-accent);
-    --ls-title: var(--sp-accent);
+    --ls-title: var(--sp-accent-ink);
   }
   .uipack-stack a.uipack-stack__rail:hover {
     --ls-ink: var(--sp-accent);
-    color: var(--sp-accent);
+    color: var(--sp-accent-ink);
   }
   .uipack-stack a.uipack-stack__band:hover .uipack-stack__go-text {
     opacity: 1;
@@ -1581,7 +1577,7 @@
   flex: none;
   width: 8px;
   height: 8px;
-  border-radius: 1.5px;
+  border-radius: var(--ui-radius-xs);
   background: var(--sp-node-edge);
 }
 
@@ -1616,10 +1612,10 @@
   -webkit-tap-highlight-color: transparent;
 }
 .uipack-stack .uipack-stack__node > b {
-  font: 600 14px/20px var(--sp-sans);
+  font: 600 var(--ui-text-2)/20px var(--sp-sans);
 }
 .uipack-stack .uipack-stack__span {
-  font: 400 12px/16px var(--sp-mono);
+  font: 400 var(--ui-text-1)/16px var(--sp-mono);
   color: var(--sp-muted);
 }
 .uipack-stack .uipack-stack__node > .uipack-stack__arrow {
@@ -1627,12 +1623,12 @@
   top: 50%;
   right: 14px;
   transform: translateY(-50%);
-  font: 500 13px/1 var(--sp-sans);
+  font: 500 var(--ui-text-2)/1 var(--sp-sans);
   color: var(--ls-title, var(--sp-muted));
 }
 .uipack-stack .uipack-stack__across-summary {
   flex-basis: 100%;
-  font-size: 13px;
+  font-size: var(--ui-text-2);
   line-height: 18px;
   color: color-mix(in srgb, var(--sp-fg) 75%, transparent);
 }
@@ -1718,7 +1714,7 @@
     left: 0;
     width: 8px;
     height: 8px;
-    border-radius: 1.5px;
+    border-radius: var(--ui-radius-xs);
     background: var(--ls-ink);
   }
   .uipack-stack .uipack-stack__rail::before {
@@ -1737,12 +1733,12 @@
      rail no width. */
   .uipack-stack .uipack-stack__rail-label > .uipack-stack__arrow {
     display: block;
-    font: 500 14px/16px var(--sp-sans);
+    font: 500 var(--ui-text-2)/16px var(--sp-sans);
     letter-spacing: 0;
   }
   .uipack-stack a.uipack-stack__rail:focus-visible {
     --ls-ink: var(--sp-accent);
-    color: var(--sp-accent);
+    color: var(--sp-accent-ink);
     outline-offset: 4px;
   }
   .uipack-stack .uipack-stack__across {
@@ -1791,7 +1787,7 @@
     right: 0;
     width: 8px;
     height: 8px;
-    border-radius: 1.5px;
+    border-radius: var(--ui-radius-xs);
     background: var(--sp-node-edge);
   }
   .uipack-stack[data-brackets] .uipack-stack__bracket::before {
@@ -1806,25 +1802,27 @@
    moves a box). The LayerStack's "↓" nudges 2px toward where it goes. */
 @media (prefers-reduced-motion: no-preference) {
   .uipack-span .uipack-span__item summary {
-    transition: background-color 160ms ease;
+    transition: background-color var(--ui-dur-quick) var(--ui-ease-settle);
   }
   .uipack-span .uipack-span__chip,
-  .uipack-span .uipack-span__toggle--foot {
-    transition: border-color 120ms ease;
-  }
+  .uipack-span .uipack-span__toggle--foot,
+  .uipack-span .uipack-span__clear,
   .uipack-stack .uipack-stack__band,
-  .uipack-stack .uipack-stack__node {
-    transition: border-color 160ms ease;
+  .uipack-stack .uipack-stack__node,
+  .uipack-stack .uipack-stack__read {
+    transition:
+      border-color var(--ui-dur-quick) var(--ui-ease-settle),
+      transform var(--ui-dur-quick) var(--ui-ease-settle);
   }
   .uipack-stack .uipack-stack__text > b,
   .uipack-stack .uipack-stack__node > b,
   .uipack-stack .uipack-stack__rail {
-    transition: color 160ms ease;
+    transition: color var(--ui-dur-quick) var(--ui-ease-settle);
   }
   .uipack-stack .uipack-stack__go {
     transition:
-      color 160ms ease,
-      transform 160ms ease;
+      color var(--ui-dur-quick) var(--ui-ease-settle),
+      transform var(--ui-dur-quick) var(--ui-ease-settle);
   }
   @media (hover: hover) {
     .uipack-stack a.uipack-stack__band:hover .uipack-stack__go {
@@ -1833,16 +1831,27 @@
   }
 }
 
-/* Entrance: as a stack or a timeline scrolls into view its bands settle in,
-   a step apart, and its rows fade in. Rows fade only (no movement under the
-   sticky header) and fill backwards, so a row that has arrived drops the
-   stacking context an opacity animation creates and its bars stay above the
-   column rules. CSS-only, where scroll-driven animations exist. */
+/* Pressed: the style's one press, on whatever acts as a button or a link card. */
+.uipack-span .uipack-span__chip:active,
+.uipack-span .uipack-span__toggle--foot:active,
+.uipack-span .uipack-span__clear:active,
+.uipack-stack a.uipack-stack__band:active,
+.uipack-stack a.uipack-stack__node:active,
+.uipack-stack a.uipack-stack__read:active {
+  transform: var(--ui-press);
+}
+
+/* Entrance: as a stack scrolls into view its bands settle in, a step apart. They
+   only move. A finished band is never faded out while it is outside the viewport,
+   because a full-page capture, a print or a reader's "find" lands there. Timeline
+   rows have no entrance: they cannot move under the sticky header, and a fade
+   would hide them. CSS-only, where scroll-driven animations exist. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .uipack-stack .uipack-stack__band {
       --ls-i: 0;
-      animation: uipack-stack-enter cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      /* Backwards only: a finished band holds no transform of its own, so its press still shows. */
+      animation: uipack-stack-enter var(--ui-ease-settle) backwards;
       animation-timeline: view();
       animation-range: entry calc(var(--ls-i) * 5%) entry calc(40% + var(--ls-i) * 5%);
     }
@@ -1855,40 +1864,23 @@
     .uipack-stack .uipack-stack__band + .uipack-stack__band + .uipack-stack__band + .uipack-stack__band {
       --ls-i: 3;
     }
-    .uipack-span .uipack-span__item {
-      animation: uipack-span-enter cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
-      animation-timeline: view();
-      animation-range: entry 0% entry 40%;
-    }
   }
 }
 /* A host that turns entrances off (<html data-uipack-entrance="off">, src/entrance.ts) gets the
    resting frame here too. */
-:root[data-uipack-entrance="off"] .uipack-stack .uipack-stack__band,
-:root[data-uipack-entrance="off"] .uipack-span .uipack-span__item {
+:root[data-uipack-entrance="off"] .uipack-stack .uipack-stack__band {
   animation: none;
 }
 @keyframes uipack-stack-enter {
   from {
-    opacity: 0;
     transform: translateY(8px);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }
-@keyframes uipack-span-enter {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
 @media print {
-  .uipack-stack .uipack-stack__band,
-  .uipack-span .uipack-span__item {
+  .uipack-stack .uipack-stack__band {
     animation: none !important;
   }
 }
@@ -1915,6 +1907,7 @@
   --lc-line: var(--uipack-border, var(--ui-line));
   --lc-line-soft: var(--ui-line-soft, color-mix(in srgb, var(--lc-fg) 12%, transparent));
   --lc-accent: var(--uipack-accent, var(--ui-accent));
+  --lc-accent-ink: var(--uipack-accent-ink, var(--uipack-accent, var(--ui-accent-ink)));
   --lc-mono: var(--uipack-mono, var(--ui-font-label));
   --lc-sans: var(--uipack-sans, var(--ui-font-text));
   --lc-display: var(--ui-font-display, var(--lc-sans));
@@ -1937,8 +1930,8 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 16px;
-  padding: 12px 16px;
+  gap: var(--ui-space-3) var(--ui-space-4);
+  padding: var(--ui-space-3) var(--ui-space-4);
   border-bottom: 1px solid var(--lc-line-soft);
   background: var(--lc-surface-raised);
 }
@@ -1953,7 +1946,7 @@
 .uipack-series__title {
   margin: 0;
   font-family: var(--lc-display);
-  font-size: 15px;
+  font-size: var(--ui-text-2);
   font-weight: 600;
   line-height: 1.3;
   color: var(--lc-fg);
@@ -1962,7 +1955,7 @@
 .uipack-series__subtitle {
   margin: 0;
   font-family: var(--lc-mono);
-  font-size: 12px;
+  font-size: var(--ui-text-1);
   line-height: 1.4;
   color: var(--lc-subtle);
 }
@@ -1971,18 +1964,18 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--ui-space-2);
 }
 
 .uipack-series__readout {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 16px;
-  padding: 9px 16px;
+  gap: var(--ui-space-2) var(--ui-space-4);
+  padding: var(--ui-space-2) var(--ui-space-4);
   border-bottom: 1px solid var(--lc-line-soft);
   font-family: var(--lc-mono);
-  font-size: 12px;
+  font-size: var(--ui-text-1);
   font-variant-numeric: tabular-nums;
   background: var(--lc-surface);
 }
@@ -1997,7 +1990,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 14px;
+  gap: var(--ui-space-2) var(--ui-space-3);
   min-width: 0;
 }
 
@@ -2052,11 +2045,6 @@
   cursor: crosshair;
 }
 
-.uipack-series--compact .uipack-series__ytick,
-.uipack-series--compact .uipack-series__xtick {
-  font-size: 13.5px;
-}
-
 .uipack-series__svg:focus-visible {
   outline: 2px solid var(--lc-accent);
   outline-offset: -2px;
@@ -2077,7 +2065,8 @@
 .uipack-series__xtick {
   fill: var(--lc-subtle);
   font-family: var(--lc-mono);
-  font-size: 13px;
+  /* The plot is drawn one unit to a px (SeriesChart.tsx), so this is its size at every width. */
+  font-size: var(--ui-text-1);
   font-variant-numeric: tabular-nums;
 }
 
@@ -2118,14 +2107,10 @@
 }
 
 .uipack-series__marker-label {
-  fill: var(--lc-accent);
+  fill: var(--lc-accent-ink);
   font-family: var(--lc-mono);
-  font-size: 12px;
+  font-size: var(--ui-text-1);
   font-weight: 600;
-}
-
-.uipack-series--compact .uipack-series__marker-label {
-  font-size: 13px;
 }
 
 .uipack-series__crosshair {
@@ -2148,8 +2133,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  padding: 10px 16px;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-3) var(--ui-space-4);
   border-top: 1px solid var(--lc-line-soft);
   background: var(--lc-surface-raised);
 }
@@ -2157,15 +2142,15 @@
 .uipack-series__pill {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 5px 10px;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-1) var(--ui-space-3);
   min-height: 32px;
   border: 1px solid var(--lc-line);
   border-radius: var(--lc-radius);
   background: var(--lc-surface);
   color: var(--lc-fg);
   font-family: var(--lc-mono);
-  font-size: 12px;
+  font-size: var(--ui-text-1);
   line-height: 1.2;
   white-space: nowrap;
   flex-shrink: 0;
@@ -2199,14 +2184,14 @@
 
 .uipack-series__reset {
   margin-left: auto;
-  padding: 5px 10px;
+  padding: var(--ui-space-1) var(--ui-space-3);
   min-height: 32px;
   border: 1px solid var(--lc-line);
   border-radius: var(--lc-radius);
   background: transparent;
   color: var(--lc-muted);
   font-family: var(--lc-mono);
-  font-size: 12px;
+  font-size: var(--ui-text-1);
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
@@ -2228,16 +2213,23 @@
   .uipack-series__area,
   .uipack-series__dot,
   .uipack-series__datum {
-    transition: opacity 160ms ease, stroke-width 160ms ease;
+    transition:
+      opacity var(--ui-dur-quick) var(--ui-ease-settle),
+      stroke-width var(--ui-dur-quick) var(--ui-ease-settle);
   }
   .uipack-series__pill,
   .uipack-series__reset {
-    transition: color 140ms ease, border-color 140ms ease, background-color 140ms ease, transform 140ms ease;
+    transition:
+      color var(--ui-dur-quick) var(--ui-ease-settle),
+      border-color var(--ui-dur-quick) var(--ui-ease-settle),
+      background-color var(--ui-dur-quick) var(--ui-ease-settle),
+      transform var(--ui-dur-quick) var(--ui-ease-settle);
   }
-  .uipack-series__pill:active:not(.uipack-series__pill--static),
-  .uipack-series__reset:active {
-    transform: scale(0.98);
-  }
+}
+
+.uipack-series__pill:active:not(.uipack-series__pill--static),
+.uipack-series__reset:active {
+  transform: var(--ui-press);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2252,35 +2244,24 @@
   .uipack-series__pill,
   .uipack-series__reset {
     min-height: 44px;
-    padding: 8px 12px;
+    padding: var(--ui-space-2) var(--ui-space-3);
   }
 }
 
 @media (max-width: 640px) {
   .uipack-series__readout {
-    padding: 8px 12px;
-    gap: 5px 10px;
+    padding: var(--ui-space-2) var(--ui-space-3);
+    gap: var(--ui-space-1) var(--ui-space-3);
   }
   .uipack-series__values {
-    display: flex;
-    flex-wrap: wrap;
     width: 100%;
-    gap: 4px 12px;
+    gap: var(--ui-space-1) var(--ui-space-3);
   }
   .uipack-series__datum {
     min-width: 0;
   }
   .uipack-series__legend {
-    flex-wrap: wrap;
-    overflow: visible;
-    padding: 8px 12px;
-    gap: 6px;
-    mask-image: none;
-    -webkit-mask-image: none;
-  }
-  .uipack-series__pill,
-  .uipack-series__reset {
-    padding: 6px 10px;
+    padding: var(--ui-space-2) var(--ui-space-3);
   }
 }
 

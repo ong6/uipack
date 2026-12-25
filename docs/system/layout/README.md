@@ -4,8 +4,8 @@ Layout is the structure layer: grid, named regions, which content slot fills eac
 reading order and the beat order. Each website has its own layout, set in its
 [spec](../../specs/README.md): for every page type it uses, the spec picks an archetype from the
 library below, extends one, or defines its own. This page holds the floors no layout may break, the
-library, and the layout of figures, motion and 3D, which sit inside any page. Layout holds sizes and
-slot names, never colours, faces or sentences.
+library, and the layout of figures, motion and 3D, which sit inside any page. To build a page, start from
+its [recipe](../../recipes/README.md).
 
 ## Floors: what holds on every site
 
@@ -20,13 +20,9 @@ slot names, never colours, faces or sentences.
 4. **Tap targets** of at least 44px on touch and 24px with a fine pointer (verify both in browser checks).
 5. **Visible focus** on everything that takes it, in reading order; modal focus is contained and
    returns where it came from.
-6. **The 8px base unit.** Spacing, gutters and section padding are multiples of 8 (4 for hairline
-   offsets inside a part). Kept core, not per site, because the parts are built on it: the
-   [Blueprint diagram look](../../components/diagrams.md), which every site shares, sits on an 8px
-   grid (below), and every part's internal padding comes from the same 8px scale (`SPACE` in
-   site tokens). A page on another base would misalign with every figure and part in it. A site
-   still chooses which steps it uses, its columns, gutters and max width, and its vertical rhythm
-   through density.
+6. **One space scale.** Gaps and padding come from `--ui-space-1` to `-8` (4, 8, 12, 16, 24, 40, 64 and
+   96px), scaled by the site's `--ui-density`. Diagrams keep their own 8px grid, which density does not
+   change. A site chooses which steps it uses, its columns, gutters and widths.
 7. **A style never moves a region.** The spec's palette, faces and ornaments paint the layout the
    spec chose; headings may change height between widths or faces, regions and their order do not.
    Long text is fixed in the words, never by shrinking the type.
@@ -48,14 +44,11 @@ layouts: { landing: product-landing, documentation: docs-shell, deck: custom }
 ```
 
 Then one `### <Page type>` under the spec's `## Layout`: for a picked archetype, what the site
-changes when it extends it (a wider column, another hero pattern, a section order); for `custom`, a
-table with a **Grid** row (columns, gutters, max width), **Regions**, **Section order** and **Hero**.
-Every page type in `pages:` needs a matching layout, each picked archetype must belong to that page
-type, and every `custom` layout needs all four rows.
+changes (a wider column, another opening, a section order); for `custom`, a few lines on the grid, the regions,
+the order and the first screen. Every page type in `pages:` needs a matching layout.
 
 The page types:
 
-<!-- generated:page-types -->
 | Page type | Use it for | Archetypes |
 | --- | --- | --- |
 | `landing` | A product, launch or announcement page with one goal | `product-landing` |
@@ -63,24 +56,22 @@ The page types:
 | `article` | A long read or a blog post | `layer-article` |
 | `deck` | Slides, presented or read alone: an HTML deck is a page of the site | `slide-canvas` |
 | `dashboard` | A screen of live numbers, tables and status someone checks | `one-question-dashboard` |
-<!-- /generated -->
 
 ## Archetype library
 
 Each archetype's file opens with its card (grid, regions, section order, hero, what renders it),
 then its rules and narrow form; extend one rather than copy it.
 
-<!-- generated:layout-archetypes -->
 | Archetype | Page type | Regions | Hero |
 | --- | --- | --- | --- |
-| [`product-landing`](landing.md) | landing | Nav, hero, sections, closing band, footer | Split: copy on 5 columns, the product's real output on 7, stacked below 1024px |
+| [`product-landing`](landing.md) | landing | Header, opening, sections, footer | The claim, the action and the proof, arranged to suit the proof |
 | [`docs-shell`](documentation.md) | documentation | Header, sidebar, context row, article, On this page, pager | None: the page's h1 and its first line |
 | [`layer-article`](article.md) | article | Title, lede, a run of sections, each from the article parts | The title and a one-sentence lede; a figure only when it carries the claim |
 | [`slide-canvas`](deck-slide.md) | deck | Eyebrow (optional), headline, lede (optional), body, footer | A cover slide: the outcome as the title |
-| [`one-question-dashboard`](dashboard.md) | dashboard | Title row, headline numbers, the chart, records, time, source | Three or four headline numbers of equal weight |
-<!-- /generated -->
+| [`one-question-dashboard`](dashboard.md) | dashboard | Title and freshness, the answer, what explains it, records, source | The number or sentence that answers the question |
 
-Add an archetype when a real site needs a layout none of these give: add its doc in this folder (an
+These are starting points, not required shapes. A page that needs another layout uses it, and its spec
+says `custom`. Add an archetype when a second site wants the same one: add its doc in this folder (an
 archetype card at the top, then regions, order and narrow form), list it in the table above, and
 document the parts that render it. Each page type also has a [recipe](../../recipes/README.md) with
 the parts to build it from.
@@ -94,9 +85,8 @@ One title in one style at a wide, a medium and a narrow column: the line breaks 
 
 ## Where code still fixes a layout
 
-Landing and dashboard grids live in each site's own CSS over `uipack/styles.css`, so a site sets
-its own column widths, container breakpoints and hero split directly. Inside UiPack's own packages,
-these layout numbers live in component CSS and code:
+Landing and dashboard grids live in the site's own CSS and in the templates it copied, so a site changes
+them directly. Inside the package, these layout numbers are in component CSS and code:
 
 - The docs shell's 900px switch is `@media (max-width: 899px)` in `src/docs/docs.css`.
 - The slide canvas (1920×1080) and safe area (`padding: 112px 144px 88px`) are in
@@ -110,13 +100,11 @@ these layout numbers live in component CSS and code:
 
 The grid, from `FIGURE_GRID` in `uipack`:
 
-<!-- generated:figure-grid -->
 - **Grid:** 8px. Node positions, widths and gaps are multiples of 8; columns share x and rows share y (`grid()` rounds to it).
 - **Margins:** 40 inside the `viewBox`.
 - **Gaps:** 40 between nodes in a flow (32 at least, to leave room for arrow labels), 64 between groups; group padding 24.
 - **Nodes:** 56 tall with a label, 72 with a sub-label.
 - **Narrow:** a figure shows its authored narrow drawing whenever its own frame is narrower than the wide drawing's `viewBox` width (at most 1120px), so a figure in a tablet column or beside a sidebar switches as a phone does; drawn smaller than its size, the text floor would push labels out of their boxes. Before the figure measures itself (server HTML, no script) the switch is a 720px window. In a wider frame the narrow drawing is held to 1.2× its size and centred.
-<!-- /generated -->
 
 **Size first.** Decide the render width (a column or a breakout), then size the `viewBox` to it:
 a `viewBox` much wider than its column shrinks every label below the type floor.
@@ -124,7 +112,6 @@ a `viewBox` much wider than its column shrinks every label below the type floor.
 **Patterns.** Pick the pattern from the shape of the claim before drawing. The
 [Architecture diagrams](../../diagrams.md) shows each one, simplest first:
 
-<!-- generated:figure-patterns -->
 | Claim shape | Pattern |
 | --- | --- |
 | Just the canvas | Bare figure |
@@ -149,11 +136,10 @@ a `viewBox` much wider than its column shrinks every label below the type floor.
 | Where every item ends up | Flow volumes |
 | One trend and the points that matter | Annotated curve |
 | A rule with a knob the reader drags | Explorable |
-<!-- /generated -->
 
 Span charts and layer stacks are in [Charts](../../charts.md).
 
-**Narrow.** Use the authored stacked drawing (presets and Habitat have one). Dense drawings
+**Narrow.** Use the authored stacked drawing (every preset has one). Dense drawings
 without one keep their readable width and scroll inside the frame. Narrow the window to
 see this one switch:
 
@@ -173,7 +159,7 @@ should overlap a node, and every connector that needs a label should carry one c
 Motion layout is choreography: what moves, in what order, on which clock.
 
 - **Reading order.** Blocks enter top to bottom, start to end. A figure washes in from the top
-  down, so nothing arrives one part at a time.
+  down, so nothing arrives one part at a time ([when it does](../../figure-api.md#entrance)).
 - **Builds** reveal in reading order; going back into a slide lands fully built.
 - **Packets** ride only the claim's flows, one kind per direction, offset so they never stack.
 - **Stepped figures** have one beat per step, from the beat script, with tabs `01 / 02 / 03`.

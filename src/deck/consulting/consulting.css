@@ -4,9 +4,20 @@
    validated four-slot categorical set, and a good/bad pair whose direction is also carried by
    signs and arrows. */
 
-.uipack-cx-slide {
+/* A chart on its own in a page has no deck above it: it takes the deck's names from the roles. */
+.uipack-cx-chart:not(.uipack-deck *) {
+  --deck-fg: var(--ui-ink);
+  --deck-muted: var(--ui-ink-2);
+  --deck-accent: var(--ui-accent-stroke, var(--ui-accent));
+  --deck-node: var(--ui-node, var(--ui-surface));
+  --deck-sans: var(--ui-font-text);
+  --deck-mono: var(--ui-font-label);
+  --deck-settle: var(--ui-ease-settle);
+}
+.uipack-cx-slide,
+.uipack-cx-chart:not(.uipack-cx-slide *) {
   --uipack-cx-accent: var(--deck-accent);
-  --uipack-cx-accent-ink: color-mix(in srgb, var(--deck-accent) 82%, var(--deck-fg));
+  --uipack-cx-accent-ink: color-mix(in srgb, var(--ui-accent) 82%, var(--deck-fg));
   --uipack-cx-surface: var(--deck-node);
   --uipack-cx-edge: color-mix(in srgb, var(--deck-fg) 26%, transparent);
   --uipack-cx-grid: color-mix(in srgb, var(--deck-fg) 12%, transparent);
@@ -19,7 +30,7 @@
   );
   --uipack-cx-good: var(--ui-data-pos);
   --uipack-cx-bad: var(--ui-data-neg);
-  --uipack-cx-good-ink: var(--ui-accent);
+  --uipack-cx-good-ink: var(--ui-accent-ink, var(--ui-accent));
   --uipack-cx-bad-ink: var(--ui-data-neg-ink, var(--ui-data-neg));
   --uipack-cx-s1: var(--ui-data-1);
   --uipack-cx-s2: var(--ui-data-2);
@@ -287,6 +298,16 @@
   min-width: 0;
   min-height: 0;
 }
+/* A slide's panel gives a chart its height. In a page nothing does, and the drawing is out of flow,
+   so the box brings its own: 16:9 of its column, or the chart's `width` and `height`. A parent with a
+   set height caps it. */
+.uipack-cx-chart:not(.uipack-deck *) {
+  width: var(--uipack-cx-width, 100%);
+  height: var(--uipack-cx-height, auto);
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 16 / 9;
+}
 .uipack-cx-svg {
   position: absolute;
   inset: 0;
@@ -413,7 +434,7 @@
 }
 .uipack-cx-chart .uipack-cx-dot,
 .uipack-cx-chart .uipack-cx-callout {
-  transition: opacity 320ms ease-out 600ms;
+  transition: opacity var(--ui-dur-base) ease-out 600ms;
 }
 .uipack-deck:not([data-motion="none"]) .uipack-cx-chart:not([data-grown]) .uipack-cx-grow[data-axis="x"],
 .uipack-deck:not([data-motion="none"]) [data-build]:not([data-built]) .uipack-cx-grow[data-axis="x"] {
