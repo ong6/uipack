@@ -22,7 +22,7 @@ const see = (el: Element, ratio: number, top = 0) =>
     for (const w of watchers)
       if (w.els.has(el))
         w.cb(
-          [{ target: el, isIntersecting: ratio > 0, intersectionRatio: ratio, intersectionRect: { height: 0 }, boundingClientRect: { top }, rootBounds: null } as never],
+          [{ target: el, isIntersecting: ratio > 0, intersectionRatio: ratio, intersectionRect: { height: ratio * 400 }, boundingClientRect: { top, height: 400 }, rootBounds: null } as never],
           {} as never,
         );
   });
@@ -122,15 +122,83 @@ describe("usePlayback", () => {
     soon(false);
     expect(log.at(-1)).toBe(1);
     soon(true);
-    // A sliver of it is not being watched yet, so its opening is not spent there.
-    see(fig, 0.1);
+    // A strip of it is not being watched yet, so its opening is not spent there. Nobody is left looking at an
+    // empty one either: the finished picture comes back.
+    see(fig, 0.05);
     act(() => void vi.runAllTimers());
-    expect(fig.dataset.phase).toBe("rest");
-    see(fig, 0.2);
+    run(600);
+    expect([log.at(-1), fig.dataset.phase]).toEqual([1, "rest"]);
+    act(() => void window.dispatchEvent(new Event("scroll")));
+    run(600);
+    expect(log.at(-1)).toBe(1);
+    // With enough of it on screen it winds back and plays.
+    see(fig, 0.5);
+    act(() => void vi.runAllTimers());
+    expect(fig.dataset.phase).toBe("playing");
+    run(600);
+    expect(log.at(-1)).toBeLessThan(0.5);
+    run(1400);
+    expect(log.at(-1)).toBe(1);
+  });
+
+  it("clears what was partly on screen with the first scroll, not once it is being read", () => {
+    const log: number[] = [];
+    render(<Story log={log} threshold={0.8} />);
+    const fig = screen.getByTestId("fig");
+    const near = watchers[watchers.length - 1];
+    fig.getBoundingClientRect = () => ({ top: 500, height: 600 }) as DOMRect;
+    act(() => near.cb([{ isIntersecting: true } as never], {} as never));
+    see(fig, 0.5);
+    act(() => void vi.runAllTimers());
+    // Nobody has scrolled yet: the finished picture stays.
+    expect(log).toEqual([]);
+    vi.stubGlobal("scrollY", 20);
+    act(() => void window.dispatchEvent(new Event("scroll")));
+    run(200);
+    expect(log.at(-1)).toBe(0);
+    // It is not left there cleared.
     act(() => void vi.runAllTimers());
     expect(fig.dataset.phase).toBe("playing");
     run(1400);
-    expect(log.at(-1)).toBe(1);
+    expect([log.at(-1), fig.dataset.phase]).toEqual([1, "rest"]);
+  });
+
+  it("remembers a story by its edition across visits, and tells it again once that changes", () => {
+    const visit = (once: string) => {
+      const log: number[] = [];
+      const { unmount } = render(<Story log={log} once={once} />);
+      see(screen.getByTestId("fig"), 1);
+      act(() => void vi.runAllTimers());
+      run(1400);
+      unmount();
+      return log.length > 0;
+    };
+    expect(visit("counted@4 May")).toBe(true);
+    sessionStorage.clear();
+    expect(visit("counted@4 May")).toBe(false);
+    expect(visit("counted@5 May")).toBe(true);
+    expect(localStorage.getItem("uipack-told:counted")).toBe("5 May");
+  });
+
+  it("tells one long story at a time: when another starts, the first is soon over", () => {
+    const first: number[] = [];
+    const second: number[] = [];
+    render(
+      <>
+        <Story log={first} duration={6000} />
+        <Story log={second} duration={6000} />
+      </>,
+    );
+    const [a, b] = screen.getAllByTestId("fig");
+    act(() => a.querySelector("button")!.click());
+    run(1200);
+    expect(first.at(-1)).toBeLessThan(0.4);
+    act(() => b.querySelector("button")!.click());
+    run(800);
+    expect([first.at(-1), a.dataset.phase]).toEqual([1, "rest"]);
+    expect(second.at(-1)).toBeLessThan(0.4);
+    expect(b.dataset.phase).toBe("playing");
+    act(() => b.querySelector("button")!.click());
   });
 
   it("tells a named story once in a tab, however often the page is loaded", () => {

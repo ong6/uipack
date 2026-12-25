@@ -24,6 +24,9 @@ const withStyles = (...files: string[]): Omit<CssBundle, "out"> => ({
   from: files,
 });
 
+/** The figures of `uipack/play`, each with a stylesheet of its own for a page that shows only that one. */
+const playFigures = ["spoke-dial", "winnow", "race", "tally", "board"];
+
 export const cssBundles: CssBundle[] = [
   { out: "styles.css", from: styleFiles },
   // The canvas workspace styles ride along with every entry that opens a canvas.
@@ -41,13 +44,11 @@ export const cssBundles: CssBundle[] = [
     out: "play.css",
     ...withStyles(
       "src/play/play.css",
-      "src/play/spoke-dial.css",
-      "src/play/winnow.css",
-      "src/play/race.css",
-      "src/play/tally.css",
-      "src/play/board.css",
+      ...playFigures.map((name) => `src/play/${name}.css`),
     ),
   },
+  { out: "play/base.css", imports: ["../styles.css"], from: ["src/play/play.css"] },
+  ...playFigures.map((name) => ({ out: `play/${name}.css`, imports: ["./base.css"], from: [`src/play/${name}.css`] })),
 ];
 
 /** Self-hosted font files (and their licences) copied to dist/fonts for `uipack/fonts/*`. */

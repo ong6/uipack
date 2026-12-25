@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useRef, useState } from "react";
-import { GapBoard, gapCovered, Runway, useFlip, type GapRow } from "../src/play";
+import { GapBoard, Runway, useFlip, type GapRow } from "../src/play";
+import { gapCovered } from "../src/play/GapBoard";
 import { onServer } from "./on-server";
 
 let reduced = false;

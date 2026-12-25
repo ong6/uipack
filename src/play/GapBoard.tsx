@@ -76,12 +76,15 @@ function place({ at, line, carrier, dot, num }: Parts, done: number) {
   if (done >= 1) {
     for (const el of [line, carrier, dot]) el.style.removeProperty("transform");
     num.style.removeProperty("opacity");
+    dot.removeAttribute("data-level");
     return;
   }
   line.style.transform = `scaleX(${done})`;
   carrier.style.transform = `translateX(${at * (done - 1)}%)`;
   // Small while it travels, full size where it stops. Its number comes with it, so none is shown that is not true.
   dot.style.transform = `scale(${0.6 + 0.4 * clamp01((done - 0.7) / 0.3)})`;
+  // On the line it is neither ahead nor behind, so it has no colour yet.
+  dot.toggleAttribute("data-level", done <= 0.02);
   num.style.opacity = clamp01((done - 0.8) / 0.2).toFixed(3);
 }
 

@@ -141,6 +141,9 @@
 [data-sign] .uipack-gaps__sum {
   font-weight: 600;
 }
+.uipack-gaps__dot[data-level] {
+  background: var(--ui-ink-3) !important;
+}
 [data-sign="pos"] .uipack-gaps__sum {
   color: var(--ui-data-pos);
 }

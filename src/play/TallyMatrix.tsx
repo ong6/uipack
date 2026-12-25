@@ -386,7 +386,7 @@ export function TallyMatrix({
     }
   }
 
-  const playback = usePlayback(figure, { duration, draw, auto: auto && !touched, threshold: 0.85, delay: 350, rewind: 760, once });
+  const playback = usePlayback(figure, { duration, draw, auto: auto && !touched, threshold: 0.42, delay: 350, rewind: 760, once });
 
   /** Any touch ends the story, and it does not start by itself after that. */
   function settle() {

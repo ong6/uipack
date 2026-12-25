@@ -64,6 +64,12 @@
     "./presentations.css": "./dist/presentations.css",
     "./deck.css": "./dist/deck.css",
     "./play.css": "./dist/play.css",
+    "./play/base.css": "./dist/play/base.css",
+    "./play/spoke-dial.css": "./dist/play/spoke-dial.css",
+    "./play/winnow.css": "./dist/play/winnow.css",
+    "./play/race.css": "./dist/play/race.css",
+    "./play/tally.css": "./dist/play/tally.css",
+    "./play/board.css": "./dist/play/board.css",
     "./fonts/*": "./dist/fonts/*",
     "./package.json": "./package.json"
   },

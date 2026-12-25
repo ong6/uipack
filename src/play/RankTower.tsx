@@ -25,7 +25,7 @@ export interface RankTowerProps {
   /** Column heads after the place, as `role="columnheader"` elements. */
   head: ReactNode;
   rows: readonly RankRow[];
-  /** Ids, best first, by the values at `race.beat`. The numbers in the cells and `label` belong to that step too. */
+  /** Ids, best first, by the values at `race.ranked`. The numbers in the cells and `label` belong to that step too. */
   order: readonly string[];
   follow: string | null;
   /** Rows followed together, each in its own tint. */
@@ -44,15 +44,29 @@ export interface RankTowerProps {
 }
 
 /** How quickly a row settles into its place, per second. */
-const PULL = 14;
-/** Further than this from its place, in rows, a row is still on its way. */
-const AWAY = 0.4;
-/** How far a row fades while another passes over it. */
+const PULL = 18;
+/** The followed and lifted rows set off first. The others wait this long, in ms, and this much more for each place down. */
+const HOLD = 35;
+const STAGGER = 4;
+/** The lines are on their way to the next stop and the table is not: its rails let go after this long, in ms. */
+const LET_GO = 260;
+/** Further than this from its place, in rows, a row is still on its way (1-2 place shifts keep their numbers). */
+const AWAY = 2.2;
+/** How far a row's name, its first cell, fades while another row passes over it. */
 const DIM = 0.5;
 /** The reading order waits this long after the last change, in ms. */
 const SETTLE_MS = 450;
 
 const still = () => prefersReducedMotion() || entranceOff();
+/** Writes a style only when it changed: most rows stand still in most frames. */
+const written = new WeakMap<Element, Record<string, string>>();
+function write(el: HTMLElement, name: "transform" | "opacity" | "zIndex", value: string) {
+  let was = written.get(el);
+  if (!was) written.set(el, (was = {}));
+  if (was[name] === value) return;
+  was[name] = value;
+  el.style[name] = value;
+}
 const rowAt = (place: number) => `translateY(calc(${place.toFixed(3)} * var(--play-row)))`;
 
 /**
@@ -76,12 +90,12 @@ export function RankTower({
 }: RankTowerProps) {
   const { stage } = race;
   /** At the start every line is level, so nobody has a place yet. */
-  const level = race.beat === 0;
+  const level = race.ranked === 0;
   const busy = race.phase === "playing" || race.dragging;
   const body = useRef<HTMLDivElement>(null);
   const [reading, setReading] = useState(order);
   const [first] = useState(() => new Map(order.map((id, i) => [id, i])));
-  const latest = useLatest({ order, follow, rail });
+  const latest = useLatest({ order, follow, group, lift, rail, ranked: race.ranked, running: race.phase === "playing" });
 
   /* ---------- drawing ---------- */
 
@@ -89,13 +103,44 @@ export function RankTower({
   /** The accent bar, one object that travels from the old row to the new. */
   const mark = useRef({ id: follow, from: 0, t: 1, y: 0, on: follow ? 1 : 0 });
 
+  /** Off the screen, a run leaves the rows alone. They are in place again before they can be seen. */
+  const away = useRef(false);
+  const slept = useRef(false);
+  /** The order the rows are travelling to, for how long, and how long the lines have been ahead of it. */
+  const trip = useRef({ to: order.join(), ms: Number.POSITIVE_INFINITY, loose: 0 });
+  useEffect(() => {
+    if (!body.current || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        away.current = !entry.isIntersecting;
+        if (slept.current && !away.current) stage.touch();
+      },
+      { rootMargin: "10% 0px" },
+    );
+    io.observe(body.current);
+    return () => io.disconnect();
+  }, [stage]);
+
   const paint = useCallback(
     (dt: number) => {
       const el = body.current;
       if (!el) return;
-      const { order, follow, rail } = latest.current;
+      const { order, follow, group, lift, rail, ranked, running } = latest.current;
+      if (away.current && running) {
+        slept.current = true;
+        return;
+      }
       const place = new Map(order.map((id, i) => [id, i]));
-      const jump = still() || !stage.ready;
+      const jump = still() || !stage.ready || slept.current;
+      slept.current = false;
+      const way = trip.current;
+      const wanted = order.join();
+      if (way.to !== wanted) [way.to, way.ms] = [wanted, 0];
+      else way.ms += dt;
+      // Between two stops the table is about the one before, so it steps back and its rails let go.
+      const loose = running && Math.abs(stage.at - ranked) > 1e-6;
+      way.loose = loose ? way.loose + dt : 0;
+      el.toggleAttribute("data-loose", loose);
       const s = dt / 1000;
       const e = Math.exp(-PULL * s);
       let moving = false;
@@ -105,6 +150,14 @@ export function RankTower({
         const to = place.get(id) ?? 0;
         let spot = spots.current.get(id);
         if (!spot) spots.current.set(id, (spot = { y: to, v: 0 }));
+        const leads = id === follow || lift?.includes(id) || group?.includes(id);
+        if (running && !jump && !leads && way.ms < HOLD + STAGGER * to) {
+          moving ||= spot.y !== to;
+          write(row, "transform", rowAt(spot.y));
+          row.toggleAttribute("data-away", Math.abs(spot.y - to) > AWAY);
+          lanes.push({ row, y: spot.y, front: spot.y - to, solid: row.hasAttribute("data-base") });
+          continue;
+        }
         // A critically damped spring: a new place mid-way bends the row's path, it never restarts it.
         const off = spot.y - to;
         const push = spot.v + PULL * off;
@@ -112,7 +165,7 @@ export function RankTower({
         spot.v = (spot.v - PULL * push * s) * e;
         if (jump || (Math.abs(spot.y - to) < 0.004 && Math.abs(spot.v) < 0.02)) [spot.y, spot.v] = [to, 0];
         else moving = true;
-        row.style.transform = rowAt(spot.y);
+        write(row, "transform", rowAt(spot.y));
         // During a run its numbers wait until it is there, so none is read in another row's place.
         row.toggleAttribute("data-away", Math.abs(spot.y - to) > AWAY);
         // The further a row still has to climb, the further in front it is. The followed row leads.
@@ -121,8 +174,10 @@ export function RankTower({
       for (const lane of lanes) {
         let over = 0;
         if (!lane.solid) for (const other of lanes) if (other.front > lane.front + 0.02) over = Math.max(over, 1 - Math.abs(other.y - lane.y));
-        lane.row.style.opacity = over > 0.02 ? (1 - DIM * clamp01(over * 1.6)).toFixed(3) : "";
-        lane.row.style.zIndex = String(Math.round(Math.max(-rows.length, Math.min(rows.length, lane.front)) * 2) + 2 * rows.length + 1);
+        // Its ground stays solid, so two names are never read through each other.
+        const name = lane.row.children[1] as HTMLElement | undefined;
+        if (name) write(name, "opacity", over > 0.02 ? (1 - DIM * clamp01(over * 1.6)).toFixed(2) : "");
+        write(lane.row, "zIndex", String(Math.round(Math.max(-rows.length, Math.min(rows.length, lane.front)) * 2) + 2 * rows.length + 1));
       }
 
       const was = mark.current;
@@ -134,11 +189,11 @@ export function RankTower({
       const { y } = mark.current;
       const bar = el.querySelector<HTMLElement>("[data-rank-mark]");
       if (bar) {
-        bar.style.transform = rowAt(y);
-        bar.style.opacity = String(on);
+        write(bar, "transform", rowAt(y));
+        write(bar, "opacity", String(on));
       }
 
-      if (rail && stage.lines) {
+      if (rail && stage.lines && way.loose < LET_GO) {
         for (const path of el.querySelectorAll<SVGPathElement>("[data-rail]")) {
           const id = path.dataset.rail!;
           path.setAttribute("d", railPath(rail, id ? stage.lines.height(id) : stage.lines.focus(), id ? (spots.current.get(id)?.y ?? 0) : y));

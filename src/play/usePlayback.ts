@@ -22,13 +22,19 @@ export interface PlaybackOptions {
    * for that plays once it fills most of the screen.
    */
   threshold?: number;
+  /**
+   * The part that has to be on screen, where the figure is more than its story: the chart above a long
+   * table. Asked once the figure is on the page. Default: the whole figure.
+   */
+  part?: () => Element | null;
   /** Wait this long after it is seen, in ms. Default 200. */
   delay?: number;
   /** How long the finished picture takes to clear before a run, in ms. 0 clears at once. */
   rewind?: number;
   /**
    * Names this telling, for a page the reader may come back to or load again: once it has played, it does
-   * not start by itself again in this tab.
+   * not start by itself again in this tab. `name@edition` is remembered across visits as well, until the
+   * edition changes: a date, or a version of the data.
    */
   once?: string;
   /** Where a run starts, for one that need not tell everything. Asked as it starts. Default 0. */
@@ -53,23 +59,33 @@ export interface Playback {
   seek: (p: number) => void;
 }
 
-/** A cleared figure that is only partly on screen plays after this long, in ms, once there is this share of a screen to see. */
-const LINGER = 1200;
+/**
+ * A cleared figure is never left standing. After this long, in ms, it plays if half of what it asks for or
+ * this share of a screen is showing. With less than that its story would be lost, so the finished picture
+ * comes back and the story waits.
+ */
+const LINGER = 1000;
 const ENOUGH = 0.3;
+/** A story at least this long, in ms, has the page to itself. When another starts, it is over within `HURRY`. */
+const LONG = 3000;
+const HURRY = 500;
+let telling: { late: boolean } | null = null;
 /** The tellings this tab has already given. Storage can be switched off: then they last for the page load. */
 const told = new Set<string>();
 const TOLD = "uipack-told:";
-function wasTold(name: string): boolean {
+function wasTold(once: string): boolean {
+  const [name, edition] = once.split("@");
   try {
-    return told.has(name) || sessionStorage.getItem(TOLD + name) !== null;
+    return told.has(once) || (edition ? localStorage.getItem(TOLD + name) === edition : sessionStorage.getItem(TOLD + name) !== null);
   } catch {
-    return told.has(name);
+    return told.has(once);
   }
 }
-function tell(name: string) {
-  told.add(name);
+function tell(once: string) {
+  const [name, edition] = once.split("@");
+  told.add(once);
   try {
-    sessionStorage.setItem(TOLD + name, "1");
+    (edition ? localStorage : sessionStorage).setItem(TOLD + name, edition ?? "1");
   } catch {
     // Remembered above for as long as the page lives.
   }
@@ -80,13 +96,15 @@ const RATIOS = Array.from({ length: 21 }, (_, i) => i / 20);
 /**
  * The life of a figure that plays its story. The finished picture is what the server renders and
  * what paints first. Once enough of the figure is on screen it clears, plays from the start once,
- * and rests finished. One that scrolls up from below is cleared just before it can be seen, so
- * nobody watches an answer being wiped. Scrolling it away mid-run lands it. Under reduced motion, or with
+ * and rests finished. One that scrolls up from below is cleared just before it can be seen, and one
+ * that was partly on screen as the page opened clears with the first scroll, so nobody reads an answer
+ * and then watches it being wiped. Scrolling it away mid-run lands it, and so does another long story
+ * starting: a page tells one at a time. Under reduced motion, or with
  * `<html data-uipack-entrance="off">`, it never leaves the finished picture.
  */
 export function usePlayback(
   ref: RefObject<Element | null>,
-  { duration, draw, auto = true, threshold = 0.35, delay = 200, rewind = playTiming.rewind, once, from, wait, onLand }: PlaybackOptions,
+  { duration, draw, auto = true, threshold = 0.35, delay = 200, rewind = playTiming.rewind, once, from, part, wait, onLand }: PlaybackOptions,
 ): Playback {
   const reduced = usePrefersReducedMotion();
   const hydrated = useHydrated();
@@ -95,11 +113,13 @@ export function usePlayback(
   const now = useRef(1);
   const stop = useRef<(() => void) | null>(null);
   const seen = useRef(false);
-  const latest = useLatest({ draw, onLand, duration, rewind, from, wait });
+  /** Set while the finished picture clears: what happens once it has. */
+  const clearing = useRef<{ then: () => void } | null>(null);
+  const latest = useLatest({ draw, onLand, duration, rewind, from, part, wait });
 
   const halt = useCallback(() => {
     stop.current?.();
-    stop.current = null;
+    stop.current = clearing.current = null;
   }, []);
 
   const show = useCallback(
@@ -119,36 +139,56 @@ export function usePlayback(
 
   const run = useCallback(() => {
     halt();
+    const turn = { late: false };
+    if (latest.current.duration >= LONG) {
+      if (telling) telling.late = true;
+      telling = turn;
+    }
     setPhase("playing");
     stop.current = onFrame((_, dt) => {
-      if (latest.current.wait?.(now.current)) return;
-      const p = now.current + dt / latest.current.duration;
+      if (!turn.late && latest.current.wait?.(now.current)) return;
+      const p = now.current + dt / (turn.late ? HURRY : latest.current.duration);
       if (p >= 1) land();
       else show(p);
     });
   }, [halt, show, land, latest]);
+
+  /** Clears the finished picture back to where a run starts. */
+  const wipe = useCallback(
+    (then: () => void) => {
+      if (clearing.current) {
+        clearing.current.then = then;
+        return;
+      }
+      halt();
+      const { rewind: span } = latest.current;
+      const start = latest.current.from?.() ?? 0;
+      const job = { then };
+      const cleared = () => {
+        halt();
+        show(start);
+        job.then();
+      };
+      if (span <= 0) return cleared();
+      clearing.current = job;
+      let back = 0;
+      stop.current = onFrame((_, dt) => {
+        back += dt / span;
+        if (back < 1) latest.current.draw(1 - easeInOut(back) * (1 - start));
+        else cleared();
+      });
+    },
+    [halt, show, latest],
+  );
 
   const play = useCallback(() => {
     if (!canPlay) return;
     seen.current = true;
     if (once) tell(once);
     if (now.current < 1) return run();
-    const { rewind: span } = latest.current;
-    const start = latest.current.from?.() ?? 0;
-    if (span <= 0) {
-      show(start);
-      return run();
-    }
-    halt();
     setPhase("playing");
-    let back = 0;
-    stop.current = onFrame((_, dt) => {
-      back += dt / span;
-      if (back < 1) return latest.current.draw(1 - easeInOut(back) * (1 - start));
-      show(start);
-      run();
-    });
-  }, [canPlay, run, show, halt, latest, once]);
+    wipe(run);
+  }, [canPlay, run, wipe, once]);
 
   const pause = useCallback(() => {
     halt();
@@ -171,38 +211,61 @@ export function usePlayback(
 
   // Plays once when it is first seen, and lands if it is scrolled away while playing.
   useEffect(() => {
-    const el = ref.current;
-    if (!el || !canPlay || typeof IntersectionObserver === "undefined") return;
+    const figure = ref.current;
+    if (!figure || !canPlay || typeof IntersectionObserver === "undefined") return;
+    const el = latest.current.part?.() ?? figure;
     if (once && wasTold(once)) seen.current = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let entry: IntersectionObserverEntry | undefined;
+    const start = (after: number) => {
+      timer = setTimeout(() => !seen.current && play(), after);
+    };
+    /** Set once the finished picture has come back, until the figure is off screen again. */
+    let back = false;
+    const settle = () => {
+      if (seen.current || stop.current || now.current >= 1) return;
+      back = true;
+      stop.current = onFrame((_, dt) => {
+        const p = now.current + dt / HURRY;
+        show(Math.min(1, p));
+        if (p < 1) return;
+        halt();
+        consider();
+      });
+    };
+    const consider = () => {
+      clearTimeout(timer);
+      if (!entry?.isIntersecting || !auto || seen.current || (back && stop.current)) return;
+      // A figure taller than the screen can never show `threshold` of itself, so there filling it counts.
+      const screen = entry.rootBounds?.height ?? Infinity;
+      const fills = entry.boundingClientRect.height * threshold > screen && entry.intersectionRect.height >= 0.6 * screen;
+      if (entry.intersectionRatio >= threshold - 0.01 || fills) return start(delay);
+      if (now.current >= 1) return;
+      if (entry.intersectionRatio >= threshold / 2 || entry.intersectionRect.height >= ENOUGH * screen) start(LINGER);
+      else timer = setTimeout(settle, LINGER);
+    };
+    const gone = () => {
+      if (stop.current) land();
+    };
     const io = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) {
-          clearTimeout(timer);
-          if (stop.current) land();
-          return;
-        }
-        if (!auto || seen.current) return;
-        // A figure taller than the screen can never show `threshold` of itself, so there filling it counts.
-        const screen = entry.rootBounds?.height ?? Infinity;
-        const fills = entry.boundingClientRect.height * threshold > screen && entry.intersectionRect.height >= 0.6 * screen;
-        clearTimeout(timer);
-        if (entry.intersectionRatio < threshold - 0.01 && !fills) {
-          // Already cleared, so it is not left waiting half on screen.
-          if (now.current < 1 && (entry.intersectionRatio >= threshold / 2 || entry.intersectionRect.height >= ENOUGH * screen)) timer = setTimeout(() => !seen.current && play(), LINGER);
-          return;
-        }
-        timer = setTimeout(() => !seen.current && play(), delay);
+      (entries) => {
+        entry = entries[entries.length - 1];
+        consider();
+        if (el === figure && !entry.isIntersecting) gone();
       },
       { threshold: RATIOS },
     );
     io.observe(el);
+    const whole = el === figure ? null : new IntersectionObserver(([all]) => !all.isIntersecting && gone());
+    whole?.observe(figure);
     let near = false;
     const clear = () => {
-      const below = el.getBoundingClientRect().top >= window.innerHeight;
-      if (!auto || seen.current || stop.current || near === now.current < 1) return;
+      if (!near) back = false;
+      if (!auto || back || seen.current || stop.current || near === now.current < 1) return;
       if (!near) show(1);
-      else if (below && window.scrollY > 0) show(latest.current.from?.() ?? 0);
+      else if (window.scrollY <= 0) return;
+      else if (el.getBoundingClientRect().top >= window.innerHeight) show(latest.current.from?.() ?? 0);
+      else wipe(consider);
     };
     const soon = new IntersectionObserver(
       ([entry]) => {
@@ -213,14 +276,15 @@ export function usePlayback(
     );
     soon.observe(el);
     // Until the reader scrolls, the page may be on its way to a preview or an archive, so it stays finished.
-    window.addEventListener("scroll", clear, { once: true, passive: true });
+    window.addEventListener("scroll", clear, { passive: true });
     return () => {
       clearTimeout(timer);
       io.disconnect();
+      whole?.disconnect();
       soon.disconnect();
       window.removeEventListener("scroll", clear);
     };
-  }, [ref, canPlay, auto, threshold, delay, play, land, show, once, latest]);
+  }, [ref, canPlay, auto, threshold, delay, play, land, halt, show, wipe, once, latest]);
 
   // Reduced motion switched on mid-run: straight to the finished picture.
   useEffect(() => {

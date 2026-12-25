@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { cssBundles, fontFiles } from "./css-bundles";
 
 function run(cmd: string, args: string[]) {
@@ -19,6 +19,7 @@ function buildCss() {
       ...(header ? [Buffer.from(header, "utf8")] : []),
       ...from.map((file) => readFileSync(file)),
     ];
+    mkdirSync(dirname(join("dist", out)), { recursive: true });
     writeFileSync(join("dist", out), Buffer.concat(parts));
   }
   mkdirSync(join("dist", fontFiles.out), { recursive: true });

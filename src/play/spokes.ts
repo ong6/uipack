@@ -153,7 +153,7 @@ export interface SpokePlan {
 }
 
 /** The whole story, and the parts of it after the last spoke has left. */
-const STORY = 4800;
+const STORY = 4000;
 const REST = 140;
 const LIVE_SPREAD = 460;
 const LIVE_RUN = 950;

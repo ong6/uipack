@@ -28,6 +28,15 @@
  * Returns a cleanup function that removes every listener.
  */
 import { prefersReducedMotion } from "../env";
+
+function safeDecode(raw: string): string {
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+}
+
 export function enhanceSpanChart(root: HTMLElement): () => void {
   const form = root.querySelector<HTMLFormElement>("form.uipack-span__form");
   const doc = root.ownerDocument;
@@ -235,7 +244,7 @@ export function enhanceSpanChart(root: HTMLElement): () => void {
     if (expand && !expand.checked) select(expand);
   };
   const onHash = () => {
-    const hash = win ? decodeURIComponent(win.location.hash.slice(1)) : "";
+    const hash = win ? safeDecode(win.location.hash.slice(1)) : "";
     const target = hash ? doc.getElementById(hash) : null;
     if (!(target instanceof HTMLInputElement) || !root.contains(target) || target === expand) return;
     if (target.type === "radio") select(target);
@@ -352,7 +361,7 @@ export function enhanceLayerStack(root: HTMLElement): () => void {
     const link = (event.target as Element).closest?.<HTMLAnchorElement>('a[href^="#"]');
     if (!link || !root.contains(link) || prefersReducedMotion(win)) return;
     const hash = link.getAttribute("href")!;
-    const target = doc.getElementById(decodeURIComponent(hash.slice(1)));
+    const target = doc.getElementById(safeDecode(hash.slice(1)));
     if (!target) return;
     event.preventDefault();
     win.history.pushState(null, "", hash);

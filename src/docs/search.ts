@@ -75,23 +75,26 @@ export function docsSearchEntries(markdown: string, page: { title: string; href:
   const lines = source.split("\n");
   const cuts = extractDocsHeadings(source).filter((h) => h.level === 2 || h.level === 3);
   const textOf = (from: number, to: number) => {
-    let fence: string | null = null;
+    let fence: { char: string; length: number } | null = null;
     const kept: string[] = [];
     for (const line of lines.slice(from, to)) {
-      const f = /^\s*(`{3,}|~{3,})/.exec(line);
-      if (f) {
-        if (!fence) fence = f[1][0];
-        else if (fence === f[1][0]) fence = null;
+      const f = /^\s*(`{3,}|~{3,})(.*)$/.exec(line);
+      if (fence) {
+        if (f && f[1][0] === fence.char && f[1].length >= fence.length && f[2].trim() === "") fence = null;
         continue;
       }
-      if (!fence && !/^#{1,6}\s/.test(line)) kept.push(line);
+      if (f && !(f[1][0] === "`" && f[2].includes("`"))) {
+        fence = { char: f[1][0], length: f[1].length };
+        continue;
+      }
+      if (!/^#{1,6}\s/.test(line)) kept.push(line);
     }
     return strip(kept.join("\n"));
   };
   const base = { page: page.title, href: page.href, section: page.section };
-  const out: DocsSearchEntry[] = [{ ...base, heading: "", anchor: "", text: textOf(0, cuts[0]?.line ?? lines.length) }];
+  const out: DocsSearchEntry[] = [{ ...base, heading: "", anchor: "", text: textOf(0, cuts[0] ? cuts[0].line - 1 : lines.length) }];
   cuts.forEach((h, i) => {
-    out.push({ ...base, heading: h.title, anchor: h.id, text: textOf(h.line + 1, cuts[i + 1]?.line ?? lines.length) });
+    out.push({ ...base, heading: h.title, anchor: h.id, text: textOf(h.line, cuts[i + 1] ? cuts[i + 1].line - 1 : lines.length) });
   });
   return out;
 }

@@ -52,7 +52,12 @@ export function Runway({ done, total, unit, delay = 200, duration = playTiming.c
     ticks.current = null;
   }, [now]);
 
+  const count = useRef<HTMLSpanElement>(null);
   const draw = (p: number) => {
+    // The number is as many ticks as stand, so the two never disagree.
+    const standing = ticks.current?.filter((_, i) => p > (i / now) * (1 - RISE)).length ?? 0;
+    if (p >= 1) delete count.current?.dataset.value;
+    else if (count.current) count.current.dataset.value = grouped.format(standing);
     ticks.current ??= [...(row.current?.querySelectorAll<SVGPathElement>(".uipack-runway__done > path") ?? [])];
     const low = (HEIGHT - SHORT) / HEIGHT;
     ticks.current.forEach((tick, i) => {
@@ -101,7 +106,11 @@ export function Runway({ done, total, unit, delay = 200, duration = playTiming.c
       </div>
       {unit ? (
         <p className="uipack-runway__count">
-          <b>{grouped.format(done)}</b> {unit}
+          <b className="uipack-tick">
+            <span className="uipack-tick__hold">{grouped.format(done)}</span>
+            <span ref={count} className="uipack-tick__run" aria-hidden="true" />
+          </b>{" "}
+          {unit}
         </p>
       ) : null}
     </div>

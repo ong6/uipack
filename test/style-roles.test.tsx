@@ -18,7 +18,9 @@ describe("style value sets", () => {
     expect(base?.from).toEqual(styleFiles);
     for (const b of cssBundles) {
       if (b.out === "styles.css" || b.out === "web-gutters.css") continue;
-      expect(b.imports, `${b.out} imports ./styles.css`).toContain("./styles.css");
+      // A figure's own stylesheet reaches it through the one its family shares.
+      const via = b.imports?.includes("./base.css") ? cssBundles.find((x) => x.out === "play/base.css") : b;
+      expect(via?.imports?.map((i) => i.replace("../", "./")), `${b.out} imports styles.css`).toContain("./styles.css");
     }
   });
 

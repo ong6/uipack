@@ -31,7 +31,7 @@ import {
 import { createSpokePainter, SPOKE_WIDTH } from "./spokePainter";
 import { usePlayback, type Playback } from "./usePlayback";
 
-export * from "./spokes";
+export type { SpokeGroup, SpokeRing } from "./spokes";
 
 export interface SpokeDialRing extends SpokeRing {
   label: string;
@@ -131,7 +131,7 @@ export function SpokeDial(props: SpokeDialProps) {
     },
     [painter, story, root],
   );
-  const playback = usePlayback(root, { duration: story.duration, draw, once, onLand: () => setEcho(true) });
+  const playback = usePlayback(root, { duration: story.duration, draw, rewind: 640, once, onLand: () => setEcho(true) });
   const { canPlay, phase, seek } = playback;
   /** Whatever the reader does ends the story, and one that has not started yet no longer will. */
   const settle = useCallback(() => seek(1), [seek]);

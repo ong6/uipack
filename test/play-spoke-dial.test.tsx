@@ -1,6 +1,13 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useRef, useState } from "react";
 import {
+  SpokeDial,
+  useSwapFade,
+  type SpokeDialProps,
+  type SpokeDialRing,
+  type SpokeGroup,
+} from "../src/play";
+import {
   DIAL_CENTRE,
   DIAL_GOAL,
   DIAL_RIM,
@@ -10,12 +17,7 @@ import {
   planStory,
   polar,
   shortestTurn,
-  SpokeDial,
-  useSwapFade,
-  type SpokeDialProps,
-  type SpokeDialRing,
-  type SpokeGroup,
-} from "../src/play";
+} from "../src/play/spokes";
 import { onServer } from "./on-server";
 
 const rings: SpokeDialRing[] = [
@@ -84,9 +86,9 @@ describe("the score", () => {
   const live = layout.spokes.flatMap((s, i) => (rings[s.ring].live ? [i] : []));
   const rest = layout.spokes.flatMap((s, i) => (rings[s.ring].live ? [] : [i]));
 
-  it("lasts about five seconds, and every spoke has stopped before the centre answers", () => {
-    expect(plan.duration).toBeGreaterThan(4500);
-    expect(plan.duration).toBeLessThan(5500);
+  it("lasts about four seconds, and every spoke has stopped before the centre answers", () => {
+    expect(plan.duration).toBeGreaterThan(3700);
+    expect(plan.duration).toBeLessThan(4600);
     for (const i of [...live, ...rest]) expect(stop(i)).toBeLessThanOrEqual(plan.answer + 1e-6);
     expect(Math.min(...plan.at)).toBe(0);
   });
@@ -218,7 +220,8 @@ describe("SpokeDial", () => {
   it("clears, counts only what has stopped, keeps the goal at its value, and rests finished", () => {
     render(<Host />);
     see(root());
-    run(500);
+    // The spokes go back out before the first one leaves again.
+    run(820);
     expect(root()).toHaveAttribute("data-story");
     expect(written()).toEqual(["1", "0", "0", "0"]);
     run(2300);

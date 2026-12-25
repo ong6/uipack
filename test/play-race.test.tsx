@@ -1,7 +1,8 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { renderToString } from "react-dom/server";
-import { RaceChart, racePace, RaceRuler, RaceStrip, RankTower, useRace, type Race } from "../src/play";
+import { RaceChart, RaceRuler, RaceStrip, RankTower, useRace, type Race } from "../src/play";
+import { racePace } from "../src/play/RaceChart";
 
 let reduced = false;
 let frames: Map<number, FrameRequestCallback>;
@@ -104,7 +105,7 @@ function Figure({ start = LAST, auto = false, from, lift }: { start?: number; au
         label="Ranking"
         head={<span role="columnheader">Name</span>}
         rows={lines.map((l) => ({ id: l.id, base: l.base, action: l.base ? undefined : `Follow ${l.name}`, cells: <span role="cell">{l.name}</span> }))}
-        order={ranked(now.beat || LAST)}
+        order={ranked(now.ranked || LAST)}
         follow={follow}
         onFollow={pick}
         rail={{ width: 60, plot: 200, row: 30 }}
@@ -198,6 +199,7 @@ describe("the figure", () => {
     render(<Figure />);
     act(() => race.play());
     let rests = 0;
+    let behind = 0;
     for (let i = 0; i < 700 && race.phase === "playing"; i += 1) {
       run(16);
       const { at, clearing } = race.stage;
@@ -207,11 +209,15 @@ describe("the figure", () => {
         continue;
       }
       expect(race.beat).toBeLessThanOrEqual(at);
+      // The words first, then the ranking, and it never runs ahead of them.
+      expect(race.ranked).toBeLessThanOrEqual(race.beat);
+      if (race.ranked < race.beat) behind += 1;
       if (at === race.step && at === race.beat) rests += 1;
       const heads = [...document.querySelectorAll<HTMLElement>(".uipack-tower__place > span")];
-      expect(heads.every((el) => (race.beat === 0) === (el.textContent === ""))).toBe(true);
+      expect(heads.every((el) => (race.ranked === 0) === (el.textContent === ""))).toBe(true);
     }
     expect(rests).toBeGreaterThan(30);
+    expect(behind).toBeGreaterThan(5);
   });
 
   it("names a line lifted alone during a run, and only then", () => {

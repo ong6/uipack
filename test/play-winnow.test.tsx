@@ -1,6 +1,7 @@
 import { render } from "@testing-library/react";
 import { createRef } from "react";
-import { Winnow, winnowFrame, type WinnowField, type WinnowFlow, type WinnowHandle } from "../src/play";
+import { Winnow, type WinnowField, type WinnowFlow, type WinnowHandle } from "../src/play";
+import { winnowFrame } from "../src/play/Winnow";
 import { onServer } from "./on-server";
 
 const field: WinnowField = {

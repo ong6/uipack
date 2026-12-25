@@ -114,6 +114,7 @@ function createStage(at: number): RaceStage {
       wake();
     },
     paint(dt = 0) {
+      if (dt) for (const mover of [...movers]) if (!mover(dt)) movers.delete(mover);
       for (const paint of painters) paint(dt);
     },
   };
@@ -132,9 +133,11 @@ const STEP_MS = 420;
 const GRIP = 0.18;
 
 /** The way to a stop and the rest there take about this long together, in ms: time to travel, then to be read. */
-const LEG = 1800;
+const LEG = 2200;
 /** Shares of a leg: the way itself, a rest, a rest at a mark, the start, and the end. */
-const SHARE = { way: 0.5, rest: 0.3, mark: 1, start: 0.25, end: 1.1 };
+const SHARE = { way: 0.45, rest: 0.85, mark: 1.3, start: 0.25, end: 1.1 };
+/** The words answer a stop first, and the ranking this much of a leg later. */
+const LATE = 0.08;
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const unsmooth = (y: number) => 0.5 - Math.sin(Math.asin(1 - 2 * clamp01(y)) / 3);
@@ -173,9 +176,9 @@ export function racePace(last: number, marks: readonly number[] = NO_MARKS, span
       const leg = legAt(time);
       return leg ? mix(leg.from, leg.to, smooth(clamp01((time - leg.leave) / (leg.arrive - leg.leave)))) : 0;
     },
-    /** The stop a run is at, or the one it left last. */
-    beat(p: number): number {
-      const time = clamp01(p) * total;
+    /** The stop a run is at, or the one it left last, for a part that answers `late` shares of a leg after it. */
+    beat(p: number, late = 0): number {
+      const time = clamp01(p) * total - late;
       const leg = legAt(time);
       return leg ? (time >= leg.arrive ? leg.to : leg.from) : 0;
     },
@@ -223,10 +226,12 @@ export interface Race {
   last: number;
   step: number;
   /**
-   * The step a ranking is about, its order and its numbers alike: `step`, or while a run plays the
-   * stop it reached last. It changes a few times a run, as the lines arrive, so there is time to read.
+   * The step the words are about: `step`, or while a run plays the stop it reached last. It changes a
+   * few times a run, as the lines arrive, so there is time to read.
    */
   beat: number;
+  /** The step a ranking is about, its order, numbers and label alike: `beat`, once the words have had their turn. */
+  ranked: number;
   /** From the start when at the last step, else on from here. */
   play: () => void;
   /** Ends the run on the last completed step. Call it whenever the reader touches anything. */
@@ -253,9 +258,11 @@ export function useRace(ref: RefObject<HTMLElement | null>, options: RaceOptions
   const [dragging, setDragging] = useState(false);
   const [stepping, setStepping] = useState(false);
   const [cue, setCue] = useState<number | null>(null);
-  const [inView, setInView] = useState(false);
   /** The stop a run reached last. */
   const [reached, setReached] = useState(last);
+  const [ranked, setRanked] = useState(last);
+  /** False while a run, or the clearing before one, has the picture. */
+  const [home, setHome] = useState(true);
   const pace = useMemo(
     () => racePace(last, from > 0 && from < last ? [...marks, from] : marks, duration / rate),
     [last, marks, from, duration, rate],
@@ -283,8 +290,10 @@ export function useRace(ref: RefObject<HTMLElement | null>, options: RaceOptions
 
   const playback = usePlayback(ref, {
     duration: duration / rate,
-    auto: auto && inView,
-    threshold: 0.2,
+    auto,
+    // The figure can be much taller than a screen, so the chart and its strips have to be in view.
+    part: () => stage.chart,
+    threshold: 0.78,
     delay: 450,
     from: () => (asked.current ? 0 : latest.current.pace.p(latest.current.from)),
     draw(p) {
@@ -297,7 +306,9 @@ export function useRace(ref: RefObject<HTMLElement | null>, options: RaceOptions
       const left = back ? (1 - p) / (1 - now.pace.p(start)) : 0;
       stage.move(back ? mix(now.last, start, left) : now.pace.at(p), back);
       stage.touch();
+      setHome(p >= 1);
       setReached(back ? start || now.last : now.pace.beat(p));
+      setRanked(back ? start || now.last : now.pace.beat(p, LATE));
       tell(Math.floor(stage.at + EPS), "play");
       let passed: number | null = null;
       for (const mark of now.marks) if (mark > start && mark <= stage.at && (p - now.pace.p(mark)) * now.span < CUE) passed = mark;
@@ -320,6 +331,7 @@ export function useRace(ref: RefObject<HTMLElement | null>, options: RaceOptions
       setStepping(false);
       setCue(null);
       setReached(Math.floor(at + EPS));
+      setRanked(Math.floor(at + EPS));
     },
     [seek, latest, stage],
   );
@@ -429,18 +441,9 @@ export function useRace(ref: RefObject<HTMLElement | null>, options: RaceOptions
     return () => clearInterval(id);
   }, [stepping, last, stage, tell]);
 
-  // The figure can be much taller than a screen, so it is the chart that has to be in view.
-  useEffect(() => {
-    const el = stage.chart ?? ref.current;
-    if (!auto || !el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(([entry]) => setInView(entry.intersectionRatio >= 0.65), { threshold: [0, 0.65] });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [auto, ref, stage]);
-
   // `usePlayback` has landed the run by now. Rows and labels still on their way land with it.
   useEffect(() => {
-    const finish = () => stage.paint(1000);
+    const finish = () => stage.paint(10_000);
     window.addEventListener("beforeprint", finish);
     return () => window.removeEventListener("beforeprint", finish);
   }, [stage]);
@@ -448,11 +451,12 @@ export function useRace(ref: RefObject<HTMLElement | null>, options: RaceOptions
   const phase: PlayPhase = running ? "playing" : playback.phase;
   // Clearing, the ranking stays as it was until the picture is back at the start, where all are level.
   const beat = playback.phase === "playing" ? reached : step;
+  const table = playback.phase === "playing" ? ranked : step;
   const toggle = useCallback(() => (running ? stop() : play()), [running, stop, play]);
-  const roll = dragging || running || !stage.ready ? 0 : playTiming.base;
+  const roll = dragging || running || !home || !stage.ready ? 0 : playTiming.base;
   return useMemo(
-    () => ({ phase, canPlay, dragging, cue, roll, last, step, beat, play, stop, toggle, go, scrub, release, stage }),
-    [phase, canPlay, dragging, cue, roll, last, step, beat, play, stop, toggle, go, scrub, release, stage],
+    () => ({ phase, canPlay, dragging, cue, roll, last, step, beat, ranked: table, play, stop, toggle, go, scrub, release, stage }),
+    [phase, canPlay, dragging, cue, roll, last, step, beat, table, play, stop, toggle, go, scrub, release, stage],
   );
 }
 
@@ -1178,6 +1182,18 @@ export function RaceRuler({ race, label, stepName, valueText = stepName, labels,
     paint();
     return stage.draw(paint);
   }, [stage, paint]);
+  // A flag that is up covers part of some words. Half a word is worse than none, so those step aside.
+  const words = useRef<HTMLDivElement>(null);
+  const flags = useRef<HTMLDivElement>(null);
+  const { cue } = race;
+  useIsoLayoutEffect(() => {
+    const up = flags.current?.querySelector<HTMLElement>("[data-up]");
+    const flag = up?.firstElementChild as HTMLElement | null | undefined;
+    const from = up && flag ? up.getBoundingClientRect().left + flag.offsetLeft - 3 : 0;
+    const to = flag ? from + flag.offsetWidth + 6 : 0;
+    const boxes = [...(words.current?.children ?? [])].map((el) => ({ el, box: el.getBoundingClientRect() }));
+    for (const { el, box } of boxes) el.toggleAttribute("data-under", box.right > from && box.left < to);
+  }, [cue, labels]);
   const long = new Set(labels.map((l) => l.at));
   const left = (at: number) => `${(at / last) * 100}%`;
   return (
@@ -1187,7 +1203,7 @@ export function RaceRuler({ race, label, stepName, valueText = stepName, labels,
           <i key={i} data-long={long.has(i + 1) ? "" : undefined} style={{ left: left(i + 1) }} />
         ))}
       </div>
-      <div className="uipack-ruler__labels" aria-hidden="true">
+      <div ref={words} className="uipack-ruler__labels" aria-hidden="true">
         {labels.map((l, i) => (
           <span
             key={l.at}
@@ -1199,7 +1215,7 @@ export function RaceRuler({ race, label, stepName, valueText = stepName, labels,
           </span>
         ))}
       </div>
-      <div className="uipack-ruler__marks" aria-hidden="true">
+      <div ref={flags} className="uipack-ruler__marks" aria-hidden="true">
         {marks.map((m) => (
           <b key={`${m.at} ${m.text}`} data-up={race.cue === m.at ? "" : undefined} data-left={m.at > last * 0.7 ? "" : undefined} style={{ left: left(m.at) }}>
             <span>{m.text}</span>

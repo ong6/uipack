@@ -397,6 +397,12 @@
   translate: -100% 0;
 }
 
+@media screen {
+  .uipack-ruler__labels [data-under] {
+    opacity: 0;
+  }
+}
+
 .uipack-ruler__marks > b {
   position: absolute;
   bottom: 0;
@@ -678,6 +684,12 @@
   .uipack-race[data-playing] .uipack-race__ghost {
     opacity: 0.26;
   }
+  /* A fade that is under way would print half done. */
+  .uipack-tower,
+  .uipack-tower *,
+  .uipack-ruler * {
+    transition: none !important;
+  }
 }
 
 /* While a run plays, what follows a row's name waits for the row to reach its place. Paper never waits. */
@@ -688,5 +700,16 @@
   .uipack-tower[data-playing] .uipack-tower__row[data-away] > [role="cell"]:nth-child(n + 3) {
     opacity: 0;
     transition: none;
+  }
+  /* Between two stops the lines are what to look at. The table keeps its date and steps back. */
+  .uipack-tower__body,
+  .uipack-tower__rails {
+    transition: opacity var(--ui-dur-base) ease;
+  }
+  .uipack-tower[data-playing] .uipack-tower__body[data-loose] {
+    opacity: 0.5;
+  }
+  .uipack-tower[data-playing] .uipack-tower__body[data-loose] > .uipack-tower__rails {
+    opacity: 0;
   }
 }

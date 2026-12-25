@@ -43,7 +43,12 @@ export function LineChart({
   const W = size.width;
   const H = size.height;
   const all = series.flatMap((s) => s.values.filter((v): v is number => v !== null));
-  const nice = niceTicks(Math.min(...all, reference?.value ?? Infinity), Math.max(...all, reference?.value ?? -Infinity), 4);
+  const hasValues = all.length > 0 || reference !== undefined;
+  const nice = niceTicks(
+    hasValues ? Math.min(...all, reference?.value ?? Infinity) : 0,
+    hasValues ? Math.max(...all, reference?.value ?? -Infinity) : 1,
+    4,
+  );
   const dom = domain ?? nice.domain;
   const ticks = domain ? niceTicks(domain[0], domain[1], 4).ticks.filter((t) => t >= domain[0] && t <= domain[1]) : nice.ticks;
   const tf = tickFormat ?? format;
@@ -57,8 +62,8 @@ export function LineChart({
     const li = lastOf(s);
     return { name: s.name, value: li >= 0 ? format(s.values[li] as number) : "" };
   });
-  const endW = Math.max(...endText.map((e) => textWidth(`${e.name} ${e.value}`, CX_TYPE.label, 600))) + 30;
-  const tickW = Math.max(...ticks.map((t) => textWidth(tf(t), CX_TYPE.tick))) + 14;
+  const endW = Math.max(0, ...endText.map((e) => textWidth(`${e.name} ${e.value}`, CX_TYPE.label, 600))) + 30;
+  const tickW = Math.max(0, ...ticks.map((t) => textWidth(tf(t), CX_TYPE.tick))) + 14;
   const left = tickW;
   const right = W - endW;
   const top = 18;
@@ -80,10 +85,9 @@ export function LineChart({
     top,
     bottom,
   );
-  const everyN = Math.max(
-    1,
-    Math.ceil(Math.max(...periods.map((p) => textWidth(p, CX_TYPE.tick))) / Math.max(1, (right - left) / periods.length - 12)),
-  );
+  const everyN = periods.length
+    ? Math.max(1, Math.ceil(Math.max(0, ...periods.map((p) => textWidth(p, CX_TYPE.tick))) / Math.max(1, (right - left) / periods.length - 12)))
+    : 1;
   return (
     <Frame size={size} label={label}>
       {ticks.map((t) => (

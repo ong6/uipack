@@ -256,7 +256,7 @@
     opacity: 1;
   }
   .uipack-spoke-dial__pulses[data-on] > i {
-    animation: uipack-spoke-pulse 1300ms ease-in-out calc(300ms + var(--i) * 1400ms);
+    animation: uipack-spoke-pulse 560ms ease-out calc(var(--i) * 180ms);
   }
 }
 @media (prefers-reduced-motion: reduce) {

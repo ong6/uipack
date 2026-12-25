@@ -17,6 +17,7 @@ export const SPOKE_WIDTH = { stopped: 1.7, live: 2 } as const;
 const MARK = 300;
 const LEVELS = 6;
 const MAX_PIXELS = 2048;
+const MEASURE = 200;
 
 type Segment = [number, number, number, number];
 
@@ -50,17 +51,22 @@ export function createSpokePainter(layout: SpokeLayout, rings: SpokeRing[]) {
   /** Units of the drawing in one CSS pixel. */
   let unit = 1;
   let look = { tones: [] as string[], live: "", ink: "" };
+  let size = 0;
+  let measured = Number.NEGATIVE_INFINITY;
 
-  /** Reads the size and the page's colours before anything is written, and wipes the canvas. */
+  /** Reads the size and the page's colours, a few times a second, before anything is written, and wipes the canvas. */
   function open(canvas: HTMLCanvasElement): boolean {
     if (ctx?.canvas !== canvas) ctx = canvas.getContext("2d");
     if (!ctx) return false;
-    const css = getComputedStyle(canvas);
-    const box = canvas.parentElement!;
-    const size = box.getBoundingClientRect().width;
+    if (performance.now() - measured > MEASURE) {
+      measured = performance.now();
+      const css = getComputedStyle(canvas);
+      const box = canvas.parentElement!;
+      size = box.getBoundingClientRect().width;
+      const ringEls = box.querySelectorAll("[data-ring]");
+      look = { tones: Array.from(ringEls, (el) => getComputedStyle(el).color), live: css.color, ink: css.outlineColor };
+    }
     const ratio = Math.min(3, window.devicePixelRatio || 1, MAX_PIXELS / Math.max(1, size));
-    const ringEls = box.querySelectorAll("[data-ring]");
-    look = { tones: Array.from(ringEls, (el) => getComputedStyle(el).color), live: css.color, ink: css.outlineColor };
     // Whole pixels, one to one with the screen, and the drawing at its exact size inside them.
     const px = Math.ceil(size * ratio);
     unit = DIAL / Math.max(1, size);
@@ -209,15 +215,15 @@ export function createSpokePainter(layout: SpokeLayout, rings: SpokeRing[]) {
     return count;
   }
 
-  /** Clearing before a run: the finished picture fades where it stands. `q` is what is left of it. */
+  /** Clearing before a run: every spoke goes back out to the rim. `q` is what is left of the picture. */
   function fade(q: number): SpokeCount {
     const still = bins<Segment>(rings.length);
     const stopped = rings.map(() => 0);
     spokes.forEach((s, i) => {
       stopped[s.ring] += 1;
-      if (q > 0) part(i, DIAL_RIM, rings[s.ring].r, still[s.ring]);
+      if (q > 0) part(i, DIAL_RIM, mix(DIAL_RIM, rings[s.ring].r, q), still[s.ring]);
     });
-    still.forEach((s, k) => lines(s, look.tones[k], widthOf(k), q));
+    still.forEach((s, k) => lines(s, look.tones[k], widthOf(k), mix(0.4, 1, q)));
     if (ctx) ctx.globalAlpha = 1;
     return { left: spokes.length, stopped, sectors: layout.sectors.map(() => q) };
   }

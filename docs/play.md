@@ -2,7 +2,8 @@
 
 `uipack/play`, with its stylesheet `uipack/play.css`, is for a figure on a web page that tells its
 story by moving: items stopping where they ended, a field thinning out through checks, days
-passing, marks being sorted. It has two halves: the **clock and small parts** any figure can use,
+passing, marks being sorted. A page that shows one of them can import that figure's stylesheet alone
+([size](#size)). The entry has two halves: the **clock and small parts** any figure can use,
 and **ready figures** that take data and words.
 
 Slides have their own moving parts ([deck player](deck.md)), and a diagram has its packets and its
@@ -17,9 +18,13 @@ Every part keeps the rules in [style, motion](system/style.md#motion) and
    and draws it again, so no JavaScript, a capture, print or a reader who scrolls past costs only
    the motion. Until somebody scrolls, nothing below the screen is touched.
 2. **It plays once, when it is seen**, then rests. Coming up from below, it is cleared just before it
-   can be seen, so no answer is wiped in front of a reader. Scrolled away mid-run, it lands. Give it a
+   can be seen. One that was partly on screen as the page opened clears with the first scroll, so no
+   answer is wiped while it is being read. Nobody is left looking at an empty
+   figure: a reader who stops beside a strip of one gets the finished picture back, and its story later. Scrolled away mid-run, it lands. A page tells one long story
+   (3 s or more) at a time: when another starts, the one before is over within half a second. Give it a
    name with `once` and it stays at rest when the reader comes back or loads the page again.
-3. **Longer than 5 s has Pause and Replay** (`PlayButton`). Touching the figure lands it at once.
+3. **Longer than 5 s has Pause and Replay** (`PlayButton`). Touching a ready figure lands it at once; in
+   one of your own, call `land()` from its `onPointerDown`.
 4. **Reduced motion** and `<html data-uipack-entrance="off">` never leave the finished picture.
 5. **Nothing on its way claims a value it never had.** A count follows what has landed or stands
    still, a number waits for its mark or its row, and a ranking keeps its date until the lines arrive.
@@ -51,7 +56,7 @@ export function Filling() {
     },
   });
   return (
-    <figure ref={root}>
+    <figure ref={root} onPointerDown={(e) => e.target === bar.current && playback.land()}>
       <div ref={bar} style={{ height: 12, background: "var(--ui-accent)", transformOrigin: "left" }} />
       <PlayButton playback={playback} label="the filling" />
     </figure>
@@ -70,9 +75,10 @@ export function Filling() {
 | --- | --- |
 | `duration`, `draw(p)` | The length in ms, and one frame at `p`, 0 to 1 |
 | `auto`, `threshold`, `delay` | Whether it starts by itself, how much of it must be on screen (0.35), and the wait after that (200 ms) |
-| `once` | A name. Told once in a tab, whatever the reader reloads or returns to |
-| `rewind`, `from()` | How long the finished picture takes to clear, and where a run starts if not at 0 |
-| `wait(p)` | True holds the story, for a stop that is not on screen yet |
+| `once` | A name. Told once in a tab, whatever the reader reloads or returns to. `name@edition` is remembered on later visits too, until the edition changes: `reports@2026-05-04` |
+| `rewind`, `from()` | How long the finished picture takes to go back to the start, and where a run starts if not at 0. A figure on screen as the page opens is better wound back than wiped |
+| `part()` | The element that has to be on screen, where the figure is more than its story: the chart above a long table |
+| `wait(p)` | True holds the story, for a stop that is not on screen yet. Never hold it at the start, where the figure is empty |
 | `onLand` | The run has ended, or was cut short |
 
 ## Ready figures
@@ -214,6 +220,26 @@ export function Checks({ onStop }: { onStop: (id: string | null) => void }) {
 }
 ```
 
+| `Winnow` prop | Means |
+| --- | --- |
+| `lines`, `start`, `step` | How many lines, where the first one lies across the way they travel, and the gap between two |
+| `from`, `to` | Where they come in and where the last of them end |
+| `gates` | `{ at, first, keep, openings? }`: where a check stands, the first line it lets through and how many. `openings` are centres of gaps for what is not in the field |
+| `onFlow(flow)` | The shares that have entered, passed and been refused, for the counts beside it |
+
+| `courierPlan` input | Means |
+| --- | --- |
+| `legs` | `{ points }`, each a run of corners. Two legs are joined straight through whatever stands between them |
+| `stops` | `{ id, at, hold? }`: where the token calls, and how long it waits (200 ms). 0 passes through |
+| `refused` | `{ at, mark }`: where it is turned back, and what stops it |
+
+| `Courier` prop | Means |
+| --- | --- |
+| `plan`, `defs` | What `courierPlan` returned, and the id of the figure's `<Defs>` for the arrowheads |
+| `token` | False lights the way with nothing travelling on it: a signal |
+| `onStop(state)` | `{ reached, here, refused, done }`, at every stop. `done` is the finished picture |
+
+Both have one method on their ref, `draw(q)`: 0 before anything has set off, 1 the finished picture.
 `plan.duration` is the courier's time in ms. On a tall figure, `wait` in `usePlayback` can hold the
 story until the next stop is on screen; say so there, with something to press.
 
@@ -224,8 +250,9 @@ A field of reports thinning out at two checks, then one token refused at a third
 ### RaceChart, RaceRuler and RankTower
 
 Lines draw from their heads and a table beside them answers, all on one clock held by `useRace`.
-A run goes from stop to stop and rests at each. The lines travel; the ranking keeps the date, order
-and numbers of the last stop, then changes all three as they arrive. So any frame of it is true. Drag the ruler, press a row to follow its line, or let it run. `RaceStrip`
+A run goes from stop to stop and rests at each. The lines travel first. As they arrive the words change
+(`beat`), and a moment later the ranking (`ranked`), its date, order and numbers together. Until then it
+steps back and keeps those of the stop before. So one thing asks to be watched at a time, and any frame is true. Drag the ruler, press a row to follow its line, or let it run. `RaceStrip`
 adds a small second chart on the same time axis.
 
 ```tsx
@@ -247,7 +274,7 @@ export function Walk() {
   const [step, setStep] = useState(LAST);
   const [follow, setFollow] = useState("ada");
   const race = useRace(root, { last: LAST, step, onStep: setStep, marks: TURNS });
-  const order = Object.keys(VALUES).sort((a, b) => VALUES[b][race.beat] - VALUES[a][race.beat]);
+  const order = Object.keys(VALUES).sort((a, b) => VALUES[b][race.ranked] - VALUES[a][race.ranked]);
   return (
     <figure ref={root}>
       <PlayButton playback={race} label="the walk" />
@@ -259,7 +286,7 @@ export function Walk() {
       </RaceChart>
       <RankTower
         race={race}
-        label={`Ranking on ${day(race.beat)}`}
+        label={`Ranking on ${day(race.ranked)}`}
         head={<span role="columnheader">Walker</span>}
         rows={LINES.map(({ id, name, base }) => ({
           id,
@@ -267,7 +294,7 @@ export function Walk() {
           action: base ? undefined : `Follow ${name}`,
           cells: (
             <span role="cell">
-              {name} {VALUES[id][race.beat]} km
+              {name} {VALUES[id][race.ranked]} km
             </span>
           ),
         }))}
@@ -291,11 +318,42 @@ export function Walk() {
 | It returns | For |
 | --- | --- |
 | `step` | The last step completed, which changes as the lines pass it: for a date or a count beside them |
-| `beat` | The step a ranking is about, for its order, numbers and label alike. While a run plays it is the last stop reached |
+| `beat` | The step a sentence is about. While a run plays it is the last stop reached |
+| `ranked` | The step the ranking is about, for its order, numbers and label alike: `beat`, a moment later |
 | `toggle`, `phase`, `canPlay` | What `PlayButton` needs: pass it the whole race |
-| `play`, `stop`, `go(step)` | The host's own buttons |
+| `play`, `stop`, `go(step)` | The host's own buttons. Under reduced motion, `PlayButton` hides itself while a custom button calling `play()` steps through one session at a time |
 | `cue` | The mark just reached, and the last step as a run arrives |
 | `roll`, `dragging` | How long a `Ticker` beside it may roll, and a finger on the figure |
+
+| `RaceChart` prop | Means |
+| --- | --- |
+| `race` | What `useRace` returned. `RaceRuler`, `RaceStrip` and `RankTower` take it too |
+| `lines` | `{ id, name, short?, end?, base?, tint? }`. `end` is the last step with a value of its own: after it the line is held and its head is hollow |
+| `measures`, `measure` | `{ values, domain, grid, format }` by name, and the one shown. A change bends the lines across |
+| `follow`, `group` | The one line in the accent, or null and the ids of lines followed together, each in its `tint` |
+| `lift`, `onLift(id)` | Lines brought forward for now, and what the pointer is near |
+| `band` | `{ mid, half(step), end }`: a range round one line. Say on the figure whose it is |
+| `onPick(step, id)` | A tap on the chart. Default: go to that step |
+| `stepName(step)`, `notes` | Words for the reading under the pointer, and the host's own inside the plot |
+
+| `RaceRuler` prop | Means |
+| --- | --- |
+| `label`, `stepName`, `valueText` | What the slider moves, and how a step is said on its knob and to a screen reader |
+| `labels`, `marks` | `{ at, text }`: words along it, left out where there is no room, and flags that lift as a run reaches them |
+
+| `RaceStrip` prop | Means |
+| --- | --- |
+| `values`, `domain`, `end` | One number a step, its scale, and the last step with a value of its own |
+| `voidFrom` | From this step the line means nothing, so the rest is hatched |
+
+| `RankTower` prop | Means |
+| --- | --- |
+| `label`, `head` | Names the table with its date, and the column heads after the place |
+| `rows` | `{ id, cells, action?, base?, tint? }`. `action` names the button that follows a row; without it there is none |
+| `order` | Ids, best first, at `race.ranked` |
+| `follow`, `group`, `lift` | As on the chart. These rows set off first |
+| `onFollow(id)`, `onLift(id)` | A row was pressed, or is under the pointer |
+| `rail` | `{ width, plot, row }` in px: hairlines from each line's head to its row. They let go while the lines travel |
 
 `values` holds one number a step for each line, from step 0, the common start. While a run plays, the
 cells after a row's name wait for the row to reach its place. A line lifted alone, by `lift`, has its
@@ -345,7 +403,7 @@ Eight teams leaving the plan's line for how early or late each one finished. Two
 
 ### Runway
 
-One tick for every step planned, filled in up to now. The count beside it never moves.
+One tick for every step planned, filled in up to now. The count beside it is as many ticks as stand.
 
 ```tsx
 import { Runway } from "uipack/play";
@@ -434,3 +492,18 @@ export function Told() {
 ```uipack-demo play-parts
 A list that sorts by travelling, a tab mark that slides and numbers that roll.
 ```
+
+## Size
+
+`uipack/play.css` holds every figure. A page that shows only some of them can import those instead,
+from the list below. Each brings the shared small parts (`uipack/play/base.css`) with it, and the
+JavaScript of a figure nobody imports is dropped by the bundler.
+
+| Stylesheet | For |
+| --- | --- |
+| `uipack/play/base.css` | `PlayButton`, `Ticker`, and a figure of your own |
+| `uipack/play/spoke-dial.css` | `SpokeDial` |
+| `uipack/play/winnow.css` | `Winnow`, `Courier`, `Telling` |
+| `uipack/play/race.css` | `RaceChart`, `RaceRuler`, `RaceStrip`, `RankTower` |
+| `uipack/play/tally.css` | `TallyMatrix`, `useCarry` |
+| `uipack/play/board.css` | `GapBoard`, `Runway` |

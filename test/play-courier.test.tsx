@@ -2,7 +2,6 @@ import { render } from "@testing-library/react";
 import { createRef } from "react";
 import {
   Courier,
-  courierAt,
   type CourierHandle,
   courierPlan,
   type CourierRoute,
@@ -10,6 +9,7 @@ import {
   Telling,
   type TellingHandle,
 } from "../src/play";
+import { courierAt } from "../src/play/Courier";
 import { onServer } from "./on-server";
 
 // Three boxes in a row, 40 wide and 40 apart, and a gate the token passes on the way to the third.

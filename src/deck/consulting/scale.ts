@@ -46,17 +46,28 @@ export function niceStep(span: number, count = 5): number {
 
 /** Round numbers that cover `[min, max]`: the extended domain and its ticks. */
 export function niceTicks(min: number, max: number, count = 5): { domain: [number, number]; ticks: number[] } {
+  if (!Number.isFinite(min) || !Number.isFinite(max)) return { domain: [0, 1], ticks: [0, 0.5, 1] };
   if (min === max) {
     const pad = Math.abs(min) || 1;
     min -= pad;
     max += pad;
   }
   if (min > max) [min, max] = [max, min];
-  const step = niceStep(max - min, count);
+  const span = max - min;
+  if (!Number.isFinite(span)) return { domain: [min, max], ticks: [min, max] };
+  const step = niceStep(span, count);
   const lo = Math.floor(min / step + 1e-9) * step;
   const hi = Math.ceil(max / step - 1e-9) * step;
   const ticks: number[] = [];
-  for (let v = lo; v <= hi + step * 1e-6; v += step) ticks.push(Number(v.toFixed(10)));
+  const maxTicks = Math.max(1000, Math.ceil(Math.max(1, count)) * 10);
+  if (step > 0 && Number.isFinite(step) && Number.isFinite(lo) && Number.isFinite(hi)) {
+    for (let v = lo, n = 0; v <= hi + step * 1e-6 && n < maxTicks; n++) {
+      ticks.push(Number(v.toFixed(10)));
+      const next = v + step;
+      if (!(next > v)) break;
+      v = next;
+    }
+  }
   return { domain: [lo, hi], ticks };
 }
 
