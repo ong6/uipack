@@ -7,7 +7,9 @@ import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 var loading;
 async function importCmdk() {
   try {
-    return await import("cmdk");
+    const peer = await import("cmdk");
+    if (!peer.Command || !peer.useCommandState) throw new Error("Missing cmdk exports");
+    return peer;
   } catch (error) {
     loading = void 0;
     console.error("uipack/ui: CommandMenu needs the cmdk package (npm install cmdk).", error);

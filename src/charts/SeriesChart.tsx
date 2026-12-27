@@ -172,15 +172,23 @@ export function SeriesChart({
     return () => observer.disconnect();
   }, []);
 
+  // The first line is the fallback if every series starts hidden or a data refresh
+  // removes the only visible line. The legend and callbacks must see that same choice.
+  const defaultHidden = useMemo(() => {
+    const ids = new Set(series.filter((s) => s.hiddenByDefault).map((s) => s.id));
+    if (series.length && ids.size === series.length) ids.delete(series[0].id);
+    return ids;
+  }, [series]);
   const hiddenIds = useMemo(() => {
-    const set = new Set<string>();
+    const ids = new Set(defaultHidden);
     for (const s of series) {
-      const override = userOverrides.get(s.id);
-      const isHidden = override !== undefined ? !override : Boolean(s.hiddenByDefault);
-      if (isHidden) set.add(s.id);
+      const visible = userOverrides.get(s.id);
+      if (visible === true) ids.delete(s.id);
+      if (visible === false) ids.add(s.id);
     }
-    return set;
-  }, [series, userOverrides]);
+    if (series.length && ids.size === series.length) ids.delete(series[0].id);
+    return ids;
+  }, [defaultHidden, series, userOverrides]);
 
   const resolvedSeries = useMemo(() => {
     let paletteIdx = 0;
@@ -202,19 +210,16 @@ export function SeriesChart({
     });
   }, [series]);
 
-  const visibleSeries = useMemo(() => {
-    const active = resolvedSeries.filter((s) => !hiddenIds.has(s.id));
-    return active.length > 0 ? active : resolvedSeries.slice(0, 1);
-  }, [resolvedSeries, hiddenIds]);
+  const visibleSeries = useMemo(() => resolvedSeries.filter((s) => !hiddenIds.has(s.id)), [resolvedSeries, hiddenIds]);
 
   const onVisibleIdsChangeRef = useRef(onVisibleIdsChange);
   useEffect(() => {
     onVisibleIdsChangeRef.current = onVisibleIdsChange;
   }, [onVisibleIdsChange]);
 
-  const visibleIdKey = visibleSeries.map((s) => s.id).join(",");
+  const visibleIdKey = JSON.stringify(visibleSeries.map((s) => s.id));
   useEffect(() => {
-    onVisibleIdsChangeRef.current?.(visibleIdKey ? visibleIdKey.split(",") : []);
+    onVisibleIdsChangeRef.current?.(JSON.parse(visibleIdKey));
   }, [visibleIdKey]);
 
   // Ordered over every series, then cut to the visible ones, so hiding one never reorders the rest.
@@ -360,6 +365,8 @@ export function SeriesChart({
     if (!currentlyHidden && visibleSeries.length <= 1) return;
     setUserOverrides((prev) => {
       const next = new Map(prev);
+      // Keep a fallback selected when the reader turns another line on.
+      if (currentlyHidden && visibleSeries.length === 1) next.set(visibleSeries[0].id, true);
       next.set(id, currentlyHidden);
       return next;
     });
@@ -396,9 +403,7 @@ export function SeriesChart({
     }
   }
 
-  const defaultHiddenCount = series.filter((s) => s.hiddenByDefault).length;
-  const legendModified =
-    hiddenIds.size !== defaultHiddenCount || series.some((s) => Boolean(s.hiddenByDefault) !== hiddenIds.has(s.id));
+  const legendModified = series.some((s) => defaultHidden.has(s.id) !== hiddenIds.has(s.id));
 
   const activeLabel = activeX ? (formatTooltipX ?? formatX)(activeX) : "—";
   const rootClass = ["uipack-series", compact ? "uipack-series--compact" : "", className].filter(Boolean).join(" ");
@@ -431,7 +436,9 @@ export function SeriesChart({
       ) : null}
 
       <div className="uipack-series__readout" aria-live="polite">
-        <span className="uipack-series__date">{hoverIndex !== null ? activeLabel : `Latest · ${activeLabel}`}</span>
+        <span className="uipack-series__date">
+          {!xDomain.length ? "No data" : hoverIndex !== null ? activeLabel : `Latest · ${activeLabel}`}
+        </span>
         <div className="uipack-series__values">
           {readoutRows.map(({ series: s, activeVal }) => {
             const ref = baseline ?? 0;
@@ -473,7 +480,7 @@ export function SeriesChart({
           viewBox={`0 0 ${viewWidth} ${svgHeight}`}
           role="img"
           aria-label={ariaLabel ?? title ?? "Series chart"}
-          tabIndex={0}
+          tabIndex={xDomain.length ? 0 : undefined}
           onPointerMove={handlePointerMove}
           onPointerDown={handlePointerMove}
           onPointerLeave={() => setHoverIndex(null)}

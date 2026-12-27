@@ -48,9 +48,9 @@ import "uipack/charts.css";
 | `formatX`, `formatTooltipX` | as given | Labels on the axis and in the readout |
 | `signedValues` | `false` | Colours the readout green or red by which side of the baseline a value is on. Only for signed numbers |
 | `height` | `276` | Height of the plot in px, axis included, up to 820px of width. Wider, it grows in step with the width. Below 520px it is 80% of this, and at least 210 |
-| `interactiveLegend` | `true` | Lets the reader switch series on and off. The last one stays on |
+| `interactiveLegend` | `true` | Lets the reader switch series on and off. The last one stays on. If every series starts hidden, the first one is shown |
 | `highlightedId` | none | The id of a series to hold forward while the rest go quiet, for example the row the reader points at in a table beside it |
-| `onVisibleIdsChange` | none | Called with the visible ids |
+| `onVisibleIdsChange` | none | Called with the visible ids in series order |
 | `ariaLabel`, `className` | none | The accessible name; your class |
 
 - **Order.** Keys are drawn in the order you give them, so "Jul", "Aug", "Sep" stay as written. They are sorted only when

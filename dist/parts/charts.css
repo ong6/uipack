@@ -1925,6 +1925,14 @@
   overflow: hidden;
 }
 
+.uipack-series__titles,
+.uipack-series__date,
+.uipack-series__datum,
+.uipack-series__pill {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
 .uipack-series__head {
   display: flex;
   flex-wrap: wrap;
@@ -1983,7 +1991,7 @@
 .uipack-series__date {
   font-weight: 600;
   color: var(--lc-fg);
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .uipack-series__values {
@@ -1998,7 +2006,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .uipack-series__datum-name {
@@ -2152,7 +2160,7 @@
   font-family: var(--lc-mono);
   font-size: var(--ui-text-1);
   line-height: 1.2;
-  white-space: nowrap;
+  white-space: normal;
   flex-shrink: 0;
   cursor: pointer;
 }

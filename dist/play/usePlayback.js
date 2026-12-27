@@ -80,7 +80,7 @@ function usePlayback(ref, { duration, draw, auto = true, threshold = 0.35, delay
       halt();
       const { rewind: span } = latest.current;
       const start = latest.current.from?.() ?? 0;
-      const job = { then };
+      const job = { then, start };
       const cleared = () => {
         halt();
         show(start);
@@ -106,10 +106,11 @@ function usePlayback(ref, { duration, draw, auto = true, threshold = 0.35, delay
     wipe(run);
   }, [canPlay, run, wipe, once]);
   const pause = useCallback(() => {
+    const position = clearing.current?.start ?? now.current;
     halt();
-    setPhase(now.current >= 1 ? "rest" : "paused");
-    latest.current.draw(now.current);
-  }, [halt, latest]);
+    setPhase(position >= 1 ? "rest" : "paused");
+    show(position);
+  }, [halt, show]);
   const seek = useCallback(
     (p) => {
       halt();
@@ -193,7 +194,7 @@ function usePlayback(ref, { duration, draw, auto = true, threshold = 0.35, delay
     };
   }, [ref, canPlay, auto, threshold, delay, play, land, halt, show, wipe, once, latest]);
   useEffect(() => {
-    if (!canPlay && now.current < 1) land();
+    if (!canPlay && (stop.current || now.current < 1)) land();
   }, [canPlay, land]);
   useEffect(() => halt, [halt]);
   useEffect(() => {

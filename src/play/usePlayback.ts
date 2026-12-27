@@ -114,7 +114,7 @@ export function usePlayback(
   const stop = useRef<(() => void) | null>(null);
   const seen = useRef(false);
   /** Set while the finished picture clears: what happens once it has. */
-  const clearing = useRef<{ then: () => void } | null>(null);
+  const clearing = useRef<{ then: () => void; start: number } | null>(null);
   const latest = useLatest({ draw, onLand, duration, rewind, from, part, wait });
 
   const halt = useCallback(() => {
@@ -163,7 +163,7 @@ export function usePlayback(
       halt();
       const { rewind: span } = latest.current;
       const start = latest.current.from?.() ?? 0;
-      const job = { then };
+      const job = { then, start };
       const cleared = () => {
         halt();
         show(start);
@@ -191,11 +191,12 @@ export function usePlayback(
   }, [canPlay, run, wipe, once]);
 
   const pause = useCallback(() => {
+    // During rewind the forward clock still reads 1. Pause at the requested start instead.
+    const position = clearing.current?.start ?? now.current;
     halt();
-    setPhase(now.current >= 1 ? "rest" : "paused");
-    // Paused while it was still clearing: that is the start of the story, not a half-cleared end.
-    latest.current.draw(now.current);
-  }, [halt, latest]);
+    setPhase(position >= 1 ? "rest" : "paused");
+    show(position);
+  }, [halt, show]);
 
   const seek = useCallback(
     (p: number) => {
@@ -288,7 +289,7 @@ export function usePlayback(
 
   // Reduced motion switched on mid-run: straight to the finished picture.
   useEffect(() => {
-    if (!canPlay && now.current < 1) land();
+    if (!canPlay && (stop.current || now.current < 1)) land();
   }, [canPlay, land]);
   useEffect(() => halt, [halt]);
 

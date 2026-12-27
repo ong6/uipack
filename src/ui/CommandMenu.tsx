@@ -39,7 +39,10 @@ let loading: Promise<Cmdk | null> | undefined;
  */
 async function importCmdk(): Promise<Cmdk | null> {
   try {
-    return await import("cmdk");
+    const peer = await import("cmdk");
+    // A Vite production build can resolve an absent optional peer to an empty module.
+    if (!peer.Command || !peer.useCommandState) throw new Error("Missing cmdk exports");
+    return peer;
   } catch (error) {
     loading = undefined; // the next opening tries again
     console.error("uipack/ui: CommandMenu needs the cmdk package (npm install cmdk).", error);
