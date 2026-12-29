@@ -557,6 +557,8 @@
   :where(input[type="checkbox"][role="switch"]:not([class])) {
     display: inline-flex;
     align-items: center;
+    /* The checkbox rule above centres its mark. This one starts at the off end, or it would slide out of the track. */
+    justify-content: flex-start;
     width: 36px;
     height: 20px;
     padding: 0 3px;
@@ -1042,13 +1044,13 @@
     margin: auto;
   }
   :where(dialog:not([class]), .uipack-dialog)::backdrop {
-    background: color-mix(in srgb, var(--ui-band-fill) 52%, transparent);
+    background: color-mix(in srgb, var(--ui-band-fill, black) 52%, transparent);
   }
   :where(.uipack-backdrop) {
     position: fixed;
     z-index: var(--ui-z-overlay);
     inset: 0;
-    background: color-mix(in srgb, var(--ui-band-fill) 52%, transparent);
+    background: color-mix(in srgb, var(--ui-band-fill, black) 52%, transparent);
   }
   :where(.uipack-dialog) > :where(footer) {
     justify-content: flex-end;

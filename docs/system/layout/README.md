@@ -17,7 +17,8 @@ its [recipe](../../recipes/README.md).
    type floor to fit.
 3. **No page-wide horizontal overflow** at any width from 320px up. A wide table or drawing scrolls
    inside its own frame.
-4. **Tap targets** of at least 44px on touch and 24px with a fine pointer (verify both in browser checks).
+4. **Tap targets** of at least 44px on touch and 24px with a fine pointer (verify both in browser checks). A phone app has
+   [48px](../mobile.md#7-touch).
 5. **Visible focus** on everything that takes it, in reading order; modal focus is contained and
    returns where it came from.
 6. **One space scale.** Gaps and padding come from `--ui-space-1` to `-8` (4, 8, 12, 16, 24, 40, 64 and
@@ -56,6 +57,7 @@ The page types:
 | `article` | A long read or a blog post | `layer-article` |
 | `deck` | Slides, presented or read alone: an HTML deck is a page of the site | `slide-canvas` |
 | `dashboard` | A screen of live numbers, tables and status someone checks | `one-question-dashboard` |
+| `app` | A phone app made of web screens, held in one hand | `one-hand-app` |
 
 ## Archetype library
 
@@ -69,6 +71,7 @@ then its rules and narrow form; extend one rather than copy it.
 | [`layer-article`](article.md) | article | Title, lede, a run of sections, each from the article parts | The title and a one-sentence lede; a figure only when it carries the claim |
 | [`slide-canvas`](deck-slide.md) | deck | Eyebrow (optional), headline, lede (optional), body, footer | A cover slide: the outcome as the title |
 | [`one-question-dashboard`](dashboard.md) | dashboard | Title and freshness, the answer, what explains it, records, source | The number or sentence that answers the question |
+| [`one-hand-app`](phone-app.md) | app | Top bar, answer, evidence, rows, foot | One sentence or number, the largest type of the page |
 
 These are starting points, not required shapes. A page that needs another layout uses it, and its spec
 says `custom`. Add an archetype when a second site wants the same one: add its doc in this folder (an

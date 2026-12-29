@@ -16,6 +16,8 @@ The bar, waterfall and other charts in `uipack/deck` are made for slides. One ca
 
 ## SeriesChart
 
+The points stand at equal distances, whatever their labels say. With gaps in your dates, add the empty ones.
+
 A line chart with a readout. The reader points at it, or focuses it and uses the arrow keys, and sees every
 series' value at that point. It is a client component that also renders on the server.
 

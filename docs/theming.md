@@ -110,6 +110,9 @@ light.
 They are equal, and they nest: a dark band inside a light page is `<section class="dark">`. Use the one
 your app already has.
 
+An app that offers day, night and "same as the phone" writes `light`, `dark` or `system` to `data-ui-theme` alone.
+`data-theme` has no word for the third.
+
 `themeScript()` and `ThemeToggle` from `uipack/ui` set both `data-theme` and `.dark`/`.light` on `<html>`, before
 the first paint and when the reader chooses. The [quickstart](agents/quickstart.md#3-dark-mode) shows both in Next.js
 and Vite. Until the reader chooses, the page follows their system, keeping both attributes in step on OS changes too. `useTheme()` gives the theme to code that needs it, such as a

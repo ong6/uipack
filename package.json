@@ -1,6 +1,6 @@
 {
   "name": "uipack",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "A React design system: page parts, engineering diagrams, charts, article blocks, a docs layout, ink 3D objects and slides, restyled from five CSS variables.",
   "type": "module",
   "types": "./dist/types/index.d.ts",
@@ -59,7 +59,13 @@
       "react-server": "./dist/server/play.js",
       "default": "./dist/play/index.js"
     },
+    "./mobile": {
+      "types": "./dist/types/mobile/index.d.ts",
+      "react-server": "./dist/server/mobile.js",
+      "default": "./dist/mobile/index.js"
+    },
     "./styles.css": "./dist/styles.css",
+    "./tokens.css": "./dist/tokens.css",
     "./brand.css": "./dist/brand.css",
     "./base.css": "./dist/base.css",
     "./ui.css": "./dist/ui.css",
@@ -74,6 +80,7 @@
     "./presentations.css": "./dist/presentations.css",
     "./deck.css": "./dist/deck.css",
     "./play.css": "./dist/play.css",
+    "./mobile.css": "./dist/mobile.css",
     "./fonts/*": "./dist/fonts/*",
     "./parts/*": "./dist/parts/*",
     "./templates/*": "./templates/*",

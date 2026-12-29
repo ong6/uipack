@@ -1,0 +1,758 @@
+/* uipack/mobile.css: the parts of a phone app (docs/mobile.md). Use it with uipack/base.css, which draws
+   the buttons, fields and switches inside them.
+
+   Everything is inside .uipack-mobile, which <MobileApp> puts on the app's root. An app sets the
+   properties below on that class; colours, faces and corners come from the roles. Sizes are for a finger:
+   48px, and 56px where the thumb rests. Written for Android WebView 119 and Safari 17, and newer. */
+
+.uipack-mobile {
+  /* ---- An app may set these ---- */
+  --uipack-gutter: 20px;
+  --uipack-bar-height: 56px;
+  --uipack-mobile-width: 640px;
+  /* The action bar at the bottom. */
+  --uipack-dock-ground: var(--ui-paper);
+  --uipack-dock-ink: var(--ui-ink);
+  --uipack-dock-line: var(--ui-line-solid);
+  /* A chosen option. Ink, so that the accent stays with the main action. */
+  --uipack-chosen: var(--ui-ink);
+  --uipack-on-chosen: var(--ui-paper);
+
+  /* On a wide screen the bars at the bottom go on to its edges. 0px keeps them as wide as the app. */
+  --uipack-bleed: 100vmax;
+
+  /* ---- An app reads these ---- */
+  /* A native shell that writes its own insets (Capacitor's insetsHandling: "css") goes first. */
+  --uipack-inset-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --uipack-inset-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --uipack-inset-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+  --uipack-inset-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
+  /* Text at 200% doubles the text. A headline that is large already grows to 1.35 times at most:
+     font-size: calc(var(--ui-text-6) * var(--uipack-display-scale)). */
+  --uipack-display-scale: min(1, calc(1.35 / var(--uipack-text-scale, 1)));
+  /* An icon beside words that grew: width: calc(24px * var(--uipack-icon-scale)). */
+  --uipack-icon-scale: min(1.4, var(--uipack-text-scale, 1));
+
+  --uipack-control-height: 48px;
+  display: flex;
+  flex-direction: column;
+  max-width: var(--uipack-mobile-width);
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding-inline: var(--uipack-inset-left) var(--uipack-inset-right);
+  background: var(--ui-paper);
+  color: var(--ui-ink);
+  font: 400 var(--ui-text-3) / 1.4 var(--ui-font-text);
+  -webkit-tap-highlight-color: transparent;
+}
+.uipack-mobile,
+.uipack-mobile *,
+.uipack-mobile *::before,
+.uipack-mobile *::after {
+  box-sizing: border-box;
+}
+html:has(.uipack-mobile) {
+  overscroll-behavior-y: none;
+}
+html:has(.uipack-bottomsheet[open]) {
+  overflow: hidden;
+}
+.uipack-mobile button,
+.uipack-mobile a,
+.uipack-mobile label,
+.uipack-mobile select {
+  touch-action: manipulation;
+}
+.uipack-mobile-icon {
+  display: block;
+  flex: none;
+  width: calc(24px * var(--uipack-icon-scale));
+  height: calc(24px * var(--uipack-icon-scale));
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ==================== Page ==================== */
+.uipack-mobile-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  padding: 0 var(--uipack-gutter);
+}
+.uipack-mobile-page:focus {
+  outline: none;
+}
+/* What takes the focus stops between the bars, not under them. */
+.uipack-mobile-page :where(a, button, input, select, textarea, summary, [tabindex]) {
+  scroll-margin-block: calc(var(--uipack-bar-height) * var(--uipack-icon-scale) + var(--uipack-inset-top) + 8px)
+    calc(var(--uipack-foot, 0px) + 8px);
+}
+/* Room under the last thing on a page that ends without a bar. */
+.uipack-mobile-page:not(:has(> .uipack-dock:last-child, .uipack-dock))::after {
+  content: "";
+  flex: none;
+  height: calc(var(--ui-space-6) + var(--uipack-inset-bottom));
+}
+.uipack-mobile:has(> .uipack-tabbar) > .uipack-mobile-page::after {
+  height: var(--ui-space-5);
+}
+
+/* ==================== Bars ==================== */
+.uipack-appbar {
+  position: sticky;
+  z-index: var(--ui-z-sticky);
+  top: 0;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: calc(var(--uipack-bar-height) + var(--uipack-inset-top));
+  margin: 0;
+  padding: var(--uipack-inset-top) 4px 0;
+  background: var(--ui-paper);
+}
+.uipack-appbar h1 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  /* A long title takes a second line, and only then ends in an ellipsis. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  margin-block: 4px;
+  padding: 0 calc(var(--uipack-gutter) - 4px);
+  overflow: hidden;
+  font-size: calc(var(--ui-text-4) * var(--uipack-display-scale));
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.uipack-appbar h1:focus {
+  outline: none;
+}
+.uipack-appbar button + h1 {
+  padding-inline-start: 4px;
+}
+.uipack-appbar button,
+.uipack-bottomsheet__body > header button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+}
+.uipack-appbar button:active,
+.uipack-bottomsheet__body > header button:active {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.uipack-dock {
+  position: sticky;
+  z-index: var(--ui-z-raised);
+  bottom: 0;
+  display: grid;
+  gap: var(--ui-space-2);
+  margin: auto calc(-1 * var(--uipack-gutter)) 0;
+  padding: var(--ui-space-3) var(--uipack-gutter) calc(var(--ui-space-4) + var(--uipack-inset-bottom));
+  border-top: 1px solid var(--uipack-dock-line);
+  background: var(--uipack-dock-ground);
+  box-shadow: 0 0 0 var(--uipack-bleed) var(--uipack-dock-ground);
+  clip-path: inset(0 calc(-1 * var(--uipack-bleed)));
+  color: var(--uipack-dock-ink);
+}
+.uipack-dock > p {
+  margin: 0;
+}
+.uipack-dock .uipack-btn {
+  width: 100%;
+  min-height: 56px;
+}
+.uipack-dock[data-row] {
+  display: flex;
+  flex-wrap: wrap;
+}
+/* The main one last, nearest the right thumb. Side by side while both fit. */
+.uipack-dock[data-row] > .uipack-btn {
+  flex: 1 1 0;
+  width: auto;
+  min-width: fit-content;
+}
+.uipack-dock[data-row] > p {
+  flex: 0 0 100%;
+}
+
+/* A phone on its side is about 360px high: the bars give some of theirs to the page. */
+@media (max-height: 480px) {
+  .uipack-mobile {
+    --uipack-bar-height: 48px;
+  }
+  .uipack-dock {
+    padding-block: 6px calc(6px + var(--uipack-inset-bottom));
+  }
+  .uipack-dock .uipack-btn {
+    min-height: 48px;
+  }
+}
+
+.uipack-tabbar {
+  position: sticky;
+  z-index: var(--ui-z-sticky);
+  bottom: 0;
+  display: flex;
+  margin: 0;
+  padding-bottom: var(--uipack-inset-bottom);
+  border-top: 1px solid var(--ui-line-solid);
+  background: var(--ui-paper);
+  box-shadow: 0 0 0 var(--uipack-bleed) var(--ui-paper);
+  clip-path: inset(0 calc(-1 * var(--uipack-bleed)));
+}
+.uipack-tabbar a {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 60px;
+  padding: 6px 2px;
+  color: var(--ui-ink-2);
+  font-size: calc(var(--ui-text-1) * min(1, calc(1.5 / var(--uipack-text-scale, 1))));
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+}
+.uipack-tabbar a > svg {
+  box-sizing: content-box;
+  width: 24px;
+  height: 24px;
+  padding: 3px 14px;
+  border-radius: 15px;
+}
+.uipack-tabbar a > span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The place on screen: weight and a ground behind the icon, not colour alone. */
+.uipack-tabbar [aria-current="page"] {
+  color: var(--ui-ink);
+  font-weight: 700;
+}
+.uipack-tabbar [aria-current="page"] > svg {
+  background: var(--ui-surface-2);
+}
+
+/* ==================== Buttons ==================== */
+.uipack-mobile .uipack-btn {
+  font-size: var(--ui-text-3);
+  font-weight: 600;
+}
+.uipack-mobile .uipack-btn--danger:not(:disabled) {
+  border-color: transparent;
+  background: var(--ui-alert);
+  box-shadow: none;
+  color: var(--ui-paper);
+}
+.uipack-mobile .uipack-btn--wide {
+  width: 100%;
+}
+.uipack-mobile .uipack-btn:active:not(:disabled) {
+  filter: brightness(0.92);
+}
+
+/* ==================== Fields ==================== */
+/* A field's name looks like the question above a choice. 16px at least, or iOS zooms in. */
+:where(.uipack-mobile) :where(label:not([class])):has(> :is(input:not([type="checkbox"], [type="radio"]), select, textarea)) {
+  max-width: none;
+  margin: 0;
+  font: 600 var(--ui-text-3) / 1.4 var(--ui-font-text);
+}
+:where(.uipack-mobile) :where(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+  font-size: max(16px, var(--ui-text-3));
+  font-weight: 400;
+}
+
+/* ==================== Answer ==================== */
+.uipack-answer {
+  max-width: none;
+  margin: 0;
+  padding: var(--ui-space-3) 0 var(--ui-space-5);
+  color: var(--ui-ink-2);
+  overflow-wrap: break-word;
+}
+.uipack-answer > strong {
+  display: block;
+  color: var(--ui-ink);
+  /* Large already: with the phone's text at 200% it grows less than the words around it. */
+  font-size: calc(var(--ui-text-6) * var(--uipack-display-scale));
+  font-weight: 700;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.uipack-answer > span {
+  display: block;
+  margin-top: var(--ui-space-2);
+}
+
+/* ==================== List rows ==================== */
+.uipack-list-title {
+  margin: 0;
+  padding: var(--ui-space-5) 0 var(--ui-space-2);
+  color: inherit;
+  font-size: calc(var(--ui-text-4) * var(--uipack-display-scale));
+  font-weight: 700;
+  line-height: 1.3;
+}
+.uipack-list {
+  max-width: none;
+  margin: 0 calc(-1 * var(--uipack-gutter));
+  padding: 0;
+  list-style: none;
+}
+.uipack-list > li {
+  margin: 0;
+  border-top: 1px solid var(--ui-line-solid);
+}
+.uipack-list > li:last-child {
+  border-bottom: 1px solid var(--ui-line-solid);
+}
+.uipack-list + .uipack-list > li:first-child {
+  border-top: 0;
+}
+.uipack-row {
+  display: flex;
+  /* A value that has no room beside its words goes under them, at the start, so the sign stands beside both. */
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
+  width: 100%;
+  min-height: 60px;
+  margin: 0;
+  padding: var(--ui-space-2) var(--uipack-gutter);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+}
+.uipack-row[data-sign] {
+  position: relative;
+  padding-inline-end: calc(var(--uipack-gutter) + 22px * var(--uipack-icon-scale));
+}
+:is(a, button, label).uipack-row {
+  cursor: pointer;
+  transition: background-color 80ms;
+}
+:is(a, button).uipack-row:active,
+label.uipack-row:active {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+:is(a, button).uipack-row:focus-visible {
+  outline-offset: -3px;
+}
+.uipack-row:disabled {
+  color: var(--ui-ink-disabled);
+  cursor: default;
+}
+.uipack-row__text {
+  /* At least its longest word, so that the value moves down first. A word longer than the screen still breaks. */
+  flex: 1 1 min-content;
+  min-width: 0;
+}
+.uipack-row__title {
+  display: block;
+  font-weight: 600;
+  overflow-wrap: break-word;
+}
+.uipack-row__text small {
+  display: block;
+  color: var(--ui-ink-2);
+  font-size: var(--ui-text-2);
+  font-weight: 400;
+}
+.uipack-row:disabled small {
+  color: inherit;
+}
+.uipack-row__value {
+  max-width: 100%;
+  text-align: end;
+}
+.uipack-row[data-danger] .uipack-row__title {
+  color: var(--ui-alert);
+}
+/* One sign for each thing a row does: a chevron opens, two carets choose, and no sign acts here or is only text. */
+.uipack-row[data-sign="open"]::after {
+  content: "";
+  position: absolute;
+  /* The signs grow with the words, as icons do. */
+  --uipack-sign: calc(9px * var(--uipack-icon-scale));
+  top: calc(50% - var(--uipack-sign) / 2 - 0.5px);
+  inset-inline-end: calc(var(--uipack-gutter) + 3px);
+  width: var(--uipack-sign);
+  height: var(--uipack-sign);
+  border: solid var(--ui-ink-2);
+  border-width: 2.2px 2.2px 0 0;
+  transform: rotate(45deg);
+}
+.uipack-row[data-sign="pick"]::before,
+.uipack-row[data-sign="pick"]::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: calc(var(--uipack-gutter) + 2px);
+  border: calc(5px * var(--uipack-icon-scale)) solid transparent;
+  pointer-events: none;
+}
+.uipack-row[data-sign="pick"]::before {
+  bottom: calc(50% + 2px);
+  border-bottom-color: var(--ui-ink-2);
+}
+.uipack-row[data-sign="pick"]::after {
+  top: calc(50% + 2px);
+  border-top-color: var(--ui-ink-2);
+}
+.uipack-row select {
+  -webkit-appearance: none;
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.uipack-row:has(select:focus-visible) {
+  outline: 3px solid var(--ui-accent-stroke);
+  outline-offset: -3px;
+}
+.uipack-row input[role="switch"],
+.uipack-mobile-switch input[role="switch"] {
+  zoom: 1.35;
+  flex: none;
+  margin-inline-start: auto;
+}
+.uipack-step {
+  display: flex;
+  align-items: center;
+  margin-inline: auto -12px;
+}
+.uipack-step button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+}
+.uipack-step button:active {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.uipack-step button[aria-disabled="true"] {
+  color: var(--ui-ink-disabled);
+}
+.uipack-step output {
+  min-width: 32px;
+  font-size: calc(var(--ui-text-4) * var(--uipack-display-scale));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* ==================== Choice ==================== */
+.uipack-choice {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.uipack-choice > legend {
+  width: 100%;
+  margin: 0 0 var(--ui-space-2);
+  padding: 0;
+  color: inherit;
+  font: 600 var(--ui-text-3) / 1.4 var(--ui-font-text);
+}
+.uipack-choice > legend[data-hidden] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.uipack-choice > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+.uipack-choice > div > label {
+  position: relative;
+  display: grid;
+  /* Equal parts, never narrower than the words: what does not fit takes a row of its own. */
+  flex: 1 1 0;
+  place-items: center;
+  min-width: fit-content;
+  min-height: 48px;
+  margin: 0;
+  padding: 6px var(--ui-space-3);
+  border: 1.5px solid var(--ui-ink-3);
+  border-radius: var(--ui-radius-sm);
+  color: inherit;
+  font: 600 var(--ui-text-3) / 1.25 var(--ui-font-text);
+  text-align: center;
+  cursor: pointer;
+}
+.uipack-choice input {
+  -webkit-appearance: none;
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  opacity: 0;
+  cursor: pointer;
+}
+.uipack-choice label:has(:checked) {
+  border-color: var(--uipack-chosen);
+  background: var(--uipack-chosen);
+  color: var(--uipack-on-chosen);
+}
+.uipack-choice label:has(:focus-visible) {
+  outline: 3px solid var(--ui-accent-stroke);
+  outline-offset: 2px;
+}
+.uipack-choice label:active {
+  transform: var(--ui-press);
+}
+
+/* ==================== Sheet ==================== */
+.uipack-bottomsheet {
+  --uipack-keyboard: 0px;
+  width: 100%;
+  max-width: var(--uipack-mobile-width);
+  max-height: calc(100dvh - var(--uipack-inset-top) - 24px - var(--uipack-keyboard));
+  margin: auto auto var(--uipack-keyboard);
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  /* A field that is scrolled to stops below the header, which stays. */
+  scroll-padding-top: calc(72px * var(--uipack-icon-scale));
+  border: 0;
+  border-radius: 20px 20px 0 0;
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-3);
+  color: var(--ui-ink);
+}
+.uipack-bottomsheet::backdrop {
+  /* A backdrop inherits no variable before Chrome 122 and Safari 17.4, so it names a colour of its own. */
+  background: color-mix(in srgb, var(--ui-band-fill, black) 56%, transparent);
+}
+.uipack-bottomsheet__body {
+  padding: 0 var(--uipack-gutter) calc(var(--ui-space-5) + var(--uipack-inset-bottom));
+}
+.uipack-bottomsheet__body > header {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 calc(-1 * var(--uipack-gutter)) var(--ui-space-2);
+  padding: var(--ui-space-4) 8px 0 var(--uipack-gutter);
+  border: 0;
+  background: var(--ui-surface);
+  touch-action: none;
+}
+.uipack-bottomsheet__body > header::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: calc(50% - 16px);
+  width: 32px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ui-ink-3);
+}
+.uipack-bottomsheet__body > header h2 {
+  min-width: 0;
+  margin: 0;
+  font-size: calc(var(--ui-text-4) * var(--uipack-display-scale));
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.uipack-bottomsheet__body > header h2:focus {
+  outline: none;
+}
+.uipack-bottomsheet .uipack-list:last-of-type > li:last-child {
+  border-bottom: 0;
+}
+/* While the question is asked nothing behind it answers. */
+.uipack-bottomsheet__body > [inert] {
+  opacity: 0.35;
+}
+.uipack-bottomsheet__ask {
+  position: sticky;
+  z-index: 3;
+  bottom: 0;
+  margin: var(--ui-space-4) calc(-1 * var(--uipack-gutter)) 0;
+  padding: var(--ui-space-4) var(--uipack-gutter);
+  border-top: 1px solid var(--ui-line-solid);
+  background: var(--ui-surface);
+}
+.uipack-bottomsheet__ask p {
+  margin: 0 0 var(--ui-space-3);
+  font-weight: 600;
+}
+.uipack-bottomsheet__ask > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+.uipack-bottomsheet__ask .uipack-btn {
+  flex: 1 1 0;
+  min-width: fit-content;
+}
+
+/* ==================== Message ==================== */
+/* The region is empty and out of the way until there is something to say. */
+.uipack-toast {
+  position: fixed;
+  z-index: var(--ui-z-overlay);
+  inset: auto 16px calc(var(--uipack-foot, var(--uipack-inset-bottom)) + 12px);
+  max-width: calc(var(--uipack-mobile-width) - 32px);
+  margin-inline: auto;
+  pointer-events: none;
+}
+.uipack-bottomsheet .uipack-toast {
+  position: sticky;
+  inset: auto 0 12px;
+  max-width: none;
+}
+.uipack-toast__box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+  min-height: 52px;
+  padding: 4px 8px 4px 18px;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-ink);
+  box-shadow: var(--ui-shadow-3);
+  color: var(--ui-paper);
+  pointer-events: auto;
+}
+.uipack-bottomsheet .uipack-toast__box {
+  margin-top: var(--ui-space-4);
+}
+.uipack-toast__box > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.uipack-toast__box button {
+  flex: none;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 var(--ui-space-3);
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: 700 var(--ui-text-3) / 1.2 var(--ui-font-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.uipack-toast__box button:focus-visible {
+  outline-color: currentColor;
+}
+
+/* ==================== Motion ==================== */
+/* A page comes from the side it lies on: put data-move on the page and give it a new key.
+   "in" goes deeper, "back" returns, "swap" changes places on one level. */
+@media (prefers-reduced-motion: no-preference) {
+  .uipack-mobile-page[data-move="in"] {
+    --uipack-from: 16px;
+    animation: uipack-page 0.2s var(--ui-ease-settle);
+  }
+  .uipack-mobile-page[data-move="back"] {
+    --uipack-from: -16px;
+    animation: uipack-page 0.2s var(--ui-ease-settle);
+  }
+  .uipack-mobile-page[data-move="swap"] {
+    --uipack-from: 0px;
+    animation: uipack-page 0.12s linear;
+  }
+  .uipack-bottomsheet[open] {
+    animation: uipack-bottomsheet 0.22s var(--ui-ease-settle);
+  }
+  .uipack-toast__box {
+    animation: uipack-toast 0.16s var(--ui-ease-settle);
+  }
+}
+@keyframes uipack-page {
+  from {
+    opacity: 0;
+    translate: var(--uipack-from) 0;
+  }
+}
+@keyframes uipack-bottomsheet {
+  from {
+    transform: translateY(40%);
+  }
+}
+@keyframes uipack-toast {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .uipack-row,
+  .uipack-choice label {
+    transition: none;
+  }
+  .uipack-choice label:active,
+  .uipack-mobile .uipack-btn:active {
+    transform: none;
+  }
+}
+@media (forced-colors: active) {
+  .uipack-choice label:has(:checked) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

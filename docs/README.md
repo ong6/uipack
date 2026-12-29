@@ -21,6 +21,7 @@ app page or an article. Everything else here is reference.
 | Entry | Holds | Read |
 | --- | --- | --- |
 | `uipack/ui` | Header, sections, stat tiles, code, command menu, theme, footer parts; and the plain HTML classes | [Page parts](ui.md) |
+| `uipack/mobile` | Phone apps made of web screens: bars, rows, choices, sheets, messages | [Mobile parts](mobile.md), [the guide](system/mobile.md) |
 | `uipack`, `uipack/presets`, `uipack/static` | Diagrams, ready-made diagrams, static SVG | [Diagrams](diagrams.md), [figure parts](figure-api.md), [icons and marks](icons-and-marks.md) |
 | `uipack/charts` | Time series, sparklines, spans, layers | [Charts](charts.md) |
 | `uipack/play` | Figures that play once | [Playing figures](play.md) |
@@ -32,7 +33,7 @@ app page or an article. Everything else here is reference.
 
 ## Rules and specs
 
-- [The system](system/README.md): the [style contract](system/style.md), [layout](system/layout/README.md), [writing](system/writing/README.md), [do and don't](system/do-and-dont.md)
+- [The system](system/README.md): the [style contract](system/style.md), [layout](system/layout/README.md), [mobile](system/mobile.md), [writing](system/writing/README.md), [do and don't](system/do-and-dont.md)
 - [Site specs](specs/README.md), the [template](specs/TEMPLATE.md) and the [registry](specs/registry.md)
 - [Web principles](web-principles.md), [interaction](interaction.md), [discoverability](web-discoverability.md)
 

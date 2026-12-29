@@ -5,6 +5,22 @@ agents that build them. The format follows [Keep a Changelog](https://keepachang
 A removed or renamed export, entry, prop, role or class name makes a major version, an addition a
 minor one, and a fix a patch. A version's tag, such as `v3.0.0`, never moves.
 
+## [3.1.0] - 2026-12-29
+
+UiPack now covers phone apps made of web screens. Nothing existing was renamed or removed.
+
+### Added
+
+- The [mobile style guide](docs/system/mobile.md): the frame, the phone's bars, Back, sheets, text at 200%, touch, sun and night, states, motion and a check to run before you finish.
+- `uipack/mobile` and `uipack/mobile.css` ([mobile parts](docs/mobile.md)): `MobileApp`, `AppBar`, `ActionDock`, `TabBar`, `List`, `Row`, `PickRow`, `SwitchRow`, `StepRow`, `Answer`, `Choice`, `BottomSheet`, `usePages`, `showToast`, `hideToast` and `closeSheet`.
+- `uipack/templates/phone.tsx`, its [recipe](docs/recipes/phone-app.md), and the `one-hand-app` [layout](docs/system/layout/phone-app.md) for the new `app` page type.
+- `uipack/tokens.css`: the variables without the fonts, for an app that packs its own.
+
+### Fixed
+
+- The scrim behind a dialog and the command menu was transparent before Chrome 122 and Safari 17.4, where `::backdrop` inherits no variables.
+- A checkbox with `role="switch"` in `uipack/base.css` drew its knob in the middle of the track in both states.
+
 ## [3.0.0] - 2026-12-24
 
 Three stylesheets and five settings now give any app its own look, in light and dark, and the package

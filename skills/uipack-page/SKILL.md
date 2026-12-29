@@ -2,8 +2,8 @@
 name: uipack-page
 description: >-
   Build or restyle a page or deck with UiPack from its recipe: a landing or product page, a
-  documentation or article page, a slide deck or talk, a dashboard, or a 3D hero or motion
-  explainer on one of them. Use for "landing page", "make slides", "docs page", "dashboard", "in
+  documentation or article page, a slide deck or talk, a dashboard, a phone app in web screens, or a 3D hero or motion
+  explainer on one of them. Use for "landing page", "make slides", "docs page", "dashboard", "mobile app", "in
   our style", "on brand", "swap the style", or any page in a repo that installs uipack. Not for a
   figure alone (uipack-diagram), words alone (uipack-copy), a new site's look (uipack-spec), or
   grading a finished page (uipack-review).
@@ -35,6 +35,7 @@ report. Don't stop to ask, and don't put `TODO` in code. When a fact is missing,
 | --- | --- | --- |
 | Deck or talk | [Deck recipe](../../docs/recipes/deck-slide.md), then [deck storytelling](../../docs/deck-storytelling.md); dense readouts: [consulting slides](../../docs/deck-consulting.md) | `starterDeck(template)` from `uipack/deck` |
 | A set of docs pages | [Documentation recipe](../../docs/recipes/documentation.md), [docs layout](../../docs/docs-layout.md) | `DocsLayout`, `DocsMarkdown` |
+| A phone app | [Phone app recipe](../../docs/recipes/phone-app.md), [mobile style guide](../../docs/system/mobile.md), [mobile parts](../../docs/mobile.md) | `templates/phone.tsx`, `uipack/mobile` |
 | A 3D object | [3D objects](../../docs/objects.md) | `ObjectScene`, loaded lazily |
 | A figure that plays | [Playing figures](../../docs/play.md) | `uipack/play` |
 

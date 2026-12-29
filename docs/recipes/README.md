@@ -8,6 +8,7 @@ when you want the reasoning.
 | --- | --- | --- |
 | Landing, product, launch | [landing.md](landing.md) | `templates/landing.tsx` |
 | Dashboard, app page | [dashboard.md](dashboard.md) | `templates/dashboard.tsx` |
+| Phone app, in a native shell or on the home screen | [phone-app.md](phone-app.md) | `templates/phone.tsx` |
 | Documentation, article | [documentation.md](documentation.md) | `templates/article.tsx`, or `DocsLayout` |
 | Deck | [deck-slide.md](deck-slide.md) | `starterDeck(template)` from `uipack/deck` |
 

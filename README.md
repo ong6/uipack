@@ -5,7 +5,7 @@ UiPack (`uipack`) is the React design system behind [junxiong.dev](https://junxi
 ## Install
 
 ```sh
-npm install --allow-remote=root https://github.com/ong6/uipack/archive/refs/tags/v3.0.0.tar.gz
+npm install --allow-remote=root https://github.com/ong6/uipack/archive/refs/tags/v3.1.0.tar.gz
 ```
 
 npm 12 refuses packages from a URL without that flag; older versions ignore it. Put `allow-remote=root` in the project's `.npmrc` too, so a later `npm install` or `npm ci` works. To update, install the URL of a newer tag. The package called `uipack` on the npm registry is somebody else's.
@@ -112,12 +112,13 @@ In a shadcn/ui app, replace `uipack/tailwind.css` with one of these two:
 | `uipack/charts` | `charts.css` | `SeriesChart`, `TrendSparkline`, `SpanChart`, `LayerStack` | [Charts](docs/charts.md) |
 | `uipack/article` | `article.css` | `Callout`, `NoteCard`, `NoteCluster`, `TermList`, `LayerHead`, `ChangeNote`, `LinkList`, `Sorter`, `StepSlider` | [Article parts](docs/article.md) |
 | `uipack/docs` | `docs.css` | `DocsLayout`, `DocsMarkdown`, `extractDocsHeadings` and a search index | [Docs layout](docs/docs-layout.md) |
+| `uipack/mobile` | `mobile.css` | A phone app made of web screens: `MobileApp`, `AppBar`, `ActionDock`, `TabBar`, `Row`, `Choice`, `BottomSheet`, `showToast` | [Mobile parts](docs/mobile.md), [the guide](docs/system/mobile.md) |
 | `uipack/play` | `play.css` | Parts for a figure that plays once: `usePlayback`, `PlayButton`, `Ticker`, `useFlip`, `useGlide`, `useSwapFade` | [Playing figures](docs/play.md) |
 | `uipack/objects` | `objects.css` | `ObjectScene`, `ObjectGallery` | [3D objects](docs/objects.md) |
 | `uipack/presentations` | `presentations.css` | `SlideStarter`, `SpeakerGuide`, `renderSlideSvg` | [Slide starters](docs/presentations.md) |
 | `uipack/deck` | `deck.css` | `DeckPlayer`, slide layouts, slide charts such as `BarChart` and `Waterfall`, and `lintDeck` | [Deck player](docs/deck.md), [consulting slides](docs/deck-consulting.md) |
 
-Three more files belong to no entry: `uipack/styles.css` (the variables and fonts alone), `uipack/fonts/*`, and `uipack/templates/*`, full pages to copy: `landing`, `dashboard` and `article`, each a `.tsx` with its `.css`.
+Four more files belong to no entry: `uipack/styles.css` (the variables and fonts alone), `uipack/tokens.css` (the variables without the fonts), `uipack/fonts/*`, and `uipack/templates/*`, full pages to copy: `landing`, `dashboard`, `article` and `phone`, each a `.tsx` with its `.css`.
 
 ## More
 

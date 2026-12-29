@@ -1,0 +1,10 @@
+/* The styles phone.tsx adds to uipack/mobile.css. Colours, faces and corners come from the roles. */
+
+.sprig-form {
+  display: grid;
+  gap: var(--ui-space-4);
+  margin: 0;
+}
+.sprig-apart {
+  margin-top: var(--ui-space-5);
+}

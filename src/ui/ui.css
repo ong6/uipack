@@ -1089,7 +1089,7 @@ nav + .uipack-titleblock__note {
   font: 400 var(--ui-text-2) / 1.4 var(--ui-font-text);
 }
 .uipack-command::backdrop {
-  background: color-mix(in srgb, var(--ui-band-fill) 52%, transparent);
+  background: color-mix(in srgb, var(--ui-band-fill, black) 52%, transparent);
 }
 .uipack-command [cmdk-root] {
   display: flex;
