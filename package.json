@@ -1,6 +1,6 @@
 {
   "name": "uipack",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "description": "A React design system: page parts, engineering diagrams, charts, article blocks, a docs layout, ink 3D objects and slides, restyled from five CSS variables.",
   "type": "module",
   "types": "./dist/types/index.d.ts",

@@ -1,10 +1,12 @@
 "use client";
 // Where the reader is in the app: the address after the "#", how they got there and how far down each page was.
 import { useEffect, useRef, useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
 import { useIsoLayoutEffect } from "../env";
-import { hideToast } from "./shell";
+import { closeSheet, hideToast } from "./shell";
 
-export type PageMove = "in" | "back" | "swap";
+/** "carry": a picture takes the reader over, and nothing else moves. */
+export type PageMove = "in" | "back" | "swap" | "carry";
 interface Place {
   at: string;
   move?: PageMove;
@@ -16,7 +18,9 @@ const START: Place = { at: "", top: 0 };
 let place: Place | null = null;
 let trail: { at: string; top: number }[] = [];
 /** What the next change of address means. Without it, it is a link, or the phone's Back. */
-let plan: { replace?: boolean; to?: number } = {};
+let plan: { replace?: boolean; to?: number; own?: boolean } = {};
+/** The next change of address only takes back a Back that closed a sheet. */
+let undone = false;
 let tabs: readonly string[] = [];
 /** What waits until the page has gone. */
 let after: (() => void) | undefined;
@@ -53,18 +57,84 @@ const plain = (at: string) => {
 const read = () => plain(location.hash.replace(/^#?\/?/, ""));
 const begin = () => {
   const at = read();
-  trail = [{ at, top: 0 }];
+  // After a reload the browser still has the pages behind this one, so the way back is read from its own entry.
+  const kept: unknown = history.state?.uipackTrail;
+  trail = Array.isArray(kept) && kept.at(-1)?.at === at ? kept : [{ at, top: 0 }];
   place = { at, top: 0 };
 };
+const keep = () => history.replaceState({ ...history.state, uipackTrail: trail }, "");
 const now = () => {
   if (!place) begin();
   return place!;
 };
+/** The picture of the page at this address, if it is on screen: in its row, or large on the page itself. */
+const picture = (address: string) =>
+  [...document.querySelectorAll<HTMLElement>("[data-carry]")].find((el) => {
+    const box = el.getBoundingClientRect();
+    return el.dataset.carry === address && box.bottom > 0 && box.top < innerHeight;
+  });
+const CARRY = "uipack-carry";
+let moving: ViewTransition | undefined;
+/**
+ * While a picture moves the browser gives every tap to the root element. A tap ends the movement, and goes to what is
+ * under it on the new page: whoever is quick is not made to wait.
+ */
+function early() {
+  const run = moving;
+  run?.skipTransition();
+  document.addEventListener(
+    "click",
+    (e) => {
+      if (e.target !== document.documentElement) return;
+      void run?.updateCallbackDone.then(() => {
+        const under = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>("a, button");
+        under?.focus({ preventScroll: true });
+        under?.click();
+      });
+    },
+    { once: true, capture: true },
+  );
+}
+/** Draws the new page while the browser moves the picture from where it is to where it will be. */
+function carry(el: HTMLElement, address: string, way: "in" | "back", draw: () => void) {
+  const root = document.documentElement;
+  root.dataset.uipackCarry = way;
+  el.style.setProperty("view-transition-name", CARRY);
+  let next: HTMLElement | undefined;
+  const run = document.startViewTransition(() => {
+    flushSync(draw);
+    el.style.removeProperty("view-transition-name");
+    next = picture(address);
+    next?.style.setProperty("view-transition-name", CARRY);
+  });
+  // A second step cuts the first one short. That is no error.
+  run.ready.catch(() => {});
+  moving = run;
+  document.addEventListener("pointerdown", early, { capture: true });
+  void run.finished.finally(() => {
+    next?.style.removeProperty("view-transition-name");
+    if (moving !== run) return;
+    delete root.dataset.uipackCarry;
+    document.removeEventListener("pointerdown", early, { capture: true });
+  });
+}
+
 function changed() {
   const at = read();
   const from = trail.at(-1)!;
-  const { replace, to } = plan;
+  const { replace, to, own } = plan;
   plan = {};
+  if (undone) {
+    undone = false;
+    return;
+  }
+  // Back closes a sheet before it leaves a page, and a sheet with something unsaved asks. The browser has gone back
+  // already, so it is sent forward again.
+  if (!own && !replace && to === undefined && trail.at(-2)?.at === at && closeSheet()) {
+    undone = true;
+    history.forward();
+    return;
+  }
   // The old page is still on screen here.
   from.top = scrollY;
   let move: PageMove = tabs.includes(from.at) && tabs.includes(at) ? "swap" : "in";
@@ -78,13 +148,25 @@ function changed() {
     trail.pop();
     if (move === "in") move = "back";
   } else trail.push({ at, top: 0 });
+  keep();
   // A message about the page behind would cover the new one. Going back keeps it, for its Undo.
   if (move === "in") hideToast();
-  place = { at, move, top: trail.at(-1)!.top };
-  listeners.forEach((f) => f());
   const then = after;
   after = undefined;
-  then?.();
+  // The picture belongs to the deeper of the two pages.
+  const deep = move === "in" ? at : move === "back" ? from.at : undefined;
+  const el =
+    deep !== undefined &&
+    "startViewTransition" in document &&
+    !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+    picture(deep);
+  place = { at, move: el ? "carry" : move, top: trail.at(-1)!.top };
+  const draw = () => {
+    listeners.forEach((f) => f());
+    then?.();
+  };
+  if (el) carry(el, deep, move === "in" ? "in" : "back", draw);
+  else draw();
 }
 function subscribe(f: () => void) {
   if (!listeners.size) {
@@ -126,16 +208,23 @@ function go(address: string, replace = false) {
  * it: what a page deletes about itself goes there, or the page is drawn once more without it.
  */
 function back(up = "", then?: () => void) {
+  // The second click of a double click, before the first has turned the page.
+  if (plan.own) return;
   // Already there: nothing will change, so nothing is waited for.
   if (trail.length < 2 && read() === up) return then?.();
   after = then;
-  if (trail.length > 1) history.back();
-  else go(up, true);
+  if (trail.length > 1) {
+    plan = { own: true };
+    history.back();
+  } else go(up, true);
 }
 
 /**
  * The page on screen, from the address, so that links (`href="#/plants/basil"`), a restart and Back all work. A page
  * that was scrolled comes back where it was. `tabs` are the addresses of the top-level places, which swap.
+ *
+ * A picture that is in a row and large on the page behind it grows from one into the other: give both
+ * `data-carry="plants/basil"`, the address of that page.
  */
 export function usePages(options: { tabs?: readonly string[] } = {}) {
   const { at, move, top } = useSyncExternalStore(subscribe, now, () => START);

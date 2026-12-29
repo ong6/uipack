@@ -18,6 +18,7 @@ The reader is standing, has one hand free and gives the screen two seconds.
 | --- | --- | --- |
 | One answer on each page, first and largest | About 40 words on the first view, names and numbers aside | It is read in a glance or not at all |
 | One main action, in the bar at the bottom | One filled button per view, 56px high | The thumb rests there. Two filled buttons are a question |
+| The one thing done every day has a button on its row | One button on a row: filled while it is due, outlined before that, pale with a tick once it is done | Three plants are three taps, not three pages. What is left to do stands out by itself |
 | Rare actions behind one menu at the top | Two icons at most in the top bar | The top corners are the hardest place to reach |
 | Cut what explains the interface | No caption about how a screen works | If it needs one, change the screen |
 
@@ -65,13 +66,13 @@ that are almost the same look like a mistake.
  │ Tap a plant for details│    │ 2 to water             │  the answer, 40px
  │ Boston fern            │    │ Boston fern is 2 days… │  why, 16px
  │ Status: overdue (2d)   │    ├────────────────────────┤
- │ [Water] [Edit] [Delete]│    │ Boston fern   2 late › │  one line, one sign
- │ Basil                  │    │ Basil          Today › │
+ │ [Water] [Edit] [Delete]│    │ ▒ Boston fern      (◌) │  a tap waters it, the rest
+ │ Basil                  │    │ ▒ Basil            (◌) │  of the row opens it
  │ [Water] [Edit] [Delete]│    ├────────────────────────┤
  └────────────────────────┘    │ Today  Plants  Settings│
                                └────────────────────────┘
  Six buttons and a caption     The page answers before it is touched.
- before any answer.            What acts on one plant is on its own page.
+ before any answer.            What is done every day is one tap. The rest is on the plant's page.
 ```
 
 ```text
@@ -91,6 +92,8 @@ that are almost the same look like a mistake.
 **A picture is evidence, not decoration.** Use one when it proves the answer: a photo, a map, a chart, a drawing on a frame of
 video. Put it directly under the answer, from edge to edge. Mark the one thing to look at, and at most three more. Name each
 mark in one or two short words beside it. If the page still needs a paragraph, the picture is of the wrong thing.
+
+**In a row a small picture helps to find the thing.** Each has its own shape, readable at 48px. A screen reader skips it.
 
 ```text
  A FORM, WEAK                  A FORM, GOOD
@@ -173,8 +176,9 @@ Check it: no strip of another colour above or below any page, with a sheet open 
   `font-size: calc(var(--ui-text-6) * var(--uipack-display-scale))`.
 - An icon beside words grows with them, up to 1.4 times: `calc(24px * var(--uipack-icon-scale))`.
 
-`MobileApp` measures the setting and writes `--uipack-text-scale`, which the other two come from. In a browser and in
-an iOS shell it stays 1: the iPhone's own text size setting does not reach the app yet, so do not promise it there.
+`MobileApp` measures the setting and writes `--uipack-text-scale`, which the other two come from. On an
+iPhone it reads the setting through the system's own font, which grows with it. That has not been tried on a device, so do
+not promise it there before you have.
 
 ## 7. Touch
 
@@ -182,15 +186,17 @@ an iOS shell it stays 1: the iPhone's own text size setting does not reach the a
 | --- | --- |
 | Anything you tap | 48 by 48px, its picture may be smaller |
 | The main action | 56px high, the full width |
-| A row | 60px high, all of it answers |
+| A row | 60px high, 72px with a picture. All of it answers: its button in its own 48px, the page everywhere else |
 | Between two targets that do different things | 8px |
 
 - **Press shows at once,** within 80ms: a darker ground, or `--ui-press`. There is no hover to announce anything.
-- **A gesture is a shortcut,** never the only way. Whatever a swipe does, a button does too.
+- **A gesture is a shortcut,** never the only way. A slide on a row does what its button does. It acts when the finger lets go past 96px, and going back cancels it. It never deletes.
 - **The sign says what a tap does.** A chevron opens a page or a sheet, two carets choose a value, no sign acts here.
-  The same thing has the same sign on every page.
+  The same thing has the same sign on every page. A row with a button of its own has no chevron.
 - **A button does not vanish or turn off under the finger.** The focus would fall to the top of the page. Change its words, or
   use `aria-disabled` and ignore the tap.
+- **What was done on a row can be undone there** until the reader leaves the page, and the row stays where it was. It needs no message, which would cover the next row.
+- **A quick second tap is the same tap.** For 400ms the button does not take back what it just did.
 - **Undo beats "are you sure?".** Do it, say it, and offer Undo for ten seconds. Ask first only for what cannot come
   back.
 - **What deletes does not look like its neighbour.** One red button per question, the milder choice in the ordinary
@@ -219,6 +225,7 @@ Design these with the page, not after it.
 | Waiting on something else | What for, and that it goes on by itself |
 | Failed | What happened in plain words, what is safe, one button |
 | No connection | What still works. An app that never needs one says nothing |
+| All done | A page of its own, seen every day: the best one of the app, with the next thing on it |
 | Done | A message for five seconds, over the action bar, never over the button |
 | Gone | That it was deleted, and the way home |
 | Uncertain | The value, and one word that says so, once |
@@ -227,7 +234,7 @@ A message shows inside the open sheet when there is one, since nothing behind a 
 
 ## 10. Motion
 
-A page, a sheet and a message each have one short movement, listed above. Nothing else moves by itself. With reduced
+A page, a sheet and a message each have one short movement, listed above. A picture may take the reader from its row to its page. A row follows the finger and springs back. When the last thing is done, the page may answer once, in under half a second. Nothing else moves by itself. With reduced
 motion nothing moves and nothing is missing. Native scrolling stays native.
 
 ## 11. What goes into the app
@@ -237,15 +244,17 @@ motion nothing moves and nothing is missing. Native scrolling stays native.
 - **The build translates the colours.** They are written with `light-dark()`, which came with WebView 123 and Safari 17.5. Vite 8
   and Next.js rewrite it for older ones. Vite 6 and 7 do not: every ground and line is then missing there, and nothing
   warns you. [Set it](../recipes/phone-app.md#older-phones), and look at the app once in an old engine.
+- **Never derive a colour from a `light-dark()` pair** with `oklch(from …)`. It is right in a new browser, and closes the page
+  in Chrome 124 on Android ([what is safe](../theming.md#inputs)).
 - The oldest phone: with that, the parts are written for Android WebView 119 and Safari 17. `brand.css` needs WebView 119 or
   [Safari 18](../theming.md#inputs). WebView updates through the Play Store on most phones, but not on every old one. Decide
   the oldest you accept, and try it.
 
 ## 12. Check before you finish
 
-On an emulator or a phone, not only in a narrow browser window:
+[`phone-check.mjs`](../../skills/uipack-phone/SKILL.md#5-check) measures the second, third, eighth and part of the first, on every page. The rest on an emulator or a phone, not only in a narrow browser window:
 
-- [ ] Each page passes the two-second look, and has one filled button at most.
+- [ ] Each page passes the two-second look, and has one filled button at most, the buttons of rows that are due aside.
 - [ ] 320px wide: nothing is cut or scrolls sideways.
 - [ ] Text at 200%: every word whole, the main action in view or one short scroll away.
 - [ ] Night: every page and every sheet.

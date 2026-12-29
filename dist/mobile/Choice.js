@@ -24,6 +24,18 @@ function Choice({ label, showLabel, value, options, onPick, className }) {
     ] }, v)) })
   ] });
 }
+function PictureChoice({ label, value, options, onPick, showWords, className }) {
+  const name = useId();
+  return /* @__PURE__ */ jsxs("fieldset", { className: classes("uipack-pictures", className), children: [
+    /* @__PURE__ */ jsx("legend", { children: label }),
+    /* @__PURE__ */ jsx("div", { children: options.map(([v, words, picture]) => /* @__PURE__ */ jsxs("label", { children: [
+      /* @__PURE__ */ jsx("input", { type: "radio", name, value: v, checked: v === value, onChange: () => onPick(v) }),
+      /* @__PURE__ */ jsx("span", { "aria-hidden": "true", children: picture }),
+      /* @__PURE__ */ jsx("span", { "data-hidden": !showWords || void 0, children: words })
+    ] }, v)) })
+  ] });
+}
 export {
-  Choice
+  Choice,
+  PictureChoice
 };

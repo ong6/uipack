@@ -12,10 +12,15 @@ export interface MobileAppProps {
      * (Android WebView before 140). `<meta name="theme-color">` is kept in step without it.
      */
     onGround?: (ground: SystemGround) => void;
+    /**
+     * "edges", the default: rows from edge to edge with hairlines, for one long list. "panels": rows in inset panels on a
+     * tinted page, clear bars and round controls, for pages with several groups.
+     */
+    look?: "edges" | "panels";
     className?: string;
 }
 /**
  * The root of a phone app: 48px controls, the safe areas, the reader's text size and the message region.
  * Everything else in `uipack/mobile` goes inside it. It draws no frame of its own.
  */
-export declare function MobileApp({ children, onGround, className }: MobileAppProps): import("react").JSX.Element;
+export declare function MobileApp({ children, onGround, look, className }: MobileAppProps): import("react").JSX.Element;

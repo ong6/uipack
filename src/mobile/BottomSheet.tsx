@@ -3,7 +3,7 @@ import { type PointerEvent, type ReactNode, useEffect, useId, useRef, useState }
 import { useIsoLayoutEffect, useLatest } from "../env";
 import { classes } from "../ui/links";
 import { CloseIcon } from "./icons";
-import { openSheet, useSheets } from "./shell";
+import { giveBack, openSheet, useSheets } from "./shell";
 import { ToastRegion } from "./Toast";
 
 /** Focus lands here once, when the question appears. */
@@ -94,7 +94,10 @@ export function BottomSheet({
     return () => {
       leave();
       d.close();
-      if (back instanceof HTMLElement && back.isConnected) back.focus({ preventScroll: true });
+      // Safari gives a tapped button no focus, so there is nothing to give back there: the title takes it.
+      if (back?.isConnected) giveBack(back);
+      // What opened it can go in the same moment, such as the button on a page that was empty.
+      queueMicrotask(() => document.activeElement === document.body && giveBack(null));
     };
   }, []);
 

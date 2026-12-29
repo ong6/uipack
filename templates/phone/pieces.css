@@ -1,0 +1,135 @@
+/* The look of pieces.tsx. A look sets --sprig-late, the colour of a plant that is late, and may set --sprig-gone, the
+   colour of the days since the last watering. */
+
+/* A dot between the two parts of a note. Where the second one starts a line of its own, its dot is cut off. */
+.sprig-note {
+  display: flex;
+  flex-wrap: wrap;
+  margin-inline-start: -12px;
+  clip-path: inset(0 0 0 12px);
+}
+.sprig-note > span {
+  position: relative;
+  min-width: 0;
+  padding-inline-start: 12px;
+  overflow-wrap: anywhere;
+}
+.sprig-note > span::before {
+  content: "·";
+  /* Seen and not read out. */
+  content: "·" / "";
+  position: absolute;
+  left: 0;
+  width: 12px;
+  text-align: center;
+}
+/* Late is heavier than due today, and in its colour. Not due yet is the plain second line. */
+.sprig-note b {
+  color: var(--sprig-late);
+  font-weight: 700;
+}
+.sprig-note strong {
+  color: var(--ui-ink);
+  font-weight: 500;
+}
+
+/* ==================== From one watering to the next ==================== */
+.sprig-course {
+  margin-inline: 4px;
+}
+.sprig-course p {
+  max-width: none;
+  margin: 0;
+  font-size: var(--ui-text-2);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.sprig-course span {
+  display: block;
+  color: var(--ui-ink-2);
+  font-weight: 400;
+}
+/* Its room is kept when there is nothing between the two ends, so the line stays where it is. */
+.sprig-course > p {
+  position: relative;
+  width: fit-content;
+  min-height: 1.35em;
+  margin-bottom: 4px;
+}
+.sprig-course__line {
+  position: relative;
+  height: 18px;
+  margin: 0 9px 4px;
+}
+.sprig-course__line > * {
+  position: absolute;
+  top: 7px;
+  height: 4px;
+  border-radius: 2px;
+}
+.sprig-course__all {
+  inset-inline: 0;
+  background: color-mix(in srgb, var(--ui-ink) 16%, transparent);
+}
+.sprig-course__gone {
+  left: 0;
+  background: var(--sprig-gone, var(--ui-accent-fill));
+}
+.sprig-course__over {
+  right: 0;
+  background: var(--sprig-late);
+}
+.sprig-course__line > .sprig-course__start {
+  top: 4px;
+  left: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--sprig-gone, var(--ui-accent-fill));
+}
+.sprig-course__line > .sprig-course__due {
+  top: 2px;
+  width: 4px;
+  height: 14px;
+  margin-left: -2px;
+  background: var(--ui-ink);
+}
+.sprig-course__line > .sprig-course__now {
+  top: 0;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  border: 3px solid var(--ui-paper);
+  border-radius: 50%;
+  background: var(--ui-ink);
+}
+.sprig-course__ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.sprig-course__ends > :last-child {
+  text-align: end;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sprig-course__line > * {
+    transition:
+      left 380ms var(--ui-ease-settle),
+      width 380ms var(--ui-ease-settle);
+  }
+}
+
+/* ==================== The form ==================== */
+.sprig-form {
+  display: grid;
+  gap: 20px;
+  margin: 0;
+}
+.sprig-form + .uipack-list {
+  margin-top: 20px;
+}
+.sprig-form .uipack-pictures {
+  /* Nine of them, and always five in a row. */
+  --uipack-picture: 17%;
+}

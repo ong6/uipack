@@ -39,7 +39,7 @@ All of them render on the server. Everything goes inside one `MobileApp`.
 
 | Part | Props | What it does |
 | --- | --- | --- |
-| `MobileApp` | `onGround?`, `className?` | The root: 48px controls, safe areas, the text size, messages. `onGround({ top, bottom })` hears, as `#rrggbb`, which colours meet the phone's bars ([why](system/mobile.md#3-the-phones-bars)). It keeps `<meta name="theme-color">` in step |
+| `MobileApp` | `look?`, `onGround?`, `className?` | The root: 48px controls, safe areas, the text size, messages. `look="panels"` puts lists on round panels on a tinted page ([its properties](#the-panels-look)). `onGround({ top, bottom })` hears, as `#rrggbb`, which colours meet the phone's bars ([why](system/mobile.md#3-the-phones-bars)). It keeps `<meta name="theme-color">` in step |
 | `AppBar` | `title`, `onBack?`, `backLabel?`, `actions?`, `titleRef?` | The top bar, with the page's `h1`. `actions` are `{ label, icon, onClick }`, two at most. Focus `titleRef` when the page changes |
 | `ActionDock` | `children`, `row?` | The bar at the bottom that holds the main action. The last thing in the page. `row` puts two buttons side by side while their words fit |
 | `TabBar` | `items`, `current`, `label?` | Three to five places: `{ id, label, icon, href }`. After the page, not in it |
@@ -52,7 +52,7 @@ const { at, move, titleRef, go, back } = usePages({ tabs: ["", "plants", "settin
 
 The page on screen comes from the address after `#/`, so links, Back and a restart work. `at` is that address, `""` at
 home. `usePages` returns to where a page was scrolled, focuses `titleRef` on a new page, and takes a message away when
-the reader goes on (not when they go back, so Undo stays). Call it once, at the root.
+the reader goes on (not when they go back, so Undo stays). After a reload it still knows the way back. Call it once, at the root.
 
 - `go("plants/basil")` opens a page, and a link with `href="#/plants/basil"` does the same. When that page is already behind this
   one, both go back to it. `go(to, true)` replaces the one on screen.
@@ -64,6 +64,8 @@ the reader goes on (not when they go back, so Undo stays). Call it once, at the 
   of them leads home. Write that array outside the component.
 
 An app with a router of its own keeps it, and does these things there.
+
+**A picture that grows into its page.** Give the small picture in a row and the large one on the page behind it the same `data-carry`, the address of that page: `data-carry="plants/basil"`. It grows from one into the other, and `move` is `"carry"`. Where the browser has no view transitions, or with reduced motion, the page changes as any other.
 
 Classes: `uipack-mobile-page` on the `<main>`. Give it a new `key` for each page and `data-move="in"`, `"back"` or
 `"swap"`, and it moves in once. The parts bring their own arrows and signs; the icons of your actions and tabs you draw, or take from a set:
@@ -80,12 +82,35 @@ the words).
 | `Row` | `value?`, and one of `href`, `onOpen` (a page or a sheet), `onAct` (here and now), or none for plain text; `danger?`, `disabled?` | A chevron for the first two |
 | `PickRow` | `value`, `options` as `[id, words]`, `onChange` | Two carets. Opens the phone's own list |
 | `SwitchRow` | `checked`, `onChange`; or `name` and `defaultChecked` in a form | The switch |
-| `StepRow` | `label`, `value`, `min`, `max`, `step?`, `onChange`; `fewer?`, `more?` name its buttons | Minus, the number, plus |
+| `StepRow` | `label`, `value`, `min`, `max`, `step?`, `onChange`; `fewer?`, `more?` name its buttons | Minus, the number, plus. A button held down goes on counting |
+
+### A row that does something
+
+```tsx
+<TaskRow title="Basil" note="Due today" lead={<Leaf />} href="#/plants/basil" icon={drop} slideText={["Water", "Undo"]}
+  done={basil.done} onDone={(done) => water(basil, done)} doLabel="Water Basil" undoLabel="Undo watering Basil" />
+```
+
+For the one thing done every day. Its round button does it in one tap, a slide to the right does the same, and either takes it back. The rest of the row opens `href` or `onOpen`.
+
+- A slide acts when the finger lets go past 96px, so going back cancels it. A slide that starts within 24px of the screen's edge belongs to the phone.
+- The second tap of a double tap does nothing, nor does a held key.
+- `quiet` is for a thing that is not due: the button is there and does not ask.
+- `doLabel` and `undoLabel` name the thing too. "Water" eight times in a row tells a screen reader nothing.
+- The button is filled while it is due and pale once it is done, so what is left stands out. The colour is `--uipack-do`, with `--uipack-on-do` on it and `--uipack-do-ink` for the tick.
+
+`TaskButton` is the same on the page of one thing, in the dock: `done`, `onDone`, `doText`, `undoText`.
+
+### What a page says
+
+| Part | Props | |
+| --- | --- | --- |
+| `Answer` | `children`, `note?` | What the page has to say, first and largest |
+| `LargeTitle` | `children`, `note?`, `over?` | The same at the top of a page: the `AppBar` shows its title only once this has gone under it. `over` is a smaller line above. `rest` on the `AppBar` is what stands there until then, such as the date |
+| `Facts` | `items` as `[what, it is]` | A few facts that are only read |
 
 A long value goes under the words when both don't fit. A time is a row of your own: `<li><label className="uipack-row">At <input
 type="time" /></label></li>`. A number that can be far from where it starts is a field with `inputMode="numeric"`, not a `StepRow`.
-
-`<Answer note="Boston fern is 2 days late">2 to water</Answer>` is what the page has to say, first and largest.
 
 ## Choice
 
@@ -96,6 +121,10 @@ type="time" /></label></li>`. A number that can be far from where it starts is a
 One of two to four, all in view. The parts are equal and never narrower than their words, so at 200% text they stack
 instead of being cut. They are native radio buttons. `value={null}` chooses nothing. `onPick` also hears a tap on the
 option that is already chosen, so a guess can be confirmed.
+
+`PictureChoice` is one of several pictures, in as many columns as fit (`--uipack-picture` is the least width of one): `label`, `value`, `options` as `[id, words, picture]`, `onPick`. The words are its name for a screen reader, and `showWords` shows them.
+
+Two or three short fields that belong together stand in one panel: `<div className="uipack-fields"><label>Name <input /></label>…</div>`. What is wrong with a field is a `<p>` right after its label. Give it an `id` for `aria-describedby`.
 
 ## Bottom sheet
 
@@ -116,8 +145,8 @@ Render it to open it. `onClose` is called by X, Escape, a tap outside and a pull
 - `closeSheet()` closes the one on top the same way and says whether there was one. Call it for the phone's Back
   ([how](recipes/phone-app.md#back)).
 - What is wrong with a form stands above its button, in words, in an element with `role="alert"`. Then focus the field.
-- It is a modal `<dialog>`. Focus starts at the title, stays inside, and returns to where it was
-  (Safari gives a tapped button no focus, so there it has nowhere to return to). It stays above the
+- It is a modal `<dialog>`. Focus starts at the title, stays inside, and returns to the button that opened it. Safari
+  gives a tapped button no focus, and a button can be gone by then: the page's title takes it. It stays above the
   on-screen keyboard.
 
 `uipack-dialog` is the centred box of a website. Use this one in an app.
@@ -129,6 +158,8 @@ import { hideToast, showToast } from "uipack/mobile";
 
 showToast("Basil watered", { label: "Undo", onClick: undo });
 ```
+
+**What the reader sees happen needs no message.** A row that turns to "Watered" says it itself, and a message over it covers the next button. `announce("Basil watered")` says it to a screen reader and shows nothing.
 
 They work from anywhere, not only in a component. One shows at a time, above the foot, or inside the open sheet. It
 stays five seconds, or ten with an action, and longer while it is touched or focused. `hideToast()` takes it away; `usePages`
@@ -146,6 +177,20 @@ Set on `.uipack-mobile`, for an app's own look:
 | `--uipack-dock-ground`, `-ink`, `-line` | Paper, ink, the line | The action bar, for an app that gives it a colour |
 | `--uipack-bleed` | 100vmax | How far the bars at the bottom go beyond the app on a wide screen. `0px` inside a frame |
 | `--uipack-chosen`, `--uipack-on-chosen` | Ink, paper | A chosen option |
+| `--uipack-do`, `--uipack-on-do` | The accent, the words on it | The button and the slide of a `TaskRow` |
+| `--uipack-do-ink` | The accent as text | The tick of one that is done, and the tint behind it |
+
+### The panels look
+
+With `look="panels"`, also on `.uipack-mobile`. The corners follow `--ui-radius-base`, and at 0 all of it is square.
+
+| Property | Default | |
+| --- | --- | --- |
+| `--uipack-panel`, `--uipack-panel-line` | The raised surface, ink at 12% | A panel, and the lines in it |
+| `--uipack-sunk` | The second surface | A track, and what is only read |
+| `--uipack-raised` | The panel, lighter by night | What is chosen on a track, a plain button |
+| `--uipack-round` | From the radius | A panel's corners |
+| `--uipack-lead`, `-gap`, `-space` | 50px, 11px, 14px | A row's picture, its distance to the panel and to the words |
 
 And read in your own CSS: `--uipack-inset-top`, `-bottom`, `-left`, `-right` (the safe areas), `--uipack-text-scale`
 (the reader's text size, 1 to 2), `--uipack-display-scale` and `--uipack-icon-scale`
@@ -153,5 +198,5 @@ And read in your own CSS: `--uipack-inset-top`, `-bottom`, `-left`, `-right` (th
 
 ## Limits
 
-Android WebView 119 or Safari 17 and newer. Not in it: swipe actions on a row, pull to refresh, a date picker of its own
+Android WebView 119 or Safari 17 and newer. Not in it: a slide to the left or a second action on a row, pull to refresh, a date picker of its own
 (use the phone's: `<input type="date">`), and landscape layouts beyond the same column.

@@ -1,3 +1,4 @@
+import { type ReactNode } from "react";
 export interface ChoiceProps<T extends string> {
     /** The question. On screen with `showLabel`, else for a screen reader. */
     label: string;
@@ -15,3 +16,14 @@ export interface ChoiceProps<T extends string> {
  * Native radio buttons, so arrow keys and a screen reader work as everywhere.
  */
 export declare function Choice<T extends string>({ label, showLabel, value, options, onPick, className }: ChoiceProps<T>): import("react").JSX.Element;
+export interface PictureChoiceProps<T extends string> {
+    label: string;
+    value: T | null;
+    /** Each with its name: under the picture with `showWords`, else for a screen reader. */
+    options: readonly (readonly [T, string, ReactNode])[];
+    onPick: (value: T) => void;
+    showWords?: boolean;
+    className?: string;
+}
+/** One of up to a dozen pictures, in as many columns as fit. Native radio buttons too. */
+export declare function PictureChoice<T extends string>({ label, value, options, onPick, showWords, className }: PictureChoiceProps<T>): import("react").JSX.Element;

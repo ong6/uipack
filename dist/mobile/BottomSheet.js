@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useIsoLayoutEffect, useLatest } from "../env.js";
 import { classes } from "../ui/links.js";
 import { CloseIcon } from "./icons.js";
-import { openSheet, useSheets } from "./shell.js";
+import { giveBack, openSheet, useSheets } from "./shell.js";
 import { ToastRegion } from "./Toast.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 var first = (b) => b?.focus();
@@ -68,7 +68,8 @@ function BottomSheet({
     return () => {
       leave();
       d.close();
-      if (back instanceof HTMLElement && back.isConnected) back.focus({ preventScroll: true });
+      if (back?.isConnected) giveBack(back);
+      queueMicrotask(() => document.activeElement === document.body && giveBack(null));
     };
   }, []);
   useEffect(() => {

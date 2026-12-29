@@ -5,6 +5,36 @@ agents that build them. The format follows [Keep a Changelog](https://keepachang
 A removed or renamed export, entry, prop, role or class name makes a major version, an addition a
 minor one, and a fix a patch. A version's tag, such as `v3.0.0`, never moves.
 
+## [3.2.0] - 2026-12-29
+
+The phone app template is drawn anew, in three looks, and its daily job is one tap or one slide. Nothing existing was renamed or removed.
+
+### Added
+
+- `TaskRow` in `uipack/mobile`: a row with a button for the one thing done every day. A tap or a slide to the right does it, the same again takes it back, and the rest of the row opens its page. `TaskButton` is the same in a dock ([rows](docs/mobile.md#a-row-that-does-something)).
+- `LargeTitle`, `Facts`, `PictureChoice`, the class `uipack-fields`, `rest` on `AppBar` and `iconOn` on the items of `TabBar`.
+- `<MobileApp look="panels">`: lists on round panels on a tinted page, with glass bars ([its properties](docs/mobile.md#the-panels-look)).
+- `data-carry`: a picture grows from its row into its page.
+- `announce()`: says something to a screen reader and shows nothing.
+- `uipack/templates/phone-sill.tsx` and `uipack/templates/phone-prints.tsx`: the same app in two other looks ([looks](docs/recipes/phone-app.md#looks)).
+- The [`uipack-phone`](skills/uipack-phone/SKILL.md) skill, with `phone-check.mjs`, which opens every page of a phone app in five ways, says what breaks a measurable rule and puts all of it on one picture.
+
+### Changed
+
+- `uipack/templates/phone.tsx` has a portrait for every plant, a way to add one, rooms, and a finished state. It needs files of `uipack/templates/phone/`, which its first lines name.
+- A button of `StepRow` that is held down goes on counting.
+
+### Fixed
+
+- After the action of a message, or a sheet whose opener is gone, the focus fell to the top of the page. It goes to the page's title.
+- A page that came in from the side was for a moment wider than the screen.
+- With large text a thin strip of the page could show under the tab bar.
+- Back on the web went past an open sheet and lost what was typed in it. It closes the sheet, or asks first.
+- After a reload `usePages` forgot the way it came, so Back on a page went to the wrong place and past an open sheet.
+- The second click of a double click on Back went back once more.
+- A key held down on a button of `uipack/mobile` pressed it again and again. The steps of `StepRow` still repeat.
+- The text size of an iPhone had no effect on `uipack/mobile`. `MobileApp` reads it now; this has not been tried on a device.
+
 ## [3.1.0] - 2026-12-29
 
 UiPack now covers phone apps made of web screens. Nothing existing was renamed or removed.

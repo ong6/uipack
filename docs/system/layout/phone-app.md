@@ -9,7 +9,7 @@ is the reference for its regions. The rules are in the [mobile style guide](../m
 - **Regions:** top bar, answer, evidence, rows, foot.
 - **Section order:** the answer, what shows it is so, then the way to everything else.
 - **Opening:** one sentence or number, in the largest type of the page.
-- **Rendered by:** `uipack/mobile` (`MobileApp`, `AppBar`, `ActionDock`, `TabBar`, `List`, `BottomSheet`).
+- **Rendered by:** `uipack/mobile` (`MobileApp`, `AppBar`, `LargeTitle`, `ActionDock`, `TabBar`, `List`, `TaskRow`, `BottomSheet`).
 
 ## Regions
 
@@ -18,7 +18,7 @@ is the reference for its regions. The rules are in the [mobile style guide](../m
 | Top bar | Back, the page's name, two icons at most | Yes |
 | Answer | What the reader came for | |
 | Evidence | A picture, a chart or a few numbers behind the answer | |
-| Rows | Everything else, one line each, most used first | |
+| Rows | What is to be done today, each with its button; then everything else, most used first | |
 | Foot | The main action, or the app's three to five places | Yes |
 
 A short page leaves its space above the foot, not below it. Settings and lists have no answer: they start with rows.
@@ -27,7 +27,7 @@ A short page leaves its space above the foot, not below it. Settings and lists h
 
 | Kind | Regions |
 | --- | --- |
-| Home | Answer (the newest or most urgent thing), rows, foot |
+| Home | Answer (the newest or most urgent thing), rows, foot. When all is done, the same page says so and shows what is next |
 | Detail | Answer, evidence, rows, foot |
 | List | Rows, in named groups when there are more than about ten |
 | Question | The question as the page's largest words, the options, the foot |

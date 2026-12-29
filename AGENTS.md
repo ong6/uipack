@@ -3,7 +3,7 @@
 | Your task | Read |
 | --- | --- |
 | Build a page, an app or an article with UiPack | [`docs/agents/quickstart.md`](docs/agents/quickstart.md). It is enough on its own |
-| Build a phone app | [`docs/recipes/phone-app.md`](docs/recipes/phone-app.md) and the [mobile style guide](docs/system/mobile.md) |
+| Build a phone app, or make one better | [`uipack-phone`](skills/uipack-phone/SKILL.md): the order of work and a scripted check |
 | A diagram, copy, a site's spec, a review | The job's skill in [`skills/`](skills/README.md) |
 | Change UiPack itself | This page, [`docs/contributing.md`](docs/contributing.md), then the part's own document |
 

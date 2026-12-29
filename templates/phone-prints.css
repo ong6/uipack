@@ -1,0 +1,387 @@
+/* The look of phone-prints.tsx, over uipack/mobile.css. No brand input is set: ink, paper, amber, square corners and IBM
+   Plex are the pack's own. What this file adds is the blue of the prints. */
+
+/* ==================== Every raw colour is here ==================== */
+:root {
+  /* The ground of a print. At night it is lighter than the page, so it is still a sheet that lies on it. */
+  --sprig-blue: light-dark(#0c3a6b, #11447b);
+  /* The same sheet before it has met water. */
+  --sprig-raw: #4a7199;
+  --sprig-late: var(--ui-accent);
+}
+.sprig {
+  /* What is printed on it: the plants and the words. The pack has these for a ground that is dark day and night. */
+  --sprig-pale: var(--ui-band-ink);
+  --sprig-pale-2: var(--ui-band-ink-2);
+  /* One size for the print in every row, so all names start on one line. With larger text it gives room to the words. */
+  --sprig-size: calc(72px - 16px * (var(--uipack-text-scale, 1) - 1));
+  --uipack-panel: var(--ui-surface-raised);
+  --uipack-panel-line: var(--ui-line-solid);
+}
+/* The pack rounds these whatever --ui-radius-base says. */
+.sprig :is(.uipack-appbar button, header button, .uipack-step button, .uipack-tabbar svg, .uipack-task__do > span),
+.sprig .uipack-bottomsheet {
+  border-radius: var(--ui-radius);
+}
+
+/* ==================== A print ==================== */
+.sprig-plate {
+  --sprig-developed: 1;
+  position: relative;
+  display: block;
+  /* Twice as high as the print, raw above and blue below. It slides, so the print develops from the root up. */
+  background: linear-gradient(var(--sprig-raw) 45%, var(--sprig-blue) 55%) 0 calc(100% * var(--sprig-developed)) / 100% 220%;
+  color: var(--sprig-pale);
+}
+.sprig-plate[data-state] {
+  --sprig-developed: 0;
+}
+/* Out of the flow, so a print takes the size it is given and never asks for one. */
+.sprig-print {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* The pictures to pick from have all developed. */
+.uipack-pictures span[aria-hidden] {
+  position: relative;
+  aspect-ratio: 1;
+  background: var(--sprig-blue);
+  color: var(--sprig-pale);
+}
+/* Late, it hangs. */
+.sprig-print > g {
+  transform-origin: 50px 100px;
+}
+[data-state="late"] .sprig-print > g {
+  transform: scaleY(0.84) skewX(-7deg);
+}
+/* Under the finger it develops as far as the row is slid, and goes back with it. */
+.uipack-task[data-pulled] .sprig-plate[data-state] {
+  --sprig-developed: var(--uipack-pull);
+  transition: none;
+}
+
+/* ==================== The head of a page: one blue sheet with the bar ==================== */
+/* On a tablet or a phone on its side it goes on to the edges of the screen, as the phone's own bar does. */
+.sprig .uipack-appbar,
+.sprig-head {
+  --ui-accent-stroke: var(--sprig-pale);
+  background: var(--sprig-blue);
+  color: var(--sprig-pale);
+  box-shadow: 0 0 0 100vmax var(--sprig-blue);
+  clip-path: inset(0 -100vmax);
+}
+/* A print begins at the top edge of the screen, so the bar names its colour, which the phone's own bar takes, and paints
+   nothing until the page moves under it. */
+.sprig:has(.sprig-head > :not(.uipack-large)) .uipack-appbar:not([data-under]) {
+  -webkit-background-clip: text;
+  background-clip: text;
+  box-shadow: none;
+}
+.sprig:has(.sprig-tall > [data-state]) .uipack-appbar:not([data-under]) {
+  background-color: var(--sprig-raw);
+}
+/* Out of the bar, not only unseen, or the shape of its letters would show in that ground. */
+.sprig .uipack-appbar:not([data-under="all"]) .uipack-appbar__title {
+  position: relative;
+  top: 100vh;
+}
+.sprig .uipack-appbar__rest {
+  color: var(--sprig-pale-2);
+}
+.sprig-head {
+  --sprig-top: calc(var(--uipack-bar-height) + var(--uipack-inset-top));
+  margin: calc(-1 * var(--sprig-top)) calc(-1 * var(--uipack-gutter)) 0;
+  padding-top: var(--sprig-top);
+  overflow-wrap: anywhere;
+}
+.sprig-head > .uipack-large {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-inline: var(--uipack-gutter) 8px;
+}
+.sprig-head .uipack-answer {
+  color: var(--sprig-pale-2);
+  text-wrap: balance;
+}
+.sprig-head .uipack-answer > strong {
+  color: var(--sprig-pale);
+}
+/* Today: the words, and the print beside them. The head has a height of its own, so the rows stay put when its words change.
+   It is a third of a tall screen and less of a short one, which needs the room for its rows. */
+.sprig-day {
+  /* None at 200%, when the words need all of it. */
+  --sprig-pile: calc(38% * (2 - var(--uipack-text-scale, 1)));
+  position: relative;
+  display: flex;
+  align-items: end;
+  min-height: calc(clamp(20dvh + 40px, 50dvh - 152px, 32dvh) + var(--uipack-inset-top));
+}
+/* With large text the second line is often two, so there is room for two. */
+.sprig-day .uipack-answer > span {
+  min-height: calc(2lh * (var(--uipack-text-scale, 1) - 1));
+}
+/* The print on top is the first that is due. It is larger than its sheet, so its leaves run off the edge of the screen. */
+.sprig-pile {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: var(--sprig-pile);
+}
+.sprig-pile > * {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+}
+/* Watered. The next one was under it all along, so quick taps leave no empty sheet. */
+.sprig-pile > :not([data-state]) {
+  opacity: 0;
+}
+.sprig-pile .sprig-print {
+  inset: auto auto -3% -6%;
+  width: 150%;
+  height: auto;
+}
+/* The prints of the day side by side over the words, from the top edge of the screen. */
+.sprig-contact {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  background: var(--sprig-blue);
+}
+.sprig-contact:not([data-on]) {
+  visibility: hidden;
+  opacity: 0;
+}
+.sprig-contact:not([data-on]) > .sprig-plate {
+  --sprig-developed: 0;
+}
+/* As high as the bar and the two lines of words leave room for. */
+.sprig-contact .sprig-print {
+  --bar: calc(var(--sprig-top) - 12px);
+  --words: calc((var(--ui-text-6) * 1.15 + var(--ui-text-3) * 1.5) * var(--uipack-text-scale, 1) + 26px);
+  top: var(--bar);
+  height: calc(100% - var(--bar) - var(--words));
+}
+.sprig-contact > p {
+  align-self: center;
+  margin: 0;
+  color: var(--sprig-pale-2);
+  font-size: var(--ui-text-2);
+  text-align: center;
+}
+.sprig-day > .uipack-large {
+  position: relative;
+  z-index: 1;
+}
+.sprig-day:not(:has(.sprig-contact[data-on])) > .uipack-large {
+  margin-inline-end: var(--sprig-pile);
+}
+/* Smaller words on a small phone and on one that lies on its side. */
+@media (max-width: 360px), (max-height: 600px) {
+  .sprig {
+    --ui-text-6: 30px;
+    --uipack-bar-height: 48px;
+  }
+  .sprig-head .uipack-answer {
+    padding-bottom: var(--ui-space-3);
+  }
+}
+/* A plant's page: the print over the words. */
+.sprig-tall > .sprig-plate {
+  height: min(100vw, 50dvh - 118px);
+  margin: calc(-1 * var(--sprig-top)) 0 var(--ui-space-4);
+}
+/* On a phone on its side the print goes beside the words, as on Today. */
+@media (max-height: 480px) {
+  .sprig {
+    --ui-text-6: 26px;
+  }
+  .sprig-pile .sprig-print {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .sprig-contact {
+    left: 50%;
+  }
+  .sprig-contact .sprig-print {
+    --bar: 8px;
+    --words: 8px;
+  }
+  .sprig-tall {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: end;
+  }
+  .sprig-tall > .sprig-plate {
+    align-self: stretch;
+    width: 35%;
+    height: auto;
+    margin-bottom: 0;
+  }
+}
+.sprig-tall + .uipack-btn {
+  margin-top: var(--ui-space-5);
+}
+
+/* ==================== Rows ==================== */
+/* The print fills the start of a row from line to line, however high it is, and all words start beside it. */
+.sprig .uipack-row:has(.uipack-lead) {
+  position: relative;
+  min-height: var(--sprig-size);
+  padding-inline-start: max(var(--uipack-gutter), var(--sprig-size) + 14px);
+}
+.sprig .uipack-lead {
+  position: absolute;
+  inset: 0 auto 0 0;
+  place-items: stretch;
+  width: var(--sprig-size);
+}
+/* On the narrowest phones very large text needs the room of the print, and the words start with those of the head. */
+@media (max-width: 340px) {
+  .sprig {
+    --sprig-size: clamp(0px, (1.75 - var(--uipack-text-scale, 1)) * 1000px, 72px);
+  }
+}
+.sprig .uipack-list-title {
+  font-size: var(--ui-text-3);
+}
+/* Amber means one thing, water it now. The edge below makes it a key, which goes down under the finger. */
+.sprig .uipack-task__do > span {
+  width: calc(48px * var(--uipack-icon-scale));
+  height: calc(48px * var(--uipack-icon-scale));
+}
+.sprig .uipack-task:not([data-done], [data-quiet]) .uipack-task__do > span {
+  box-shadow: inset 0 -3px color-mix(in srgb, var(--uipack-on-do) 45%, var(--uipack-do));
+}
+.sprig .uipack-task .uipack-task__do:active > span {
+  box-shadow: none;
+  filter: brightness(0.9);
+}
+/* What is done is blue, like a print that has developed. */
+.sprig .uipack-task[data-done] {
+  --uipack-do: var(--sprig-blue);
+  --uipack-on-do: var(--sprig-pale);
+}
+.sprig .uipack-task[data-done] .uipack-task__do > span {
+  background: var(--uipack-do);
+  color: var(--uipack-on-do);
+  transition-delay: 0ms;
+}
+.sprig-drop {
+  fill: currentColor;
+}
+[data-quiet] .sprig-drop {
+  fill: none;
+}
+/* Only a date is in the face for data. */
+.sprig-date {
+  font-family: var(--ui-font-label);
+  font-size: var(--ui-text-2);
+  word-spacing: -0.2em;
+}
+
+/* ==================== From one watering to the next ==================== */
+.sprig-dimension {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding-top: var(--ui-space-5);
+}
+.sprig-dimension p {
+  margin: 0;
+  color: var(--ui-ink-2);
+  font-size: var(--ui-text-2);
+  line-height: 1.35;
+}
+.sprig-dimension .sprig-date {
+  display: block;
+  color: var(--ui-ink);
+}
+.sprig-dimension > :nth-child(-n + 2) {
+  grid-column: 1 / -1;
+}
+.sprig-dimension p:last-child {
+  text-align: end;
+}
+/* The label starts at the mark on the left of the page and ends at it on the right, so it never leaves the page. Its room
+   is kept when there is nothing to name, so the line stays where it is. */
+.sprig-dimension p:first-child {
+  position: relative;
+  left: calc(100% * var(--mark));
+  width: fit-content;
+  min-height: 1lh;
+  translate: calc(-100% * var(--mark));
+}
+.sprig-dimension p:first-child .sprig-date {
+  display: inline;
+}
+/* Solid up to today, thin for the days to come, and amber for the days over time. */
+.sprig-dimension > div {
+  display: grid;
+  grid-template-columns: calc(100% * var(--mark)) 1fr;
+  align-items: center;
+  height: 15px;
+  border-inline: 1.5px solid var(--ui-ink);
+  background: repeating-linear-gradient(90deg, var(--ui-ink-3) 0 1px, transparent 1px calc(100% / var(--days))) 0 50% / 100% 7px
+    no-repeat;
+}
+.sprig-dimension > div::before,
+.sprig-dimension > div::after {
+  content: "";
+  height: 3px;
+  background: var(--ui-ink);
+}
+.sprig-dimension > div::after {
+  height: 1px;
+}
+.sprig-dimension[data-late] > div::after {
+  height: 7px;
+  background: var(--ui-accent-stroke);
+}
+
+/* ==================== The form ==================== */
+/* Not amber: this waters nothing. */
+.sprig :is(.sprig-plain, .sprig-form .uipack-btn) {
+  border-color: transparent;
+  background: var(--ui-ink);
+  color: var(--ui-paper);
+}
+/* ==================== Motion ==================== */
+@media (prefers-reduced-motion: no-preference) {
+  .sprig-plate {
+    transition: background-position 0.6s ease-in-out;
+  }
+  .sprig-print > g {
+    transition: transform 0.6s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  /* The print on top has time to develop before it goes. Undo brings it back at once. */
+  .sprig-pile > :not([data-state]) {
+    transition:
+      opacity 0.25s 0.7s,
+      background-position 0.6s ease-in-out;
+  }
+  /* The last one is watered: then all of them develop once more, one after the other. */
+  .sprig-contact[data-on] {
+    transition: opacity 0.25s 0.7s;
+  }
+  .sprig-contact[data-on] > :nth-child(1) {
+    transition-delay: 0.75s;
+  }
+  .sprig-contact[data-on] > :nth-child(2) {
+    transition-delay: 0.9s;
+  }
+  .sprig-contact[data-on] > :nth-child(3) {
+    transition-delay: 1.05s;
+  }
+  .sprig-contact[data-on] > :nth-child(4) {
+    transition-delay: 1.2s;
+  }
+  .sprig-contact[data-on] > :nth-child(5) {
+    transition-delay: 1.35s;
+  }
+}

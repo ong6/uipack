@@ -12,6 +12,8 @@ export interface ToastMessage {
   id: number;
   text: string;
   action?: ToastAction;
+  /** What had the focus when it came: its action gives it back. */
+  from?: Element | null;
 }
 
 interface OpenSheet {
@@ -22,6 +24,7 @@ interface OpenSheet {
 
 let sheets: readonly OpenSheet[] = [];
 let toast: ToastMessage | null = null;
+let said: { id: number; text: string } | null = null;
 let count = 0;
 const listeners = new Set<() => void>();
 const tell = () => listeners.forEach((f) => f());
@@ -40,9 +43,12 @@ export const useSheets = () =>
     () => none,
   );
 export const useMessage = () => useSyncExternalStore(subscribe, () => toast, nothing);
+export const useSaid = () => useSyncExternalStore(subscribe, () => said, nothing);
 
 export function openSheet(sheet: OpenSheet) {
   sheets = [...sheets, sheet];
+  // The sheet speaks for itself now. What was said before it would be read once more.
+  said = null;
   tell();
   return () => {
     sheets = sheets.filter((s) => s !== sheet);
@@ -62,7 +68,7 @@ export function closeSheet(): boolean {
 
 /** Shows a short message at the bottom, over the action bar or inside the open sheet. The next one replaces it. */
 export function showToast(text: string, action?: ToastAction) {
-  toast = { id: ++count, text, action };
+  toast = { id: ++count, text, action, from: document.activeElement };
   tell();
 }
 /** Takes the message away, for a new page it does not belong to. */
@@ -70,4 +76,19 @@ export function hideToast() {
   if (!toast) return;
   toast = null;
   tell();
+}
+
+/**
+ * Says it to a screen reader and shows nothing. For a change that everyone else sees where they pressed: a row that is
+ * done says so itself, and a message over the list would only be in the way of the next one.
+ */
+export function announce(text: string) {
+  said = { id: ++count, text };
+  tell();
+}
+
+/** The focus goes back where it was, or to the page's title when that is gone. Never to nowhere. */
+export function giveBack(to: Element | null | undefined) {
+  const there = to instanceof HTMLElement && to !== document.body && to.isConnected;
+  (there ? to : document.querySelector<HTMLElement>(".uipack-appbar h1"))?.focus({ preventScroll: true });
 }

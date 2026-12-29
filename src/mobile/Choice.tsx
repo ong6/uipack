@@ -1,5 +1,5 @@
 "use client";
-import { useId } from "react";
+import { type ReactNode, useId } from "react";
 import { classes } from "../ui/links";
 
 export interface ChoiceProps<T extends string> {
@@ -35,6 +35,34 @@ export function Choice<T extends string>({ label, showLabel, value, options, onP
               onClick={() => v === value && onPick(v)}
             />
             <span>{words}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+export interface PictureChoiceProps<T extends string> {
+  label: string;
+  value: T | null;
+  /** Each with its name: under the picture with `showWords`, else for a screen reader. */
+  options: readonly (readonly [T, string, ReactNode])[];
+  onPick: (value: T) => void;
+  showWords?: boolean;
+  className?: string;
+}
+/** One of up to a dozen pictures, in as many columns as fit. Native radio buttons too. */
+export function PictureChoice<T extends string>({ label, value, options, onPick, showWords, className }: PictureChoiceProps<T>) {
+  const name = useId();
+  return (
+    <fieldset className={classes("uipack-pictures", className)}>
+      <legend>{label}</legend>
+      <div>
+        {options.map(([v, words, picture]) => (
+          <label key={v}>
+            <input type="radio" name={name} value={v} checked={v === value} onChange={() => onPick(v)} />
+            <span aria-hidden="true">{picture}</span>
+            <span data-hidden={!showWords || undefined}>{words}</span>
           </label>
         ))}
       </div>

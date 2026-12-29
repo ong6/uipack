@@ -1,10 +1,297 @@
-/* The styles phone.tsx adds to uipack/mobile.css. Colours, faces and corners come from the roles. */
+/* The look of phone.tsx, over uipack/mobile.css and its "panels" look: the colours, the pictures, the water on Today and
+   the line on a plant's page. */
 
-.sprig-form {
-  display: grid;
-  gap: var(--ui-space-4);
-  margin: 0;
+/* ==================== Every raw colour is here ==================== */
+:root {
+  --ui-brand: #0b5a8f;
+  --ui-neutral: #12301b;
+  --ui-paper--light: #eaf0ed;
+  --ui-paper--dark: #0e1613;
+  --ui-ink-2--dark: #b9c8bf;
+  --ui-radius-base: 12px;
+  --ui-text-2: 15px;
+  --ui-text-3: 17px;
+  --ui-font-text: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ui-font-label: var(--ui-font-text);
+  --ui-font-display: "Instrument Sans", var(--ui-font-text);
+
+  /* Green is plant, blue is water, amber is late. */
+  --sprig-water: light-dark(#0b5a8f, #0c4a75);
+  --sprig-on-water: light-dark(#ffffff, #eaf5fb);
+  --sprig-late: light-dark(#9a4c00, #f6b45c);
+  /* Words on the ground of a picture, which is light by day and dusky by night, but never dark. */
+  --sprig-on-picture: #10271a;
 }
-.sprig-apart {
-  margin-top: var(--ui-space-5);
+.sprig {
+  /* The layers, from the bottom: a track or a fact, the page (--ui-paper), a panel, what is chosen on a track. */
+  --uipack-sunk: light-dark(#dde6e1, #070c0a);
+  --uipack-panel: light-dark(#ffffff, #1b2621);
+  --uipack-raised: light-dark(#ffffff, #3b4b44);
+}
+/* The ground of each picture, so a new kind in sprig.ts needs one here. A plant's page takes it too, for the bar. */
+.sprig-fern {
+  --sprig-ground: light-dark(#c9e0ea, #7fa3b3);
+}
+.sprig-basil {
+  --sprig-ground: light-dark(#f8e2a0, #c2a760);
+}
+.sprig-monstera {
+  --sprig-ground: light-dark(#f6cdbf, #bb8a7b);
+}
+.sprig-aloe {
+  --sprig-ground: light-dark(#ddd5f0, #9b91b8);
+}
+.sprig-pothos {
+  --sprig-ground: light-dark(#f3dcc0, #b79a78);
+}
+.sprig-snake {
+  --sprig-ground: light-dark(#bfe3d8, #78a698);
+}
+.sprig-pilea {
+  --sprig-ground: light-dark(#f7c9d3, #b98592);
+}
+.sprig-lily {
+  --sprig-ground: light-dark(#9fc0d6, #5d8199);
+}
+.sprig-other {
+  --sprig-ground: light-dark(#dfe8b6, #a3b07c);
+}
+.sprig-pot {
+  --sprig-ground: light-dark(#ccdae1, #6f838d);
+}
+
+/* ==================== Pictures ==================== */
+.sprig-portrait {
+  --sprig-dry: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--sprig-ground);
+}
+.sprig-portrait > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* Late, it hangs and is dry. Watered, it stands up and is wet. Under a finger that slides the row it does so as far as the
+   row is pulled, and goes back with it. */
+.sprig-portrait[data-state="late"] {
+  --sprig-dry: calc(1 - var(--uipack-pull, 0));
+}
+.sprig-portrait[data-state="late"] > svg {
+  filter: sepia(calc(0.5 * var(--sprig-dry))) saturate(calc(1 + 0.1 * var(--sprig-dry)))
+    hue-rotate(calc(-18deg * var(--sprig-dry))) brightness(calc(1 + 0.06 * var(--sprig-dry)));
+}
+.sprig-leaves {
+  transform: scaleY(calc(1 - 0.18 * var(--sprig-dry))) skewX(calc(-8deg * var(--sprig-dry)));
+  transform-origin: 50px 100px;
+}
+.sprig-portrait:not([data-state="wet"]) .sprig-drops {
+  opacity: var(--uipack-pull, 0);
+}
+/* On a plant's page, from the top edge of the screen. */
+.sprig-large {
+  width: auto;
+  height: min(100vw, 42dvh);
+  overflow: visible;
+  margin: calc(-1 * (var(--uipack-bar-height) + var(--uipack-inset-top))) calc(-1 * var(--uipack-gutter)) 18px;
+}
+/* The empty pot, on a page with no plants yet. */
+.sprig-inset {
+  height: min(60vw, 30dvh);
+  margin-bottom: 16px;
+  border-radius: var(--uipack-round);
+}
+
+/* ==================== Rows and icons ==================== */
+/* On the narrowest phones a note still fits on one line, so a row keeps its height when it is watered. */
+@media (max-width: 340px) {
+  .sprig .uipack-task {
+    --ui-text-2: 14px;
+  }
+}
+.sprig-drop {
+  fill: currentColor;
+}
+[data-quiet] .sprig-drop {
+  fill: none;
+}
+/* The icon of the place on screen is filled. */
+.sprig-knob {
+  fill: var(--ui-paper);
+}
+[aria-current="page"] .sprig-fill {
+  fill: currentColor;
+}
+[aria-current="page"] .sprig-cut {
+  stroke: var(--ui-paper);
+}
+/* ==================== The ground is the state ==================== */
+/* Water when all is watered, and the picture's own colour on a plant's page. The bar names that colour, so the phone's
+   own bar takes it, but it paints nothing until the page moves under it. */
+.sprig-wet {
+  --sprig-ground: var(--sprig-water);
+}
+.sprig:is(.sprig-wet, .sprig-plant) .uipack-appbar {
+  background: var(--sprig-ground);
+}
+.sprig:is(.sprig-wet, .sprig-plant) .uipack-appbar:not([data-under]) {
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+/* Out of the bar, not only unseen, or the shape of its letters would show in that ground. */
+.sprig:is(.sprig-wet, .sprig-plant) .uipack-appbar:not([data-under="all"]) .uipack-appbar__title {
+  position: relative;
+  top: 100vh;
+}
+.sprig:is(.sprig-wet, .sprig-plant) .uipack-appbar::before {
+  content: none;
+}
+.sprig-wet .uipack-appbar h1 > * {
+  color: var(--sprig-on-water);
+}
+.sprig-plant .uipack-appbar h1 {
+  color: var(--sprig-on-picture);
+}
+/* The head and today's plants, from the top edge of the screen. The water lies under both and ends with them: what is
+   watered stands in it, and what comes next is on dry ground. */
+.sprig-day {
+  --sprig-top: calc(var(--uipack-bar-height) + var(--uipack-inset-top));
+  position: relative;
+  overflow: hidden;
+  overflow: visible clip;
+  margin: calc(-1 * var(--sprig-top)) calc(-1 * var(--uipack-gutter)) 0;
+  padding: var(--sprig-top) var(--uipack-gutter) 30px;
+}
+.sprig-day:not(:has(.uipack-list)) {
+  padding-bottom: 0;
+}
+.sprig-day > :is(.uipack-large, .uipack-list) {
+  position: relative;
+}
+/* The plant that is first leans in from the right edge of the screen. Large text needs the room, and gets it. The water is
+   over it. */
+.sprig-day > .sprig-lean {
+  --long: calc(min(42vw, 190px, 24dvh) * (2 - var(--uipack-text-scale, 1)));
+  position: absolute;
+  top: calc(var(--sprig-top) - 1dvh);
+  right: calc(50% - 50vw - 0.42 * var(--long));
+  width: var(--long);
+  height: var(--long);
+  overflow: visible;
+  background: none;
+  rotate: -90deg;
+}
+/* No leaf ends in a straight cut: at the sides these two are open. */
+:is(.sprig-lean, .sprig-large) > svg {
+  overflow: visible;
+}
+.sprig-day + .uipack-list-title.uipack-list-title {
+  padding-top: 14px;
+}
+/* On a tall phone the head stands lower, and the rows come to the thumb. */
+@media (min-height: 700px) {
+  .sprig-day .uipack-large {
+    padding-top: 6dvh;
+  }
+}
+.sprig-pool {
+  position: absolute;
+  inset: 0;
+  color: var(--sprig-water);
+  translate: 0 -100%;
+}
+.sprig-wet .sprig-pool {
+  translate: 0 0;
+}
+/* As wide as the screen, on a tablet too; the wave has 40px more on each side, for its move. */
+.sprig-pool::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(50% - 50vw) 11px;
+  background: currentColor;
+}
+.sprig-pool svg {
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - 50vw - 40px);
+  width: calc(100vw + 80px);
+  height: 12px;
+  fill: currentColor;
+}
+.sprig-wet .uipack-answer > * {
+  color: var(--sprig-on-water);
+}
+/* On a tablet or a phone on its side the ground goes on to the edges of the screen, as the phone's own bar does. */
+.sprig-large,
+.sprig:is(.sprig-wet, .sprig-plant) .uipack-appbar[data-under] {
+  box-shadow: 0 0 0 100vmax var(--sprig-ground, currentColor);
+  clip-path: inset(0 -100vmax);
+}
+
+/* ==================== Motion ==================== */
+@media (prefers-reduced-motion: no-preference) {
+  /* The water comes down from the top edge, and Undo drains it. The words change as its edge passes them, so on the
+     way out they wait. */
+  .sprig-pool {
+    will-change: translate;
+    transition: translate 420ms cubic-bezier(0.4, 0, 0.15, 1);
+  }
+  /* First the tick of the last one, then the water. */
+  .sprig-wet .sprig-pool {
+    transition: translate 600ms 160ms cubic-bezier(0.4, 0, 0.15, 1);
+  }
+  /* The wave runs on a little after it has come down. */
+  .sprig-pool svg {
+    will-change: translate;
+    translate: -40px 0;
+    transition: translate 900ms 160ms var(--ui-ease-settle);
+  }
+  .sprig-wet .sprig-pool svg {
+    translate: 0 0;
+  }
+  .sprig-lean {
+    animation: sprig-lean 500ms var(--ui-ease-settle);
+  }
+  .sprig-day .uipack-answer > * {
+    transition: color 80ms 130ms;
+  }
+  .sprig-wet .uipack-answer > * {
+    transition: color 120ms 300ms;
+  }
+  .sprig .uipack-appbar h1 > * {
+    transition:
+      opacity 160ms,
+      translate 200ms var(--ui-ease-settle),
+      color 100ms 280ms;
+  }
+  .sprig-wet .uipack-appbar h1 > * {
+    transition-delay: 0ms, 0ms, 230ms;
+  }
+  .sprig-portrait > svg {
+    transition: filter 500ms;
+  }
+  .sprig-leaves {
+    transition: transform 600ms cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+  .sprig-drops {
+    transition: opacity 200ms;
+  }
+  [data-pulled] :is(.sprig-portrait > svg, .sprig-leaves, .sprig-drops) {
+    transition: none;
+  }
+  [data-state="wet"] .sprig-drops {
+    transition-delay: 160ms;
+  }
+}
+@keyframes sprig-lean {
+  from {
+    translate: 60% 0;
+  }
+}
+@media (forced-colors: active) {
+  .sprig-pool {
+    display: none;
+  }
 }

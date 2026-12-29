@@ -10,6 +10,7 @@ If the repo has a `STYLE.md`, read that too. It is the site's own look and it wi
 
 | Job | Read |
 | --- | --- |
+| Build a phone app, or make one better | [`uipack-phone`](../../skills/uipack-phone/SKILL.md) |
 | Draw a diagram | [`uipack-diagram`](../../skills/uipack-diagram/SKILL.md) |
 | Write or tighten copy | [`uipack-copy`](../../skills/uipack-copy/SKILL.md) |
 | Give a site its own spec | [`uipack-spec`](../../skills/uipack-spec/SKILL.md) |

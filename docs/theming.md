@@ -38,6 +38,10 @@ Import `uipack/brand.css` after the pack's other stylesheets, then set the input
 `brand.css` keeps small text at 4.5:1 or more, so a very light or very dark brand colour is moved for
 text and stays almost as it is in `--ui-accent-fill`. Look at both before you decide the colour is wrong.
 
+**One plain colour for each input, never `light-dark()`.** `brand.css` works out the night by itself. In your own CSS
+too, never write `oklch(from var(--x) …)` where `--x` is a `light-dark()` pair: Chrome 124 on Android closes the page.
+`color-mix()` of a pair is safe, and so is a pair of two worked-out colours.
+
 For a second brand inside a page, put `data-ui-brand` on its element and set the inputs there. `brand.css` needs
 Chrome 119, Safari 18 or Firefox 128; an older browser shows Technical's colours with your corners and faces.
 

@@ -12,8 +12,9 @@ Everything else is a row or sits behind the menu.
 
 ## Steps
 
-1. **Copy the template** (`phone.tsx`, `phone.css`) and look at it on an emulator, so you know that the shell works before
-   your own pages are in it.
+1. **Copy the template** ([the files of its look](#looks)) and look at it on an emulator, so you know that the shell works
+   before your own pages are in it. `phone/sprig.ts` is what the app knows, and your own state takes its place: the sample
+   saves nothing. The drawings are yours to replace too.
 2. **Set the page up.** The viewport tag and the stylesheets are at the top of the template.
 3. **Set the brand** with the [five inputs](../theming.md#inputs), then the few properties of
    [`.uipack-mobile`](../mobile.md#properties). An app that stays gets a `STYLE.md` from the
@@ -21,7 +22,18 @@ Everything else is a row or sits behind the menu.
 4. **Name the pages** and give each its [kind](../system/layout/phone-app.md#page-kinds) and its address.
 5. **Build one page whole,** with its empty, working and failed states, by day and night, at 320px and with text at 200%.
    Fix the pattern there before you repeat it.
-6. **Then the others,** and [the check](../system/mobile.md#12-check-before-you-finish).
+6. **Then the others,** and [the check](../../skills/uipack-phone/SKILL.md#5-check), which a script does for the part that can be
+   measured.
+
+## Looks
+
+One app in three looks. All of them need `phone/sprig.ts` (what the app knows), `phone/pieces.tsx` and `phone/pieces.css` (the form, the settings, the lines of a row). They differ in the page, the drawings and the CSS. Live: <https://ui.junxiong.dev/pages/phone>.
+
+| Template | Look | Copy these too |
+| --- | --- | --- |
+| `phone` | Cards. White panels, a portrait for every plant. When all is watered, the top of the page fills with water | `phone.tsx`, `phone.css`, `phone/portraits.tsx` |
+| `phone-sill` | Window sill. The plants stand together at the window, and one that is late hangs its leaves. When all is watered, the sun comes in | `phone-sill.tsx`, `phone-sill.css`, `phone/windowsill.tsx` |
+| `phone-prints` | Blueprint. UiPack's own colours and square corners, with no brand set. Every plant is a print, and water develops it | `phone-prints.tsx`, `phone-prints.css`, `phone/prints.tsx` |
 
 ## The page setup
 

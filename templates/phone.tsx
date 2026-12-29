@@ -1,22 +1,29 @@
 /*
- * Phone app: three top-level places, a page below them, a form in a sheet, settings, an empty state and Undo.
+ * Phone app: what is due, done in one tap or one slide; every plant, a page for each, a form in a sheet, settings, and
+ * the states between: nothing due, all done, nothing yet, gone.
  *
- * Copy this file and phone.css into your app. In a native shell (Capacitor), start your one stylesheet with these,
- * which leave out UiPack's font files, since a font named in the CSS is packed into the app:
+ * Copy this file and phone.css, and from the folder phone/: sprig.ts (what the app knows), pieces.tsx and pieces.css (the
+ * form, the settings and the second line of a row) and portraits.tsx (what this look draws).
+ *
+ * In a native shell (Capacitor), start your one stylesheet with these. They leave out UiPack's font files, since a font
+ * named in the CSS is packed into the app:
  *
  *   @import "uipack/tokens.css";
  *   @import "uipack/parts/base.css";   // buttons, fields, switches
  *   @import "uipack/parts/mobile.css"; // the parts below
- *   @import "uipack/parts/brand.css";  // last: your inputs
+ *   @import "uipack/parts/brand.css";  // last: phone.css sets your inputs
  *
- * On the web, "uipack/base.css", "uipack/mobile.css" and "uipack/brand.css" do the same with the fonts of
- * "uipack/styles.css". index.html needs these lines, or there is no night and the page stops short of the phone's edges:
+ * Only the headlines are in a font that is not the phone's own. For it, add one @font-face: "Instrument Sans", weight 700,
+ * from "uipack/fonts/instrument-sans-latin-700-normal.woff2". On the web, "uipack/base.css", "uipack/mobile.css" and
+ * "uipack/brand.css" do all of this with the fonts of "uipack/styles.css".
+ *
+ * index.html needs these lines, or there is no night and the page stops short of the phone's edges:
  *
  *   <html lang="en" data-ui-theme="system">
  *   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
  *
  * The rules behind it: node_modules/uipack/docs/system/mobile.md. The shell, Back and the bars:
- * node_modules/uipack/docs/recipes/phone-app.md.
+ * node_modules/uipack/docs/recipes/phone-app.md. The same app in other looks: phone-sill and phone-prints.
  *
  * Sprig is an invented app and every plant is sample data.
  */
@@ -25,124 +32,84 @@
 import { useState } from "react";
 import {
   ActionDock,
-  Answer,
   AppBar,
-  BottomSheet,
-  Choice,
+  Facts,
+  LargeTitle,
   List,
   MobileApp,
-  PickRow,
   Row,
   showToast,
-  StepRow,
-  SwitchRow,
   TabBar,
+  TaskButton,
+  TaskRow,
   usePages,
 } from "uipack/mobile";
+import { CALENDAR, DROP, LEAF, PENCIL, PLUS, Portrait, SLIDERS } from "./phone/portraits";
+import { Course, Note, PlantSheet, Settings } from "./phone/pieces";
+import { cap, date, day, days, type Kind, left, LIGHT, morning, type Plant, state, useSprig, watered } from "./phone/sprig";
 import "./phone.css";
 
-type Light = "shade" | "bright" | "sun";
-interface Plant {
-  id: string;
-  name: string;
-  room: string;
-  light: Light;
-  /** Days between waterings, and since the last one. */
-  every: number;
-  ago: number;
-}
-const LIGHT: [Light, string][] = [
-  ["shade", "Shade"],
-  ["bright", "Bright"],
-  ["sun", "Full sun"],
+const PLACES = [
+  { id: "", label: "Today", href: "#/", icon: CALENDAR },
+  { id: "plants", label: "Plants", href: "#/plants", icon: LEAF },
+  { id: "settings", label: "Settings", href: "#/settings", icon: SLIDERS },
 ];
-const PLANTS: Plant[] = [
-  { id: "fern", name: "Boston fern", room: "Bathroom", light: "shade", every: 3, ago: 5 },
-  { id: "basil", name: "Basil", room: "Kitchen", light: "sun", every: 2, ago: 2 },
-  { id: "monstera", name: "Monstera", room: "Living room", light: "bright", every: 7, ago: 7 },
-  { id: "aloe", name: "Aloe", room: "Bedroom", light: "sun", every: 21, ago: 9 },
-  { id: "pothos", name: "Pothos", room: "Study", light: "shade", every: 8, ago: 2 },
-];
-
-const days = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
-/** Days until it needs water; below zero it is late. */
-const left = (p: Plant) => p.every - p.ago;
-const when = (p: Plant) => (left(p) < 0 ? `${days(-left(p))} late` : left(p) === 0 ? "Today" : `In ${days(left(p))}`);
-
-/** The addresses of the three places. */
-const TABS = ["", "plants", "settings"];
-
-/* The pack draws the arrows and signs of its parts. An app's own icons are paths like these, 24 units wide. */
-const Icon = ({ d }: { d: string }) => (
-  <svg className="uipack-mobile-icon" viewBox="0 0 24 24" aria-hidden="true">
-    <path d={d} />
-  </svg>
-);
-const DROP = "M12 3.5c3.6 4.2 5.5 7.2 5.5 10a5.5 5.5 0 0 1-11 0c0-2.8 1.9-5.8 5.5-10Z";
-const LEAF = "M5 19C5 10 10 5 19.5 4.5 20 14 15 19 8 18M5 20c1-4 4-7.5 8-9.5";
-const SLIDERS = "M4 7h9m5 0h2M4 17h2m5 0h9M15.5 4.5v5M8.5 14.5v5";
-const PENCIL = "M4.5 19.5 5.5 15 16 4.5 19.5 8 9 18.5ZM13.5 7 17 10.5";
+const TABS = PLACES.map((p) => p.id);
+/** The pictures to pick from, in the form. */
+const picture = (kind: Kind) => <Portrait kind={kind} />;
 
 export default function PhoneApp() {
   const { at, move, titleRef, go, back } = usePages({ tabs: TABS });
-  const [plants, setPlants] = useState(PLANTS);
-  const [remind, setRemind] = useState(true);
-  const [hour, setHour] = useState("8");
+  const sprig = useSprig();
   // The address of the page whose sheet is open: a sheet belongs to its page, and goes when the page does.
   const [editing, setEditing] = useState<string>();
+  const close = () => setEditing(undefined);
+  if (editing !== undefined && editing !== at) close();
 
-  const plant = plants.find((p) => `plants/${p.id}` === at);
-  const thirsty = plants.filter((p) => left(p) <= 0).sort((a, b) => left(a) - left(b));
-  const change = (id: string, next: Partial<Plant>) => setPlants((all) => all.map((p) => (p.id === id ? { ...p, ...next } : p)));
-  const water = (p: Plant) => {
-    change(p.id, { ago: 0 });
-    showToast(`${p.name} watered`, { label: "Undo", onClick: () => change(p.id, { ago: p.ago }) });
-  };
-
+  const plant = sprig.plants.find((p) => `plants/${p.id}` === at);
   if (plant)
     return (
-      <MobileApp className="sprig">
+      // The ground of the picture is the ground of the page's top, up to the phone's own bar.
+      <MobileApp look="panels" className={`sprig sprig-plant sprig-${plant.kind}`}>
         <AppBar
           title={plant.name}
           titleRef={titleRef}
           onBack={() => back("plants")}
-          actions={[{ label: "Edit", icon: <Icon d={PENCIL} />, onClick: () => setEditing(at) }]}
+          actions={[{ label: `Edit ${plant.name}`, icon: PENCIL, onClick: () => setEditing(at) }]}
         />
         <main key={at} className="uipack-mobile-page" data-move={move}>
-          <Answer note={left(plant) <= 0 ? "Needs water" : "Until the next watering"}>{when(plant)}</Answer>
-          <List label={plant.name}>
-            <Row title="Last watered" value={plant.ago ? `${days(plant.ago)} ago` : "Today"} />
-            <Row title="Every" value={days(plant.every)} />
-            <Row title="Room" value={plant.room} />
-            <Row title="Light" value={LIGHT.find(([id]) => id === plant.light)![1]} />
-          </List>
+          <Picture p={plant} large />
+          <LargeTitle over={plant.name}>{state(plant)}</LargeTitle>
+          {plant.last !== undefined && <Course p={plant} />}
+          <Facts
+            items={[
+              ["Water every", plant.every === 1 ? "day" : days(plant.every)],
+              ...(plant.room ? [["Room", plant.room] as const] : []),
+              ["Light", LIGHT.find(([id]) => id === plant.light)![1]],
+            ]}
+          />
           <ActionDock>
-            {/* Not `disabled`: a button that turns off under the finger loses the focus. */}
-            <button
-              type="button"
-              className="uipack-btn uipack-btn--primary"
-              aria-disabled={plant.ago === 0}
-              onClick={() => plant.ago && water(plant)}
-            >
-              {plant.ago ? "Watered it" : "Watered today"}
-            </button>
+            <TaskButton
+              done={watered(plant)}
+              onDone={(done) => sprig.water(plant, done)}
+              doText={<>{DROP} Water</>}
+              undoText="Undo watering"
+            />
           </ActionDock>
         </main>
         {editing === at && (
-          <Edit
+          <PlantSheet
             plant={plant}
-            onClose={() => setEditing(undefined)}
-            save={(next) => {
-              change(plant.id, next);
-              setEditing(undefined);
-              showToast("Saved");
+            picture={picture}
+            onClose={close}
+            save={(facts) => {
+              sprig.save(plant.id, facts);
+              close();
+              showToast(`${facts.name} saved`);
             }}
             // The page goes first, then its plant.
             remove={() =>
-              back("plants", () => {
-                setPlants(plants.filter((p) => p !== plant));
-                showToast(`${plant.name} deleted`, { label: "Undo", onClick: () => setPlants(plants) });
-              })
+              back("plants", () => showToast(`${plant.name} deleted`, { label: "Undo", onClick: sprig.remove(plant) }))
             }
           />
         )}
@@ -152,10 +119,11 @@ export default function PhoneApp() {
   // An old link, or a plant that was deleted meanwhile.
   if (!TABS.includes(at))
     return (
-      <MobileApp className="sprig">
-        <AppBar title="Not here" titleRef={titleRef} onBack={() => back("plants")} />
+      <MobileApp look="panels" className="sprig sprig-plant sprig-pot">
+        <AppBar title="Plant not found" titleRef={titleRef} onBack={() => back("plants")} />
         <main key={at} className="uipack-mobile-page" data-move={move}>
-          <Answer note="It may have been deleted.">This plant is gone</Answer>
+          <Portrait kind="pot" className="sprig-large" />
+          <LargeTitle note="It may have been deleted.">Plant not found</LargeTitle>
           <ActionDock>
             <button type="button" className="uipack-btn uipack-btn--primary" onClick={() => go("plants", true)}>
               See all plants
@@ -165,108 +133,110 @@ export default function PhoneApp() {
       </MobileApp>
     );
 
-  const tab = at;
+  const { plants, today, due } = sprig;
+  // What was watered today is left out: its own row says when it is due again.
+  const next = sprig.coming.filter((p) => !today.includes(p)).slice(0, 4);
+  const empty = !plants.length && at !== "settings";
+  const title = at === "" || empty ? sprig.answer : PLACES.find((p) => p.id === at)!.label;
+  // The one the page is about: it leans in beside the words.
+  const first = due[0] ?? today[0] ?? sprig.coming[0];
+  // The ground is the state: once all is watered, the head of Today stands in water.
+  const wet = at === "" && today.length > 0 && !due.length;
+
+  const row = (p: Plant, room = false) => (
+    <TaskRow
+      key={p.id}
+      lead={<Picture p={p} />}
+      title={p.name}
+      note={<Note p={p} room={room} />}
+      href={`#/plants/${p.id}`}
+      done={watered(p)}
+      onDone={(done) => sprig.water(p, done)}
+      doLabel={`Water ${p.name}`}
+      undoLabel={`Undo watering ${p.name}`}
+      slideText={["Water", "Undo"]}
+      icon={DROP}
+      quiet={morning(p) > 0}
+    />
+  );
   return (
-    <MobileApp className="sprig">
-      <AppBar title={tab === "plants" ? "Plants" : tab === "settings" ? "Settings" : "Today"} titleRef={titleRef} />
-      <main key={tab} className="uipack-mobile-page" data-move={move}>
-        {tab === "plants" ? (
-          LIGHT.map(([id, words]) => <Group key={id} title={words} plants={plants.filter((p) => p.light === id)} />)
-        ) : tab === "settings" ? (
-          <List>
-            <SwitchRow title="Remind me" checked={remind} onChange={setRemind} />
-            {remind && (
-              <PickRow
-                title="At"
-                value={hour}
-                onChange={setHour}
-                options={[
-                  ["8", "8 am"],
-                  ["12", "Noon"],
-                  ["18", "6 pm"],
-                ]}
-              />
-            )}
-          </List>
-        ) : thirsty.length ? (
+    <MobileApp look="panels" className={wet ? "sprig sprig-wet" : "sprig"}>
+      <AppBar
+        title={title}
+        rest={at === "" && date(0, { weekday: "long", day: "numeric", month: "long" })}
+        titleRef={titleRef}
+        actions={at === "plants" ? [{ label: "Add a plant", icon: PLUS, onClick: () => setEditing(at) }] : undefined}
+      />
+      <main key={at} className="uipack-mobile-page" data-move={move}>
+        {at === "settings" ? (
           <>
-            <Answer note={left(thirsty[0]) < 0 ? `${thirsty[0].name} is ${days(-left(thirsty[0]))} late` : "All due today"}>
-              {thirsty.length} to water
-            </Answer>
-            <Group plants={thirsty} />
+            <LargeTitle>{title}</LargeTitle>
+            <Settings {...sprig} />
+          </>
+        ) : empty ? (
+          <>
+            <LargeTitle note={sprig.why}>{title}</LargeTitle>
+            <Portrait kind="pot" className="sprig-inset" />
+            <button type="button" className="uipack-btn uipack-btn--primary uipack-btn--wide" onClick={() => setEditing(at)}>
+              Add a plant
+            </button>
+          </>
+        ) : at === "plants" ? (
+          <>
+            <LargeTitle>{title}</LargeTitle>
+            {sprig.rooms.map((room) => (
+              <List key={room.name} title={room.name || "No room"}>
+                {room.plants.map((p) => row(p))}
+              </List>
+            ))}
           </>
         ) : (
-          <Answer note={`Next: ${[...plants].sort((a, b) => left(a) - left(b))[0]?.name ?? "add a plant first"}`}>
-            Nothing to water
-          </Answer>
+          <>
+            <div className="sprig-day">
+              <Portrait key={first.id} kind={first.kind} state={left(first) < 0 ? "late" : undefined} className="sprig-lean" />
+              <div className="sprig-pool" aria-hidden="true">
+                <svg viewBox="0 0 390 12" preserveAspectRatio="none">
+                  <path d="M0 0H390V6C357 6 325 12 292 9S228 1 195 3 130 12 97 11 33 6 0 6Z" />
+                </svg>
+              </div>
+              <LargeTitle note={sprig.why}>{title}</LargeTitle>
+              {today.length > 0 && <List label="Today">{today.map((p) => row(p, true))}</List>}
+            </div>
+            {next.length > 0 && (
+              <List title="Next">
+                {next.map((p) => (
+                  <Row key={p.id} lead={<Picture p={p} />} title={p.name} value={cap(day(left(p)))} href={`#/plants/${p.id}`} />
+                ))}
+              </List>
+            )}
+          </>
         )}
       </main>
-      <TabBar
-        current={tab}
-        items={[
-          { id: "", label: "Today", icon: <Icon d={DROP} />, href: "#/" },
-          { id: "plants", label: "Plants", icon: <Icon d={LEAF} />, href: "#/plants" },
-          { id: "settings", label: "Settings", icon: <Icon d={SLIDERS} />, href: "#/settings" },
-        ]}
-      />
+      <TabBar current={at} items={PLACES} />
+      {editing === at && at !== "settings" && (
+        <PlantSheet
+          picture={picture}
+          onClose={close}
+          save={(facts, last) => {
+            const id = sprig.add(facts, last);
+            close();
+            // Its row says that it is there, once it is in view.
+            requestAnimationFrame(() => document.querySelector(`[href="#/plants/${id}"]`)?.scrollIntoView({ block: "center" }));
+          }}
+        />
+      )}
     </MobileApp>
   );
 }
 
-function Group({ title, plants }: { title?: string; plants: Plant[] }) {
-  if (!plants.length) return null;
-  return (
-    <List title={title}>
-      {plants.map((p) => (
-        <Row key={p.id} title={p.name} note={p.room} value={when(p)} href={`#/plants/${p.id}`} />
-      ))}
-    </List>
-  );
-}
-
-function Edit({
-  plant,
-  onClose,
-  save,
-  remove,
-}: {
-  plant: Plant;
-  onClose: () => void;
-  save: (next: Partial<Plant>) => void;
-  remove: () => void;
-}) {
-  const [name, setName] = useState(plant.name);
-  const [light, setLight] = useState(plant.light);
-  const [every, setEvery] = useState(plant.every);
-  return (
-    <BottomSheet
-      title={`Edit ${plant.name}`}
-      onClose={onClose}
-      unsaved={name !== plant.name || light !== plant.light || every !== plant.every}
-    >
-      <form
-        className="sprig-form"
-        onSubmit={(e) => {
-          e.preventDefault();
-          save({ name: name.trim() || plant.name, light, every });
-        }}
-      >
-        <label>
-          Name
-          <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" enterKeyHint="done" maxLength={30} />
-        </label>
-        <Choice label="Light" showLabel value={light} options={LIGHT} onPick={setLight} />
-        <List>
-          <StepRow title="Days between" label="Days between waterings" value={every} min={1} max={60} onChange={setEvery} />
-        </List>
-        <button type="submit" className="uipack-btn uipack-btn--primary">
-          Save
-        </button>
-      </form>
-      {/* Last and apart from Save. It can be undone, so it does not ask. */}
-      <List className="sprig-apart">
-        <Row title="Delete this plant" danger onAct={remove} />
-      </List>
-    </BottomSheet>
-  );
-}
+/* ==================== Its own parts ==================== */
+/** A plant's portrait, which shows how it stands: dry when it is late, and wet leaves when it was watered today. */
+const Picture = ({ p, large }: { p: Plant; large?: boolean }) => (
+  <Portrait
+    kind={p.kind}
+    className={large ? "sprig-large" : undefined}
+    state={watered(p) ? "wet" : left(p) < 0 ? "late" : undefined}
+    // The same on the small picture and the large one, so it grows from the row into the page.
+    data-carry={`plants/${p.id}`}
+  />
+);

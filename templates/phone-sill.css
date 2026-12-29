@@ -1,0 +1,412 @@
+/* The look of phone-sill.tsx, over uipack/mobile.css: the wall and its window sill, the plants on it, and the colours. */
+
+/* ==================== Every raw colour is here, but for the shapes of the drawings ==================== */
+:root {
+  /* Aubergine does what is not watering: Save, a switch, the focus ring. Blue is water and nothing else. */
+  --ui-brand: #6b2447;
+  --ui-neutral: #2a1a24;
+  --ui-radius-base: 14px;
+  --ui-font-text: "Instrument Sans", "Instrument Sans Fallback", system-ui, sans-serif;
+  --ui-font-label: var(--ui-font-text);
+  /* A lighter page than the pack's, so that the wall is the strongest thing on it. */
+  --ui-paper--light: #fcf7f8;
+  --ui-surface--light: #ffffff;
+
+  --sprig-late: var(--ui-alert);
+  --sprig-gone: var(--sprig-water);
+  --sprig-water: light-dark(#2456d6, #9db8ff);
+  --sprig-on-water: light-dark(#ffffff, #101f4d);
+  /* The wall, the light of the window on it, and the same wall once the sun is on all of it. */
+  --sprig-wall: light-dark(#f2b8c6, #4a2338);
+  --sprig-light: light-dark(#fad3da, #5c2f48);
+  --sprig-sun: light-dark(#ffd9bd, #8a4a3c);
+  --sprig-sun-light: light-dark(#ffeeda, #b0704f);
+  --sprig-cast: light-dark(#7a2a3a3d, #1c061266);
+  --sprig-sill-top: light-dark(#fff6f2, #7d4a63);
+  --sprig-sill-front: light-dark(#eedbdc, #653750);
+  /* Four greens, so that neighbours on the sill stay apart. Each has a lit and a deep one, mixed below. */
+  --sprig-green-fern: light-dark(#2b7a45, #62ae7c);
+  --sprig-green-fresh: light-dark(#3f8f3f, #7cab69);
+  --sprig-green-dark: light-dark(#226b4b, #469872);
+  --sprig-green-pale: light-dark(#4f9374, #86bf9f);
+  --sprig-green-lit: light-dark(#d5f090, #ebffd0);
+  --sprig-dry: light-dark(#9c8b56, #cdbd8a);
+  --sprig-petal: light-dark(#ffffff, #f6eff1);
+  --sprig-petal-shade: light-dark(#e6dfe6, #cbbdc8);
+  --sprig-pollen: light-dark(#e8b84a, #d9a93f);
+  --sprig-cream: light-dark(#f0dccd, #e2d0d8);
+  --sprig-plum: light-dark(#7d3651, #a55a7b);
+  --sprig-mustard: light-dark(#dda54a, #c08f45);
+  --sprig-shade: light-dark(#3a0f2a, #1c0612);
+}
+
+/* ==================== The plants ==================== */
+.sprig-plant {
+  display: block;
+  overflow: visible;
+  /* How far it hangs. In a row that slides, the plant stands up as far as the row is pulled. */
+  --bend: calc(var(--droop) * (1 - var(--uipack-pull, 0)));
+  /* One green each, which dries as the plant hangs. The lit half of a leaf and the deep one of a leaf further back come
+     from it. */
+  --leaf: var(--sprig-green-fern);
+  --green: color-mix(in oklab, var(--leaf), var(--sprig-dry) calc(40% * var(--droop)));
+  --deep: color-mix(in oklab, var(--green), black 13%);
+  --lit: color-mix(in oklab, var(--green), var(--sprig-green-lit) 29%);
+  --dim: var(--green);
+}
+:is(.sprig-basil, .sprig-pothos, .sprig-pilea) {
+  --leaf: var(--sprig-green-fresh);
+}
+:is(.sprig-monstera, .sprig-snake, .sprig-lily) {
+  --leaf: var(--sprig-green-dark);
+}
+.sprig-aloe {
+  --leaf: var(--sprig-green-pale);
+}
+.sprig-back {
+  --lit: var(--green);
+  --dim: var(--deep);
+}
+.sprig-lit {
+  fill: var(--lit);
+}
+.sprig-dim {
+  fill: var(--dim);
+}
+.sprig-band {
+  fill: var(--deep);
+}
+.sprig-stem {
+  fill: none;
+  stroke: var(--dim);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+/* Leaves of one tone that lie over each other need an edge. */
+.sprig-edge {
+  stroke: var(--dim);
+  stroke-width: 1.2;
+}
+.sprig-hood,
+.sprig-dot {
+  fill: var(--sprig-petal);
+}
+.sprig-hood-shade {
+  fill: var(--sprig-petal-shade);
+}
+.sprig-spike {
+  stroke: var(--sprig-pollen);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.sprig-cream {
+  fill: var(--sprig-cream);
+}
+.sprig-plum {
+  fill: var(--sprig-plum);
+}
+.sprig-mustard {
+  fill: var(--sprig-mustard);
+}
+.sprig-shade {
+  fill: var(--sprig-shade);
+  opacity: 0.17;
+}
+/* Watered today, it stands in water. */
+.sprig-saucer {
+  fill: var(--sprig-water);
+}
+.sprig-plant:not([data-wet]) .sprig-saucer {
+  opacity: 0;
+  transform: scaleX(0.6);
+}
+.sprig-plant[data-small] {
+  /* With large text the picture gives its room to the name. */
+  width: calc(56px / var(--uipack-icon-scale));
+  height: 56px;
+}
+
+/* ==================== The wall and its sill ==================== */
+/* The bar and the wall are one ground, as wide as the screen on a phone on its side too. */
+.sprig {
+  --sprig-ground: var(--sprig-wall);
+}
+.sprig-sunny {
+  --sprig-ground: var(--sprig-sun);
+}
+.sprig .uipack-appbar::before,
+.sprig-wall {
+  background: var(--sprig-ground);
+  box-shadow: 0 0 0 100vmax var(--sprig-ground);
+  clip-path: inset(0 -100vmax);
+}
+/* The bar itself only names the colour, and at once, so that the phone's own bar takes it while the wall still fades. */
+.sprig .uipack-appbar {
+  background: var(--sprig-ground);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.sprig .uipack-appbar::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+}
+/* Where no wall follows the bar, it ends in the edge of the sill. */
+.sprig:not(:has(.sprig-wall)) .uipack-appbar::before,
+.sprig .uipack-appbar[data-under="all"]::before {
+  border-image: linear-gradient(transparent calc(100% - 7px), var(--sprig-sill-top) 0 calc(100% - 3px), var(--sprig-sill-front) 0)
+    fill 0 / 0 / 0 100vmax;
+}
+/* It goes on under the bar, up to the edge of the screen, so nothing pale shows there while a picture grows into its page. */
+.sprig-wall {
+  --sprig-head: calc(var(--uipack-bar-height) + var(--uipack-inset-top));
+  position: relative;
+  margin: calc(-1 * var(--sprig-head)) calc(-1 * var(--uipack-gutter)) 0;
+  padding-top: var(--sprig-head);
+}
+.sprig-wall .uipack-answer {
+  position: relative;
+  z-index: 1;
+  padding: 0 var(--uipack-gutter);
+  color: var(--ui-ink);
+}
+.sprig-wall .uipack-answer > strong {
+  font-family: inherit;
+  letter-spacing: -0.03em;
+  word-spacing: 0.06em;
+}
+.sprig-wall .uipack-answer > span {
+  margin-top: 4px;
+}
+.sprig-sill {
+  /* One unit of the drawings on this screen. --top is the height of the tallest plant, and 45 units are below the pots. */
+  --unit: min(0.82px, 0.22vw, 0.097dvh);
+  position: relative;
+  /* Half a pixel of the wall would show under it. */
+  margin-bottom: -1px;
+  height: calc(var(--unit) * (var(--top) + 45));
+  border-image: linear-gradient(
+      transparent calc(100% - 49 * var(--unit)),
+      var(--sprig-sill-top) 0 calc(100% - 34 * var(--unit)),
+      var(--sprig-sill-front) 0
+    )
+    fill 0 / 0 / 0 100vmax;
+}
+.sprig-stand {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  height: 100%;
+  padding-inline: 26px 36px;
+}
+/* Neighbours overlap: each has less room than it is wide. */
+.sprig-stand > .sprig-plant {
+  flex: 0 1 calc(var(--unit) * var(--wide));
+  min-width: 0;
+  height: 100%;
+}
+.sprig-wall + .sprig-course {
+  padding-top: 20px;
+}
+/* On the front of the sill, at its end. */
+.sprig-more {
+  position: absolute;
+  right: var(--uipack-gutter);
+  bottom: 0;
+  margin: 0;
+  color: var(--ui-ink);
+  font-size: var(--ui-text-2);
+  font-weight: 600;
+  line-height: calc(34 * var(--unit));
+}
+/* The light begins beside the words and falls away from them. */
+.sprig-light {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: auto;
+  height: calc(100% - 49 * var(--unit));
+  aspect-ratio: 3 / 2;
+  fill: var(--sprig-light);
+}
+/* One plant on its own page. Its picture is square, as it is in the row it grows from. */
+.sprig-sill[data-large] {
+  --unit: calc(min(380px, 40dvh, 92vw) / (var(--top) + 45));
+}
+.sprig-sill[data-large] .sprig-plant {
+  flex: none;
+  aspect-ratio: 1;
+}
+/* All is watered: the sun is on the wall, and the plants cast a shadow. */
+.sprig-sunny .sprig-light {
+  fill: var(--sprig-sun-light);
+}
+.sprig-stand {
+  filter: drop-shadow(0 0 0 transparent);
+}
+.sprig-sunny .sprig-stand {
+  filter: drop-shadow(-16px 7px 0 var(--sprig-cast));
+}
+
+/* ---- Today ---- */
+/* The bar paints nothing until the page moves under it. */
+.sprig-today .uipack-appbar:not([data-under])::before {
+  content: none;
+}
+/* Out of the bar, not only unseen, or the shape of its letters would show in that ground. */
+.sprig-today .uipack-appbar:not([data-under="all"]) .uipack-appbar__title {
+  position: relative;
+  top: 100vh;
+}
+.sprig-today .uipack-appbar__rest {
+  color: var(--ui-ink);
+}
+/* Two lines are kept for the reason, so that a shorter one does not pull the rows up under the finger. */
+.sprig-today .uipack-answer > span {
+  min-height: 2lh;
+}
+/* The low plants stand on the left and the tall ones on the right, so the reason has its place over the low ones and
+   beside the tall ones. --room is how much lower the low ones are. Large text needs the whole width, and takes it back. */
+.sprig-today .sprig-sill {
+  margin-top: calc(-1 * min(44px, var(--room) * var(--unit)) * max(0, 2 - var(--uipack-text-scale, 1)));
+}
+.sprig-today .uipack-answer > span {
+  max-width: calc(66% * var(--uipack-text-scale, 1));
+}
+/* A short phone has no height for the date. The answer takes its place, and the bar is only as high as the space over it
+   until the answer has gone. */
+@media (max-height: 700px) {
+  .sprig-today {
+    --sprig-over: calc(var(--uipack-inset-top) + 10px);
+  }
+  .sprig-today .sprig-wall {
+    margin-top: calc(-1 * var(--sprig-over));
+    padding-top: var(--sprig-over);
+  }
+  .sprig-today .uipack-appbar:not([data-under="all"]) {
+    height: var(--sprig-over);
+    min-height: 0;
+    overflow: hidden;
+  }
+  .sprig-today .uipack-appbar[data-under="all"] {
+    margin-bottom: calc(10px - var(--uipack-bar-height));
+  }
+  .sprig-today .uipack-appbar__rest {
+    display: none;
+  }
+}
+/* On its side it has less still: the words stand beside the plants. */
+@media (max-height: 480px) {
+  .sprig-wall {
+    display: grid;
+  }
+  .sprig-wall > * {
+    grid-area: 1 / 1;
+  }
+  .sprig-wall .uipack-large {
+    max-width: 50%;
+  }
+  .sprig-wall .sprig-sill {
+    --unit: 0.17dvh;
+    align-self: end;
+    margin-top: 0;
+  }
+  .sprig-stand {
+    justify-content: end;
+    padding-inline-start: 40%;
+  }
+}
+
+.sprig-wall + .uipack-btn {
+  margin-top: var(--ui-space-5);
+}
+
+/* ==================== Rows ==================== */
+/* The sill is the line over the first row. */
+:is(.sprig-wall + .uipack-list, .uipack-mobile-page > .uipack-list:first-child) > li:first-child {
+  border-top: 0;
+}
+.sprig .uipack-list-title {
+  font-size: var(--ui-text-3);
+}
+/* The pack's tight display spacing suits 40px and more. At 20px the words run together. */
+.sprig :is(h1, h2) {
+  letter-spacing: -0.01em;
+}
+.sprig .uipack-task {
+  --uipack-do: var(--sprig-water);
+  --uipack-on-do: var(--sprig-on-water);
+  --uipack-do-ink: var(--sprig-water);
+}
+.sprig .uipack-task:not([data-quiet], [data-done]) .uipack-task__do svg:not(.uipack-check) {
+  fill: currentColor;
+}
+.sprig .sprig-water.uipack-btn--primary {
+  background: var(--sprig-water);
+  color: var(--sprig-on-water);
+}
+/* On the narrowest phones a note still fits on one line, so a row keeps its height when it is watered. */
+@media (max-width: 340px) {
+  .sprig {
+    --uipack-gutter: 16px;
+  }
+  /* With text at 200% the words need the room, and the picture goes. */
+  .sprig .uipack-row:has(.sprig-plant) {
+    column-gap: clamp(0px, (1.75 - var(--uipack-text-scale, 1)) * 1000px, 10px);
+  }
+  .sprig .uipack-row .sprig-plant {
+    width: clamp(0px, (1.75 - var(--uipack-text-scale, 1)) * 1000px, 48px);
+  }
+}
+/* ==================== The sheet ==================== */
+.sprig-form .uipack-pictures .sprig-plant {
+  width: 100%;
+  height: 64px;
+  padding-top: 6px;
+  background: var(--sprig-wall);
+}
+
+/* ==================== Motion ==================== */
+@media (prefers-reduced-motion: no-preference) {
+  /* The next plant can be watered while this one is still standing up. */
+  .sprig-part {
+    transition: transform 400ms cubic-bezier(0.4, 0.3, 0.3, 1.2);
+  }
+  [data-pulled] .sprig-part {
+    transition: none;
+  }
+  .sprig-saucer {
+    transition:
+      opacity 160ms,
+      transform 300ms var(--ui-ease-settle);
+  }
+  /* The sun comes in as the last plant is up. */
+  .sprig .uipack-appbar::before,
+  .sprig-wall {
+    transition:
+      background-color 700ms ease-out,
+      box-shadow 700ms ease-out;
+  }
+  .sprig-light {
+    transition: fill 700ms ease-out;
+  }
+  .sprig-stand {
+    transition: filter 700ms ease-out;
+  }
+  .sprig-sunny .uipack-appbar::before,
+  .sprig-sunny :is(.sprig-wall, .sprig-light, .sprig-stand) {
+    transition-delay: 250ms;
+  }
+}
+/* A plant that grows from its row into its page has no ground of its own. So the pack's two pictures of it take turns, or
+   both would show, and no edge cuts its leaves. */
+:root[data-uipack-carry="in"]::view-transition-old(uipack-carry) {
+  animation: uipack-carry-go 0.1s linear both;
+}
+:root[data-uipack-carry="back"]::view-transition-new(uipack-carry) {
+  animation: uipack-page 0.06s 0.2s linear both;
+}
+::view-transition-image-pair(uipack-carry) {
+  overflow: visible;
+}

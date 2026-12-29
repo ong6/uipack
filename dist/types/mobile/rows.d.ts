@@ -64,7 +64,7 @@ export interface StepRowProps extends RowText {
     more?: string;
     className?: string;
 }
-/** A row with a small whole number, one tap up or down. */
+/** A row with a small whole number. A tap is one up or down, and a button held down goes on. */
 export declare function StepRow({ label, value, min, max, step, onChange, fewer, more, className, ...text }: StepRowProps): import("react").JSX.Element;
 export interface AnswerProps {
     children: ReactNode;
@@ -74,4 +74,20 @@ export interface AnswerProps {
 }
 /** What the page has to say, first and largest: "2 to water", with the reason under it. */
 export declare function Answer({ children, note, className }: AnswerProps): import("react").JSX.Element;
+export interface LargeTitleProps extends AnswerProps {
+    /** Whose page it is, small above the large words, when the bar's title is a name and the large words are how it stands. */
+    over?: ReactNode;
+}
+/**
+ * The page's largest words, which hand over to the bar: `AppBar` is clear and holds its title back until these have
+ * scrolled under it. The bar's title is the page's `h1`, so what it says as well is not said twice to a screen reader.
+ */
+export declare function LargeTitle({ children, note, over, className }: LargeTitleProps): import("react").JSX.Element;
+export interface FactsProps {
+    /** What it is, and what it is here: `["Room", "Kitchen"]`. */
+    items: readonly (readonly [ReactNode, ReactNode])[];
+    className?: string;
+}
+/** A few things to read and not to press, so they do not look like rows. */
+export declare function Facts({ items, className }: FactsProps): import("react").JSX.Element;
 export {};

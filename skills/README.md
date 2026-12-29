@@ -9,6 +9,7 @@ site installed: `node_modules/uipack/skills/<skill>/SKILL.md`.
 | Skill | Job |
 | --- | --- |
 | [`uipack-page`](uipack-page/SKILL.md) | Build or restyle a page or a deck |
+| [`uipack-phone`](uipack-phone/SKILL.md) | Design, build and check a phone app |
 | [`uipack-diagram`](uipack-diagram/SKILL.md) | Draw a diagram |
 | [`uipack-copy`](uipack-copy/SKILL.md) | Write or tighten the words |
 | [`uipack-spec`](uipack-spec/SKILL.md) | Write or update a site's `STYLE.md` |

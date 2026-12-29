@@ -1,5 +1,6 @@
 "use client";
-import { type ReactNode, useId } from "react";
+import { type MouseEvent, type ReactNode, useEffect, useId, useRef } from "react";
+import { useLatest } from "../env";
 import { classes } from "../ui/links";
 import { MinusIcon, PlusIcon } from "./icons";
 
@@ -38,7 +39,7 @@ interface RowText {
 }
 const Words = ({ title, note, lead }: RowText) => (
   <>
-    {lead}
+    {lead && <span className="uipack-lead">{lead}</span>}
     <span className="uipack-row__text">
       <span className="uipack-row__title">{title}</span>
       {note && <small>{note}</small>}
@@ -159,7 +160,38 @@ export interface StepRowProps extends RowText {
   more?: string;
   className?: string;
 }
-/** A row with a small whole number, one tap up or down. */
+/** Goes on while the finger stays down: after half a second, then about ten times a second. A tap is one step. */
+function useHold(act: (by: number) => void) {
+  const latest = useLatest(act);
+  const timer = useRef(0);
+  /** The finger has been counting, so letting go is not one more. */
+  const held = useRef(false);
+  const stop = () => clearTimeout(timer.current);
+  useEffect(() => stop, []);
+  return (by: number) => ({
+    onPointerDown: () => {
+      held.current = false;
+      const go = () => {
+        held.current = true;
+        latest.current(by);
+        timer.current = window.setTimeout(go, 90);
+      };
+      stop();
+      timer.current = window.setTimeout(go, 500);
+    },
+    onPointerUp: stop,
+    onPointerLeave: stop,
+    onPointerCancel: stop,
+    // A long press opens a menu on Android, and the count would stop.
+    onContextMenu: (e: MouseEvent) => e.preventDefault(),
+    onClick: (e: MouseEvent) => {
+      // `detail` is 0 when a key pressed it.
+      if (!held.current || !e.detail) latest.current(by);
+      held.current = false;
+    },
+  });
+}
+/** A row with a small whole number. A tap is one up or down, and a button held down goes on. */
 export function StepRow({
   label,
   value,
@@ -173,19 +205,19 @@ export function StepRow({
   ...text
 }: StepRowProps) {
   // At its limit a button stays and does nothing, so it keeps the focus.
-  const to = (next: number) => {
-    if (next >= min && next <= max) onChange(next);
-  };
+  const hold = useHold((by) => {
+    if (value + by >= min && value + by <= max) onChange(value + by);
+  });
   return (
     <li>
       <div className={classes("uipack-row", className)}>
         <Words {...text} />
         <span className="uipack-step" role="group" aria-label={label}>
-          <button type="button" aria-label={fewer} aria-disabled={value - step < min} onClick={() => to(value - step)}>
+          <button type="button" aria-label={fewer} aria-disabled={value - step < min} {...hold(-step)}>
             <MinusIcon />
           </button>
           <output>{value}</output>
-          <button type="button" aria-label={more} aria-disabled={value + step > max} onClick={() => to(value + step)}>
+          <button type="button" aria-label={more} aria-disabled={value + step > max} {...hold(step)}>
             <PlusIcon />
           </button>
         </span>
@@ -207,5 +239,62 @@ export function Answer({ children, note, className }: AnswerProps) {
       <strong>{children}</strong>
       {note && <span>{note}</span>}
     </p>
+  );
+}
+
+export interface LargeTitleProps extends AnswerProps {
+  /** Whose page it is, small above the large words, when the bar's title is a name and the large words are how it stands. */
+  over?: ReactNode;
+}
+/**
+ * The page's largest words, which hand over to the bar: `AppBar` is clear and holds its title back until these have
+ * scrolled under it. The bar's title is the page's `h1`, so what it says as well is not said twice to a screen reader.
+ */
+export function LargeTitle({ children, note, over, className }: LargeTitleProps) {
+  const head = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const bar = head.current!.closest(".uipack-mobile")?.querySelector<HTMLElement>(".uipack-appbar");
+    if (!bar || typeof IntersectionObserver === "undefined") return;
+    const watch = new IntersectionObserver(
+      ([{ intersectionRatio: seen }]) => {
+        if (seen > 0.99) delete bar.dataset.under;
+        else bar.dataset.under = seen ? "some" : "all";
+      },
+      { rootMargin: `-${bar.offsetHeight}px 0px 0px`, threshold: [0, 0.99] },
+    );
+    watch.observe(head.current!.querySelector(".uipack-large__over, strong")!);
+    return () => {
+      watch.disconnect();
+      delete bar.dataset.under;
+    };
+  }, []);
+  return (
+    <div ref={head} className={classes("uipack-large", className)}>
+      {over && (
+        <p className="uipack-large__over" aria-hidden="true">
+          {over}
+        </p>
+      )}
+      <Answer note={note}>{over ? children : <span aria-hidden="true">{children}</span>}</Answer>
+    </div>
+  );
+}
+
+export interface FactsProps {
+  /** What it is, and what it is here: `["Room", "Kitchen"]`. */
+  items: readonly (readonly [ReactNode, ReactNode])[];
+  className?: string;
+}
+/** A few things to read and not to press, so they do not look like rows. */
+export function Facts({ items, className }: FactsProps) {
+  return (
+    <dl className={classes("uipack-facts", className)}>
+      {items.map(([what, is], i) => (
+        <div key={i}>
+          <dt>{what}</dt>
+          <dd>{is}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }

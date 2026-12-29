@@ -6,10 +6,14 @@ import { useIsoLayoutEffect } from "../env.js";
 import { classes } from "../ui/links.js";
 import { BackIcon } from "./icons.js";
 import { jsx, jsxs } from "react/jsx-runtime";
-function AppBar({ title, onBack, backLabel = "Back", actions = [], titleRef, className }) {
+function AppBar({ title, rest, onBack, backLabel = "Back", actions = [], titleRef, className }) {
   return /* @__PURE__ */ jsxs("header", { className: classes("uipack-appbar", className), children: [
-    onBack && /* @__PURE__ */ jsx("button", { type: "button", "aria-label": backLabel, onClick: onBack, children: /* @__PURE__ */ jsx(BackIcon, {}) }),
-    /* @__PURE__ */ jsx("h1", { ref: titleRef, tabIndex: -1, children: title }),
+    onBack && // The next page has this button too, and the second click of a double click would press it.
+    /* @__PURE__ */ jsx("button", { type: "button", "aria-label": backLabel, onClick: (e) => e.detail < 2 && onBack(), children: /* @__PURE__ */ jsx(BackIcon, {}) }),
+    /* @__PURE__ */ jsxs("h1", { ref: titleRef, tabIndex: -1, children: [
+      rest && /* @__PURE__ */ jsx("span", { className: "uipack-appbar__rest", children: rest }),
+      /* @__PURE__ */ jsx("span", { className: "uipack-appbar__title", children: title })
+    ] }),
     actions.map((a) => /* @__PURE__ */ jsx("button", { type: "button", "aria-label": a.label, onClick: a.onClick, children: a.icon }, a.label))
   ] });
 }
@@ -35,7 +39,7 @@ function ActionDock({ children, row, className }) {
 }
 function TabBar({ items, current, label = "Main", className }) {
   return /* @__PURE__ */ jsx("nav", { ref: useFoot(), className: classes("uipack-tabbar", className), "aria-label": label, children: items.map((t) => /* @__PURE__ */ jsxs("a", { href: t.href, "aria-current": t.id === current ? "page" : void 0, children: [
-    t.icon,
+    t.id === current && t.iconOn || t.icon,
     /* @__PURE__ */ jsx("span", { children: t.label })
   ] }, t.id)) });
 }

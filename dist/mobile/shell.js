@@ -4,6 +4,7 @@
 import { useSyncExternalStore } from "react";
 var sheets = [];
 var toast = null;
+var said = null;
 var count = 0;
 var listeners = /* @__PURE__ */ new Set();
 var tell = () => listeners.forEach((f) => f());
@@ -19,8 +20,10 @@ var useSheets = () => useSyncExternalStore(
   () => none
 );
 var useMessage = () => useSyncExternalStore(subscribe, () => toast, nothing);
+var useSaid = () => useSyncExternalStore(subscribe, () => said, nothing);
 function openSheet(sheet) {
   sheets = [...sheets, sheet];
+  said = null;
   tell();
   return () => {
     sheets = sheets.filter((s) => s !== sheet);
@@ -33,7 +36,7 @@ function closeSheet() {
   return !!top;
 }
 function showToast(text, action) {
-  toast = { id: ++count, text, action };
+  toast = { id: ++count, text, action, from: document.activeElement };
   tell();
 }
 function hideToast() {
@@ -41,11 +44,22 @@ function hideToast() {
   toast = null;
   tell();
 }
+function announce(text) {
+  said = { id: ++count, text };
+  tell();
+}
+function giveBack(to) {
+  const there = to instanceof HTMLElement && to !== document.body && to.isConnected;
+  (there ? to : document.querySelector(".uipack-appbar h1"))?.focus({ preventScroll: true });
+}
 export {
+  announce,
   closeSheet,
+  giveBack,
   hideToast,
   openSheet,
   showToast,
   useMessage,
+  useSaid,
   useSheets
 };

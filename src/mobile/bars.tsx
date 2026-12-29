@@ -13,6 +13,8 @@ export interface AppBarAction {
 export interface AppBarProps {
   /** The page's `h1`. A long one takes a second line, then ends in an ellipsis. */
   title: ReactNode;
+  /** With a `LargeTitle` on the page: what the bar says until that has scrolled away. A date, or nothing. */
+  rest?: ReactNode;
   /** Shows the back arrow. Leave it out on a top-level page. */
   onBack?: () => void;
   backLabel?: string;
@@ -24,16 +26,18 @@ export interface AppBarProps {
 }
 
 /** The bar at the top of a page: back, the title, and what is rarely needed. */
-export function AppBar({ title, onBack, backLabel = "Back", actions = [], titleRef, className }: AppBarProps) {
+export function AppBar({ title, rest, onBack, backLabel = "Back", actions = [], titleRef, className }: AppBarProps) {
   return (
     <header className={classes("uipack-appbar", className)}>
       {onBack && (
-        <button type="button" aria-label={backLabel} onClick={onBack}>
+        // The next page has this button too, and the second click of a double click would press it.
+        <button type="button" aria-label={backLabel} onClick={(e) => e.detail < 2 && onBack()}>
           <BackIcon />
         </button>
       )}
       <h1 ref={titleRef} tabIndex={-1}>
-        {title}
+        {rest && <span className="uipack-appbar__rest">{rest}</span>}
+        <span className="uipack-appbar__title">{title}</span>
       </h1>
       {actions.map((a) => (
         <button key={a.label} type="button" aria-label={a.label} onClick={a.onClick}>
@@ -83,6 +87,8 @@ export interface TabBarItem {
   id: string;
   label: string;
   icon: ReactNode;
+  /** The same icon filled, for the place on screen. */
+  iconOn?: ReactNode;
   href: string;
 }
 export interface TabBarProps {
@@ -99,7 +105,7 @@ export function TabBar({ items, current, label = "Main", className }: TabBarProp
     <nav ref={useFoot<HTMLElement>()} className={classes("uipack-tabbar", className)} aria-label={label}>
       {items.map((t) => (
         <a key={t.id} href={t.href} aria-current={t.id === current ? "page" : undefined}>
-          {t.icon}
+          {(t.id === current && t.iconOn) || t.icon}
           <span>{t.label}</span>
         </a>
       ))}

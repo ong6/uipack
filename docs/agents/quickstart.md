@@ -1,7 +1,7 @@
 # Quickstart
 
-Everything needed to build one good landing page, app page or article with UiPack. **A phone app** has its own path: the
-[recipe](../recipes/phone-app.md), then the [mobile style guide](../system/mobile.md). Read this page, copy a
+Everything needed to build one good landing page, app page or article with UiPack. **A phone app** has its own path:
+the [`uipack-phone`](../../skills/uipack-phone/SKILL.md) skill. Read this page, copy a
 template, build, check. Open another document only when this one sends you there.
 
 If the repo has a `STYLE.md`, read it too. It is that site's look and it wins over the defaults here.
@@ -9,7 +9,7 @@ If the repo has a `STYLE.md`, read it too. It is that site's look and it wins ov
 ## 1. Install and import
 
 ```sh
-npm install --allow-remote=root https://github.com/ong6/uipack/archive/refs/tags/v3.1.0.tar.gz
+npm install --allow-remote=root https://github.com/ong6/uipack/archive/refs/tags/v3.2.0.tar.gz
 ```
 
 Put `allow-remote=root` in the project's `.npmrc` too, or npm 12 refuses the next install. React 18 or later.

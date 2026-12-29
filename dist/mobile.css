@@ -19,6 +19,14 @@
   --uipack-chosen: var(--ui-ink);
   --uipack-on-chosen: var(--ui-paper);
 
+  /* The one thing a row does (TaskRow): its button, and what lies under the row as it slides. */
+  --uipack-do: var(--ui-accent-fill);
+  --uipack-on-do: var(--ui-on-accent-fill);
+  /* The same colour as a line or an icon on the page: the tick once it is done. */
+  --uipack-do-ink: var(--ui-accent);
+  /* A row that slides covers what lies under it. */
+  --uipack-row-ground: var(--ui-paper);
+
   /* On a wide screen the bars at the bottom go on to its edges. 0px keeps them as wide as the app. */
   --uipack-bleed: 100vmax;
 
@@ -53,6 +61,12 @@
 .uipack-mobile *::after {
   box-sizing: border-box;
 }
+/* A page that comes in from the side is for a moment wider than the screen, and a phone would zoom out to show it. */
+@media (max-width: 640px) {
+  .uipack-mobile {
+    overflow-x: clip;
+  }
+}
 html:has(.uipack-mobile) {
   overscroll-behavior-y: none;
 }
@@ -64,6 +78,12 @@ html:has(.uipack-bottomsheet[open]) {
 .uipack-mobile label,
 .uipack-mobile select {
   touch-action: manipulation;
+}
+/* Held down, a control does not offer to select its own words. */
+.uipack-mobile :is(button, .uipack-tabbar a, a.uipack-row) {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 .uipack-mobile-icon {
   display: block;
@@ -96,6 +116,12 @@ html:has(.uipack-bottomsheet[open]) {
   scroll-margin-block: calc(var(--uipack-bar-height) * var(--uipack-icon-scale) + var(--uipack-inset-top) + 8px)
     calc(var(--uipack-foot, 0px) + 8px);
 }
+/* And over a message. */
+.uipack-mobile:has(> .uipack-toast > .uipack-toast__box)
+  .uipack-mobile-page
+  :where(a, button, input, select, textarea, [tabindex]) {
+  scroll-margin-block-end: calc(var(--uipack-foot, 0px) + 84px);
+}
 /* Room under the last thing on a page that ends without a bar. */
 .uipack-mobile-page:not(:has(> .uipack-dock:last-child, .uipack-dock))::after {
   content: "";
@@ -120,6 +146,7 @@ html:has(.uipack-bottomsheet[open]) {
   background: var(--ui-paper);
 }
 .uipack-appbar h1 {
+  color: inherit;
   flex: 1;
   min-width: 0;
   margin: 0;
@@ -218,8 +245,9 @@ html:has(.uipack-bottomsheet[open]) {
   padding-bottom: var(--uipack-inset-bottom);
   border-top: 1px solid var(--ui-line-solid);
   background: var(--ui-paper);
+  /* It also reaches 2px down: a bar of a broken height, as large text makes it, is drawn a pixel short of the edge. */
   box-shadow: 0 0 0 var(--uipack-bleed) var(--ui-paper);
-  clip-path: inset(0 calc(-1 * var(--uipack-bleed)));
+  clip-path: inset(0 calc(-1 * var(--uipack-bleed)) -2px);
 }
 .uipack-tabbar a {
   display: flex;
@@ -257,6 +285,10 @@ html:has(.uipack-bottomsheet[open]) {
 }
 .uipack-tabbar [aria-current="page"] > svg {
   background: var(--ui-surface-2);
+}
+
+.uipack-tabbar a:active > svg {
+  background: color-mix(in srgb, currentColor 14%, transparent);
 }
 
 /* ==================== Buttons ==================== */
@@ -474,6 +506,10 @@ label.uipack-row:active {
   background: none;
   box-shadow: none;
   color: inherit;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 .uipack-step button:active {
   background: color-mix(in srgb, currentColor 12%, transparent);
@@ -487,6 +523,223 @@ label.uipack-row:active {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   text-align: center;
+}
+
+/* ==================== Task row ==================== */
+.uipack-task {
+  position: relative;
+  overflow: hidden;
+  overflow: clip;
+}
+/* Sideways is the row's, up and down and two fingers stay the browser's. */
+.uipack-mobile .uipack-task,
+.uipack-mobile .uipack-task * {
+  touch-action: pan-y pinch-zoom;
+}
+.uipack-task__surface {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  background: var(--uipack-row-ground);
+}
+.uipack-task[data-pulled] .uipack-task__surface {
+  will-change: transform;
+}
+.uipack-task .uipack-row {
+  flex: 1 1 0;
+  flex-wrap: nowrap;
+  width: auto;
+  min-width: 0;
+  min-height: 72px;
+  padding-inline-end: 0;
+}
+/* A picture before the words. */
+.uipack-lead {
+  display: grid;
+  flex: none;
+  place-items: center;
+}
+.uipack-task__do {
+  display: grid;
+  flex: none;
+  place-items: center;
+  /* 48px and the page's margin, all of which answers, apart from the words by 8px. */
+  width: calc(48px * var(--uipack-icon-scale) + var(--uipack-gutter));
+  min-height: 48px;
+  margin: 0 0 0 8px;
+  padding: 0 calc(var(--uipack-gutter) - 4px) 0 4px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+}
+.uipack-task__do:focus-visible {
+  outline-offset: -3px;
+}
+.uipack-task__do > span {
+  display: grid;
+  place-items: center;
+  width: calc(44px * var(--uipack-icon-scale));
+  height: calc(44px * var(--uipack-icon-scale));
+  border: 0 solid;
+  border-radius: 50%;
+  background: var(--uipack-do);
+  color: var(--uipack-on-do);
+  transition:
+    transform 120ms var(--ui-ease-settle),
+    background-color 160ms,
+    color 160ms;
+}
+.uipack-task__do > span > svg {
+  grid-area: 1 / 1;
+  transition:
+    opacity 120ms,
+    transform 200ms var(--ui-ease-settle);
+}
+.uipack-task__do:active > span {
+  transform: scale(0.92);
+  background: color-mix(in srgb, var(--uipack-do), var(--uipack-on-do) 14%);
+}
+/* Nothing asks for it yet. */
+.uipack-task[data-quiet]:not([data-done]) .uipack-task__do > span {
+  border-width: 1.5px;
+  background: none;
+  color: var(--ui-ink-3);
+}
+/* Unseen until it is drawn: Safari leaves a dot where a line with round ends has no length. */
+.uipack-check {
+  opacity: 0;
+}
+.uipack-task[data-done] .uipack-check {
+  opacity: 1;
+}
+.uipack-check path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+/* Done, it steps back, and what is left to do stands out. The tick is drawn first. */
+.uipack-task[data-done] .uipack-task__do > span {
+  background: color-mix(in srgb, var(--uipack-do-ink) 15%, var(--uipack-row-ground));
+  color: var(--uipack-do-ink);
+  transition-delay: 0ms, 280ms, 280ms;
+}
+.uipack-task:is([data-quiet], [data-done]) .uipack-task__do:active > span {
+  background: color-mix(in srgb, currentColor 22%, transparent);
+  transition-delay: 0ms;
+}
+.uipack-task[data-done] .uipack-task__do > span > svg:not(.uipack-check) {
+  opacity: 0;
+  transform: scale(0.6);
+}
+.uipack-task[data-done] .uipack-check path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 180ms 120ms var(--ui-ease-settle);
+}
+/* Under the row: quiet until letting go would act. */
+.uipack-task__under {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding-inline: 12px;
+  background: color-mix(in srgb, var(--uipack-do) 24%, var(--uipack-row-ground));
+  color: var(--ui-ink);
+  font-weight: 700;
+  visibility: hidden;
+}
+.uipack-task[data-pulled] .uipack-task__under {
+  visibility: visible;
+}
+.uipack-task__under > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.uipack-task:not([data-back]) .uipack-task__under > :last-child,
+.uipack-task[data-back] .uipack-task__under > :first-child {
+  display: none;
+}
+/* The word comes when there is room for all of it. */
+.uipack-task__under > span > span {
+  opacity: calc((var(--uipack-pull, 0) - 0.92) * 12.5);
+}
+.uipack-task[data-armed] .uipack-task__under {
+  background: var(--uipack-do);
+  color: var(--uipack-on-do);
+}
+
+/* Said to a screen reader, and not shown. */
+.uipack-said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ==================== Large title ==================== */
+/* The bar is the page until the large words reach it. Its ground comes then, and its title when they have gone. */
+.uipack-large__over {
+  max-width: none;
+  margin: 0 0 2px;
+  font-size: calc(var(--ui-text-4) * var(--uipack-display-scale));
+  font-weight: 500;
+  line-height: 1.25;
+}
+.uipack-large .uipack-answer {
+  padding-top: 0;
+}
+.uipack-large .uipack-answer > strong {
+  font-family: var(--ui-font-display);
+  letter-spacing: -0.02em;
+}
+.uipack-mobile:has(.uipack-large) .uipack-appbar h1 {
+  display: grid;
+  overflow: clip;
+  font: 600 calc(var(--ui-text-3) * var(--uipack-display-scale)) / 1.3 var(--ui-font-text);
+  letter-spacing: normal;
+}
+.uipack-mobile:has(.uipack-large) .uipack-appbar h1 > * {
+  grid-area: 1 / 1;
+}
+.uipack-appbar__rest {
+  color: var(--ui-ink-2);
+  font-weight: 400;
+}
+.uipack-appbar[data-under="all"] .uipack-appbar__rest {
+  opacity: 0;
+}
+.uipack-mobile:has(.uipack-large) .uipack-appbar:not([data-under="all"]) .uipack-appbar__title {
+  opacity: 0;
+  translate: 0 8px;
+}
+
+/* ==================== Facts ==================== */
+.uipack-facts {
+  display: grid;
+  gap: var(--ui-space-2);
+  margin: var(--ui-space-5) 0;
+}
+/* What it is goes under its name when both don't fit. */
+.uipack-facts > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--ui-space-5);
+  min-width: 0;
+}
+.uipack-facts dt {
+  margin: 0;
+  color: var(--ui-ink-2);
+  font-weight: 400;
+}
+.uipack-facts dd {
+  min-width: 0;
+  margin: 0;
+  font-weight: 500;
+  overflow-wrap: break-word;
 }
 
 /* ==================== Choice ==================== */
@@ -558,6 +811,76 @@ label.uipack-row:active {
 }
 .uipack-choice label:active {
   transform: var(--ui-press);
+}
+
+/* One of several pictures. */
+.uipack-pictures {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.uipack-pictures > legend {
+  margin: 0 0 var(--ui-space-2);
+  padding: 0;
+  color: inherit;
+  font: 600 var(--ui-text-3) / 1.4 var(--ui-font-text);
+}
+.uipack-pictures > div {
+  display: grid;
+  /* An app with larger pictures, or words under them, sets the least width of one. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--uipack-picture, 64px)), 1fr));
+  gap: var(--ui-space-2);
+}
+.uipack-pictures label {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  min-height: 60px;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  font: 500 var(--ui-text-2) / 1.2 var(--ui-font-text);
+  text-align: center;
+  cursor: pointer;
+}
+.uipack-pictures label > span[aria-hidden] {
+  display: grid;
+  width: 100%;
+  overflow: hidden;
+  overflow: clip;
+  border-radius: var(--ui-radius-sm);
+}
+.uipack-pictures label > span[data-hidden] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.uipack-pictures input {
+  -webkit-appearance: none;
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  background: none;
+  opacity: 0;
+  cursor: pointer;
+}
+.uipack-pictures :checked + span {
+  outline: 3px solid var(--uipack-chosen);
+  outline-offset: 2px;
+}
+.uipack-pictures :focus-visible + span {
+  outline: 3px solid var(--ui-accent-stroke);
+  outline-offset: 2px;
 }
 
 /* ==================== Sheet ==================== */
@@ -700,6 +1023,329 @@ label.uipack-row:active {
   outline-color: currentColor;
 }
 
+/* ==================== The "panels" look ==================== */
+/* <MobileApp look="panels">. Two layers: a tinted page, and panels on it that hold what can be touched. What lies on the
+   page itself, or is sunk into it, is only read. The corners follow --ui-radius-base, and 0 makes all of it square. */
+.uipack-mobile:where([data-look="panels"]) {
+  /* ---- An app may set these ---- */
+  --uipack-gutter: 16px;
+  --uipack-panel: var(--ui-surface-raised);
+  --uipack-sunk: var(--ui-surface-2);
+  /* What is chosen on a track, and a plain button: a panel by day, lighter than one by night. */
+  --uipack-raised: light-dark(var(--uipack-panel), color-mix(in srgb, var(--ui-ink) 16%, var(--uipack-panel)));
+  --uipack-panel-line: color-mix(in srgb, var(--ui-ink) 12%, transparent);
+  --uipack-round: calc(var(--ui-radius-sm) * 1.83);
+  /* A picture in a row, and its distance to the panel all round, so the corners of both have one centre. */
+  --uipack-lead: 50px;
+  --uipack-lead-gap: 11px;
+  --uipack-lead-space: 14px;
+
+  --uipack-row-ground: var(--uipack-panel);
+  /* Solid enough to read on where nothing blurs. */
+  --uipack-glass: color-mix(in srgb, var(--ui-paper) 92%, transparent);
+}
+/* Words on the page start where the round corner of a panel ends. */
+:where([data-look="panels"]) :is(.uipack-large, .uipack-list-title, .uipack-answer:not(.uipack-large *)) {
+  margin-inline: 4px;
+}
+:where([data-look="panels"]) .uipack-list-title {
+  padding: var(--ui-space-5) 0 10px;
+  font: 600 var(--ui-text-3) / 1.3 var(--ui-font-text);
+  letter-spacing: normal;
+}
+:where([data-look="panels"]) .uipack-large .uipack-answer {
+  padding-bottom: 20px;
+}
+:where([data-look="panels"]) .uipack-large + .uipack-list-title {
+  padding-top: 0;
+}
+
+/* ---- Bars ---- */
+:where([data-look="panels"]) .uipack-appbar {
+  padding-inline: 12px;
+  background: transparent;
+}
+:where([data-look="panels"]) .uipack-appbar h1 {
+  padding-inline: 8px;
+}
+:where([data-look="panels"]) .uipack-appbar:is([data-under], :not(:has(~ * .uipack-large))) {
+  background: var(--uipack-glass);
+}
+/* A round button is a small panel: it can be touched, on the page and on a picture alike. */
+:where([data-look="panels"]) .uipack-appbar button {
+  padding: 3px;
+  background: var(--uipack-panel) content-box;
+  color: var(--ui-ink);
+}
+:where([data-look="panels"]) .uipack-appbar button:active {
+  background: color-mix(in srgb, var(--ui-ink) 14%, var(--uipack-panel)) content-box;
+}
+:where([data-look="panels"]) .uipack-tabbar {
+  border: 0;
+  background: none;
+  box-shadow: 0 2px var(--ui-paper);
+  clip-path: none;
+}
+/* A blur fades near its own edge, and words would show through. So it reaches 40px past its bar and is cut there. At the
+   edge of the screen it cannot reach further, so there the bar turns solid. */
+:where([data-look="panels"]) :is(.uipack-appbar, .uipack-tabbar)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 -40px;
+  background: linear-gradient(var(--ui-paper), transparent 36px);
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  -webkit-mask: linear-gradient(black 0 0) top / 100% calc(100% - 40px) no-repeat;
+  mask: linear-gradient(black 0 0) top / 100% calc(100% - 40px) no-repeat;
+}
+:where([data-look="panels"]) .uipack-tabbar::before {
+  /* As wide as the screen and no wider, or a phone zooms out to show it. */
+  inset: -40px calc(50% - 50vw) 0;
+  background:
+    linear-gradient(var(--uipack-panel-line) 0 0) 0 40px / 100% 1px no-repeat,
+    linear-gradient(var(--uipack-glass) 48px, var(--ui-paper) 80px);
+  -webkit-mask-position: bottom;
+  mask-position: bottom;
+}
+/* Both, because the clip of the first one alone goes to the window, and a phone still makes its page as wide as what it
+   cuts off. */
+html:has([data-look="panels"]),
+body:has([data-look="panels"]) {
+  overflow-x: clip;
+}
+:where([data-look="panels"]) .uipack-appbar:not([data-under])::before {
+  content: none;
+}
+/* The place on screen: a filled icon and heavier words, which is right on either phone. */
+:where([data-look="panels"]) .uipack-tabbar a > svg,
+:where([data-look="panels"]) .uipack-tabbar [aria-current="page"] > svg {
+  padding: 2px 0;
+  background: none;
+  stroke-width: 1.9;
+}
+/* What passes under the button fades out before it. */
+:where([data-look="panels"]) .uipack-dock {
+  padding-top: 28px;
+  border: 0;
+  background: linear-gradient(transparent, var(--uipack-dock-ground) 28px);
+  box-shadow: none;
+}
+/* Nearer to the button: the first 28px over it are empty here. */
+[data-look="panels"]:has(.uipack-dock) > .uipack-toast {
+  bottom: calc(var(--uipack-foot) - 6px);
+}
+
+/* ---- Panels and rows ---- */
+:where([data-look="panels"]) .uipack-list {
+  margin: 0;
+  overflow: hidden;
+  overflow: clip;
+  border-radius: var(--uipack-round);
+  background: var(--uipack-panel);
+  box-shadow: 0 1px 2px light-dark(color-mix(in srgb, var(--ui-ink) 8%, transparent), transparent);
+}
+:where([data-look="panels"]) .uipack-list + .uipack-list,
+:where([data-look="panels"]) form + .uipack-list {
+  margin-top: var(--ui-space-5);
+}
+:where([data-look="panels"]) .uipack-list > li,
+:where([data-look="panels"]) .uipack-list > li:last-child {
+  position: relative;
+  border: 0;
+}
+/* The line between two rows starts with their words. */
+:where([data-look="panels"]) .uipack-list > li + li::before,
+.uipack-fields > label:not(:first-child)::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  inset-inline: 16px 0;
+  height: 1px;
+  background: var(--uipack-panel-line, var(--ui-line-solid));
+}
+:where([data-look="panels"]) .uipack-list > li:has(.uipack-lead)::before {
+  inset-inline-start: calc(var(--uipack-lead-gap) + var(--uipack-lead) + var(--uipack-lead-space));
+}
+:where([data-look="panels"]) .uipack-row {
+  padding-block: 8px;
+}
+:where([data-look="panels"]) .uipack-row:has(.uipack-lead) {
+  padding-block: var(--uipack-lead-gap);
+  padding-inline-start: var(--uipack-lead-gap);
+  column-gap: var(--uipack-lead-space);
+  /* With large text the words go under the picture, once their longest one has no room beside it. */
+  flex-wrap: wrap;
+}
+:where([data-look="panels"]) .uipack-lead {
+  width: var(--uipack-lead);
+  height: var(--uipack-lead);
+  overflow: hidden;
+  overflow: clip;
+  border-radius: max(0px, var(--uipack-round) - var(--uipack-lead-gap));
+}
+:where([data-look="panels"]) .uipack-row__title {
+  overflow-wrap: break-word;
+}
+:where([data-look="panels"]) .uipack-row__value {
+  color: var(--ui-ink-2);
+}
+:where([data-look="panels"]) .uipack-row[data-sign="open"]::after {
+  --uipack-sign: calc(7px * var(--uipack-icon-scale));
+  border-color: var(--ui-ink-3);
+  border-width: 2px 2px 0 0;
+}
+:where([data-look="panels"]) :is(a, button).uipack-row:focus-visible {
+  border-radius: max(0px, var(--uipack-round) - 3px);
+}
+/* Pressed, all of the row answers, and not only the part that is a link. */
+:where([data-look="panels"]) .uipack-task__surface:has(> .uipack-row:active) {
+  background: color-mix(in srgb, var(--ui-ink) 9%, var(--uipack-panel));
+}
+:where([data-look="panels"]) .uipack-task .uipack-row:active {
+  background: none;
+}
+:where([data-look="panels"]) .uipack-task__do {
+  width: calc(48px * var(--uipack-icon-scale) + 10px);
+  padding: 0 8px 0 2px;
+}
+/* A slide lifts the row off what is under it. The panel cuts both at its corners. */
+:where([data-look="panels"]) .uipack-task[data-pulled] .uipack-task__surface {
+  border-start-start-radius: max(0px, var(--uipack-round) - 6px);
+  border-end-start-radius: max(0px, var(--uipack-round) - 6px);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--ui-ink) 24%, transparent);
+}
+:where([data-look="panels"]) .uipack-list > li[data-pulled]::before,
+:where([data-look="panels"]) .uipack-list > li[data-pulled] + li::before {
+  opacity: 0;
+}
+@media (max-width: 340px) {
+  .uipack-mobile:where([data-look="panels"]) {
+    /* With text at 200% the words need the room, and the picture goes. */
+    --uipack-lead: clamp(0px, (1.75 - var(--uipack-text-scale, 1)) * 1000px, 48px);
+    --uipack-lead-space: clamp(0px, (1.75 - var(--uipack-text-scale, 1)) * 1000px, 10px);
+  }
+  :where([data-look="panels"]) .uipack-task__do {
+    width: calc(44px * var(--uipack-icon-scale) + 8px);
+    padding: 0 8px 0 0;
+  }
+}
+/* Facts are only read, so they are sunk into the page. */
+:where([data-look="panels"]) .uipack-facts {
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--uipack-round);
+  background: var(--uipack-sunk);
+}
+
+/* ---- Controls ---- */
+.uipack-mobile:where([data-look="panels"]) .uipack-btn {
+  border-radius: var(--ui-radius-pill);
+}
+.uipack-mobile:where([data-look="panels"]) .uipack-btn:not(.uipack-btn--primary, .uipack-btn--danger) {
+  border-color: transparent;
+  background-color: var(--uipack-raised);
+}
+/* One of three: a panel on a track. */
+:where([data-look="panels"]) .uipack-choice > div {
+  gap: 4px;
+  padding: 4px;
+  border-radius: max(0px, var(--uipack-round) - 4px);
+  background: var(--uipack-sunk);
+}
+:where([data-look="panels"]) .uipack-choice > div > label {
+  border-color: transparent;
+  border-radius: max(0px, var(--uipack-round) - 8px);
+  font-weight: 500;
+}
+:where([data-look="panels"]) .uipack-choice label:has(:checked) {
+  border-color: transparent;
+  background: var(--uipack-raised);
+  box-shadow: var(--ui-shadow-1);
+  color: var(--ui-ink);
+}
+:where([data-look="panels"]) :is(.uipack-choice, .uipack-pictures) > legend {
+  margin-inline: 4px;
+}
+:where([data-look="panels"]) .uipack-pictures > div {
+  gap: 10px;
+}
+/* Two or three fields in one panel. The panel is the edge of a field, and the ring says which one is written in. */
+.uipack-mobile .uipack-fields {
+  overflow: hidden;
+  border: 1px solid var(--ui-ink-3);
+  border-radius: var(--uipack-round, var(--ui-radius-sm));
+  background: var(--uipack-panel, var(--ui-surface-raised));
+}
+.uipack-mobile .uipack-fields > label {
+  position: relative;
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: var(--uipack-round, var(--ui-radius-sm));
+  color: var(--ui-ink-2);
+  font-size: var(--ui-text-2);
+  font-weight: 400;
+}
+.uipack-mobile .uipack-fields input {
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: none;
+  box-shadow: none;
+  font-weight: 500;
+}
+.uipack-mobile .uipack-fields > label:focus-within {
+  outline: 2px solid var(--ui-accent-stroke);
+  outline-offset: -2px;
+}
+.uipack-mobile .uipack-fields > label:has([aria-invalid="true"]) {
+  outline: 2px solid var(--ui-alert);
+  outline-offset: -2px;
+  color: var(--ui-alert);
+}
+:where([data-look="panels"]) .uipack-fields.uipack-fields {
+  border: 0;
+}
+/* What is wrong with a field stands right under it. */
+.uipack-mobile .uipack-fields > p {
+  max-width: none;
+  margin: 0;
+  padding: 4px 16px 10px;
+  color: var(--ui-alert);
+  font-size: var(--ui-text-2);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* ---- Sheet and message ---- */
+:where([data-look="panels"]) :is(.uipack-bottomsheet, .uipack-bottomsheet__body > header, .uipack-bottomsheet__ask) {
+  background: var(--ui-paper);
+}
+:where([data-look="panels"]) .uipack-bottomsheet {
+  border-radius: min(24px, calc(var(--ui-radius-sm) * 2)) min(24px, calc(var(--ui-radius-sm) * 2)) 0 0;
+}
+:where([data-look="panels"]) .uipack-bottomsheet__body > header {
+  padding-inline-start: 20px;
+}
+:where([data-look="panels"]) .uipack-toast__box {
+  border-radius: max(0px, var(--uipack-round) - 6px);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .uipack-mobile:where([data-look="panels"]) {
+    --uipack-glass: var(--ui-paper);
+  }
+  :where([data-look="panels"]) :is(.uipack-appbar, .uipack-tabbar)::before {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 /* ==================== Motion ==================== */
 /* A page comes from the side it lies on: put data-move on the page and give it a new key.
    "in" goes deeper, "back" returns, "swap" changes places on one level. */
@@ -719,14 +1365,83 @@ label.uipack-row:active {
   .uipack-bottomsheet[open] {
     animation: uipack-bottomsheet 0.22s var(--ui-ease-settle);
   }
+  .uipack-appbar h1 > * {
+    transition:
+      opacity 160ms,
+      translate 200ms var(--ui-ease-settle);
+  }
   .uipack-toast__box {
     animation: uipack-toast 0.16s var(--ui-ease-settle);
+  }
+}
+/* A picture grows from its row into its page (data-carry). The new page comes in over the old one, which stays: with both
+   half clear, the paper behind them would flash through a coloured head. The bar stays on top. */
+:root[data-uipack-carry] .uipack-appbar {
+  view-transition-name: uipack-carry-bar;
+}
+:root[data-uipack-carry]::view-transition {
+  pointer-events: none;
+}
+:root[data-uipack-carry]::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+:root[data-uipack-carry]::view-transition-new(root) {
+  animation: uipack-page 0.12s linear both;
+  mix-blend-mode: normal;
+}
+:root[data-uipack-carry]::view-transition-old(uipack-carry-bar) {
+  animation: uipack-carry-go 0.07s linear both;
+}
+:root[data-uipack-carry]::view-transition-new(uipack-carry-bar) {
+  animation: uipack-page 0.12s linear both;
+}
+::view-transition-group(uipack-carry) {
+  animation-duration: 0.26s;
+  animation-timing-function: var(--ui-ease-settle);
+}
+/* Round as in its row, square as on its page. */
+::view-transition-image-pair(uipack-carry) {
+  overflow: clip;
+  animation: uipack-carry-round 0.26s var(--ui-ease-settle) both;
+}
+:root[data-uipack-carry="back"]::view-transition-image-pair(uipack-carry) {
+  animation-direction: reverse;
+  animation-timing-function: linear;
+}
+::view-transition-old(uipack-carry),
+::view-transition-new(uipack-carry) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: none;
+  mix-blend-mode: normal;
+}
+/* The large one is the sharp one. It comes early, and on the way back it stays until the end. */
+:root[data-uipack-carry="in"]::view-transition-new(uipack-carry) {
+  animation: uipack-page 0.1s linear both;
+}
+:root[data-uipack-carry="back"]::view-transition-old(uipack-carry) {
+  z-index: 1;
+  animation: uipack-carry-go 0.06s 0.2s linear both;
+}
+@keyframes uipack-carry-round {
+  from {
+    border-radius: 11px;
+  }
+  to {
+    border-radius: 0;
+  }
+}
+@keyframes uipack-carry-go {
+  to {
+    opacity: 0;
   }
 }
 @keyframes uipack-page {
   from {
     opacity: 0;
-    translate: var(--uipack-from) 0;
+    translate: var(--uipack-from, 0) 0;
   }
 }
 @keyframes uipack-bottomsheet {
@@ -742,15 +1457,22 @@ label.uipack-row:active {
 }
 @media (prefers-reduced-motion: reduce) {
   .uipack-row,
-  .uipack-choice label {
+  .uipack-choice label,
+  .uipack-task__do > span,
+  .uipack-task__do > span > svg,
+  .uipack-task[data-done] .uipack-check path {
     transition: none;
   }
+  .uipack-task__do:active > span,
   .uipack-choice label:active,
   .uipack-mobile .uipack-btn:active {
     transform: none;
   }
 }
 @media (forced-colors: active) {
+  .uipack-task__do > span {
+    border-width: 1.5px;
+  }
   .uipack-choice label:has(:checked) {
     forced-color-adjust: none;
     background: Highlight;
